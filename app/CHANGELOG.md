@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.6
+
+### Changed
+
+- Email now has one home: the Email page in the sidebar (tray and
+  Alt+Shift+E unchanged). The built-in English-email scene is gone from
+  Translation scenes; its engine, note and glossary moved to the Email
+  page, where they can still be edited. Scenes you made yourself are
+  untouched.
+
+### Added
+
+- "Translate back to check" under a generated email: the same engine
+  translates it back literally into your interface language, streamed
+  under the English, so you can confirm it says what your points meant.
+  It can be copied, and regenerating the email clears it.
+
 ## 0.1.5
 
 ### Changed

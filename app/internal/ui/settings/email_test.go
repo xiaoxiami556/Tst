@@ -105,3 +105,43 @@ func TestEmailTones(t *testing.T) {
 		}
 	}
 }
+
+func TestEmailBackTranslate(t *testing.T) {
+	s, tt := emailPage(t, func(context.Context, email.Request, func(email.Result)) (email.Result, error) {
+		return email.Result{Body: "Friday works for us."}, nil
+	})
+	var backOf email.Result
+	s.email.backFn = func(_ context.Context, r email.Result, _ string, onPartial func(string)) (string, error) {
+		backOf = r
+		onPartial("周五")
+		return "周五对我们没问题。", nil
+	}
+	s.email.points = "周五可以"
+	tt.Frame()
+	if err := tt.Click(locales.EmailGenerate()); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if err := tt.Click(locales.EmailBack()); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if backOf.Body != "Friday works for us." || !tt.HasText(locales.EmailBackLabel()) ||
+		!tt.HasText("周五对我们没问题。") {
+		t.Errorf("back-translation of %+v, texts %q", backOf, tt.Texts())
+	}
+	if err := tt.Click(locales.EmailBackCopy()); err != nil {
+		t.Fatal(err)
+	}
+	if tt.Clipboard() != "周五对我们没问题。" {
+		t.Errorf("copied %q", tt.Clipboard())
+	}
+	// Regenerating clears the old back-translation.
+	if err := tt.Click(locales.EmailRegenerate()); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if s.email.back != "" || tt.HasText("周五对我们没问题。") {
+		t.Errorf("stale back-translation kept: %q", s.email.back)
+	}
+}

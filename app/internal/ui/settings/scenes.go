@@ -100,7 +100,7 @@ func (s *Settings) sceneDetail(c *ui.Context, sc *scene.Scene) {
 		})
 	}()
 	ui.Row(c).Gap(kit.Space(3)).AlignItems(ui.Center).Children(func() {
-		if id == "" || sc.IsEmail() {
+		if id == "" {
 			ui.Text(c, shared.SceneName(*sc)).FontSize(kit.TextTitle).FontWeight(kit.WeightHeavy).TextColor(p.Ink).Grow(1).MaxLines(1)
 		} else {
 			kit.CellInput(c.Key("name-"+id), &sc.Name).Placeholder(locales.NewScene()).Label(locales.SceneName()).
@@ -111,7 +111,7 @@ func (s *Settings) sceneDetail(c *ui.Context, sc *scene.Scene) {
 		} else if kit.Button(c, kit.Primary, kit.Small, nil, locales.UseScene()).Clicked() {
 			k.SetScene(id)
 		}
-		if id != "" && !sc.IsEmail() {
+		if id != "" {
 			if kit.DeleteButton(c, kit.Small, locales.DeleteScene()).Clicked() {
 				name := shared.SceneName(*sc)
 				s.afterFrame(func() {
@@ -121,10 +121,6 @@ func (s *Settings) sceneDetail(c *ui.Context, sc *scene.Scene) {
 			}
 		}
 	})
-	if sc.IsEmail() {
-		kit.Caption(c, locales.EmailSceneAbout())
-		s.emailForm(c)
-	}
 	fields(c, func(stack bool) {
 		src, tgt := k.SceneLangs(id)
 		setSrc := func(l string) { k.SetSceneSrc(id, l) }

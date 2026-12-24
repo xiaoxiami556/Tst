@@ -40,13 +40,12 @@ type Term struct {
 
 const GeneralID = ""
 
-// EmailID is the built-in English-email scene: Chinese points in, a
-// ready-to-send English email out. It is seeded for every user and cannot
-// be deleted; its name is localized in the UI.
+// EmailID was the built-in English-email scene. Email now lives on its
+// own page; the ID remains only so a saved scene with it can be migrated
+// into the email settings and dropped from the scene list.
 const EmailID = "email"
 
 func (s Scene) IsGeneral() bool { return s.ID == GeneralID }
-func (s Scene) IsEmail() bool   { return s.ID == EmailID }
 
 func Load(path string) ([]Scene, error) {
 	var ss []Scene

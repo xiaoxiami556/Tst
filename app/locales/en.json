@@ -2254,14 +2254,6 @@
     "description": "Settings, General: the shortcut that translates the picture on the clipboard."
   },
   "tabEmail": "Email",
-  "emailSceneName": "English email",
-  "@emailSceneName": {
-    "description": "Name of the built-in English-email translation scene."
-  },
-  "emailSceneAbout": "Write English email replies from points in any language (auto-detected), using this scene's glossary.",
-  "@emailSceneAbout": {
-    "description": "Hint in the English-email scene detail."
-  },
   "@tabEmail": {
     "description": "The email assistant page in the sidebar, and its tray menu entry."
   },
@@ -2344,6 +2336,46 @@
   "emailCopyBody": "Copy body",
   "@emailCopyBody": {
     "description": "Button copying only the body."
+  },
+  "emailBack": "Translate back to check",
+  "@emailBack": {
+    "description": "Button under a generated email: translate it back literally for checking."
+  },
+  "emailBackRunning": "Translating back…",
+  "@emailBackRunning": {
+    "description": "While the back-translation is being generated."
+  },
+  "emailBackLabel": "Back-translation",
+  "@emailBackLabel": {
+    "description": "Heading of the back-translation under the generated email."
+  },
+  "emailBackHint": "A literal translation of the email above, only for checking it against your points.",
+  "@emailBackHint": {
+    "description": "Under the back-translation heading."
+  },
+  "emailBackCopy": "Copy back-translation",
+  "@emailBackCopy": {
+    "description": "Copy the back-translation."
+  },
+  "emailBackFailed": "Could not translate it back: {reason}",
+  "@emailBackFailed": {
+    "description": "The back-translation failed."
+  },
+  "emailEngine": "Email engine",
+  "@emailEngine": {
+    "description": "Label of the email assistant engine picker on the Email page."
+  },
+  "emailAbout": "About your mail",
+  "@emailAbout": {
+    "description": "Label of the context note box on the Email page."
+  },
+  "emailAboutHint": "e.g. We sell sensors to factories; sign-off is Best regards, Li Wei.",
+  "@emailAboutHint": {
+    "description": "Placeholder of the context note box on the Email page."
+  },
+  "emailGlossaryHint": "Terms are written into the email exactly as given here.",
+  "@emailGlossaryHint": {
+    "description": "Under the email glossary heading on the Email page."
   },
   "emailNeedPoints": "Write your points first.",
   "@emailNeedPoints": {

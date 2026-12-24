@@ -11,11 +11,28 @@ import (
 )
 
 func (c *Core) loadScenes() {
-	selected, err := c.SceneService.load(c.deps.ScenesPath, c.Prefs.Scene)
+	selected, migrated, err := c.SceneService.load(c.deps.ScenesPath, c.Prefs.Scene)
 	if err != nil {
 		log.Println("scenes:", err)
 	}
 	c.Prefs.Scene = selected
+	if migrated != nil {
+		// The English-email scene became the Email page: keep whatever the
+		// user set on it (engine, note, glossary) as the email settings,
+		// unless the email page already has its own.
+		if c.Prefs.EmailMT == "" {
+			c.Prefs.EmailMT = migrated.MT
+		}
+		if c.Prefs.EmailAbout == "" {
+			c.Prefs.EmailAbout = migrated.About
+		}
+		if len(c.Prefs.EmailTerms) == 0 {
+			for _, t := range migrated.Terms {
+				c.Prefs.EmailTerms = append(c.Prefs.EmailTerms, prefs.EmailTerm{Src: t.Src, Tgt: t.Tgt})
+			}
+		}
+		c.SavePrefs()
+	}
 }
 
 func (c *Core) currentScene() *scene.Scene { return c.SceneService.current(c.Prefs.Scene) }
@@ -50,7 +67,7 @@ func (c *Core) AddScene(name string) string {
 }
 
 func (c *Core) DeleteScene(id string) func() {
-	if c.sceneIndex(id) <= 0 || id == scene.EmailID {
+	if c.sceneIndex(id) <= 0 {
 		return func() {}
 	}
 	inUse := c.Prefs.Scene == id
@@ -223,9 +240,5 @@ func (c *Core) SetSceneEngine(id string, k Kind, engine string) {
 }
 
 func (c *Core) SceneSourceLangs(id string) []string {
-	langs := c.spoken(c.SceneActive(id, ASR))
-	if id == scene.EmailID && !slices.Contains(langs, "auto") {
-		langs = append([]string{"auto"}, langs...)
-	}
-	return langs
+	return c.spoken(c.SceneActive(id, ASR))
 }

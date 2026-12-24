@@ -23,22 +23,26 @@ type SceneService struct {
 	about       atomic.Pointer[string]
 }
 
-func (s *SceneService) load(path, selected string) (string, error) {
+// load reads the scenes and returns the old built-in email scene when one
+// was saved, so the caller can migrate its settings to the email page. The
+// email scene itself never joins the list again.
+func (s *SceneService) load(path, selected string) (string, *scene.Scene, error) {
 	s.Scenes = []scene.Scene{{}}
 	var err error
 	if path != "" {
 		s.Scenes, err = scene.Load(path)
 	}
+	s.savedScenes = scene.Clone(s.Scenes)
+	var migrated *scene.Scene
+	if i := s.sceneIndex(scene.EmailID); i >= 0 {
+		migrated = &scene.Clone(s.Scenes[i : i+1])[0]
+		s.Scenes = slices.Delete(s.Scenes, i, i+1)
+	}
 	if s.sceneIndex(selected) < 0 {
 		selected = ""
 	}
-	s.savedScenes = scene.Clone(s.Scenes)
-	if s.sceneIndex(scene.EmailID) < 0 {
-		s.Scenes = slices.Insert(s.Scenes, min(1, len(s.Scenes)),
-			scene.Scene{ID: scene.EmailID, Src: "auto", Tgt: "en"})
-	}
 	s.activate(selected)
-	return selected, err
+	return selected, migrated, err
 }
 
 func (s *SceneService) SceneList() []scene.Scene { return scene.Clone(s.Scenes) }
@@ -80,9 +84,7 @@ func (s *SceneService) save(path string, files *saver) {
 
 func (s *SceneService) selectScene(from, to, src, tgt string) (string, string) {
 	current, next := s.current(from), s.current(to)
-	if from != scene.EmailID {
-		current.Src, current.Tgt = src, tgt
-	}
+	current.Src, current.Tgt = src, tgt
 	if next.Src != "" && next.Tgt != "" && next.Src != next.Tgt {
 		src, tgt = next.Src, next.Tgt
 	} else {
@@ -112,7 +114,7 @@ func (s *SceneService) addScene(name, src, tgt string) string {
 
 func (s *SceneService) deleteScene(id string) (func() bool, bool) {
 	i := s.sceneIndex(id)
-	if i <= 0 || id == scene.EmailID {
+	if i <= 0 {
 		return func() bool { return false }, false
 	}
 	snapshot := scene.Clone(s.Scenes[i : i+1])[0]

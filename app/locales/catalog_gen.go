@@ -6621,34 +6621,6 @@ func (msgs Messages) TabEmail() string {
 	return Catalog.Format(msgs.locale, "tabEmail", nil)
 }
 
-// EmailSceneName says "English email"
-// in the language the app shows.
-//
-// Name of the built-in English-email translation scene.
-func EmailSceneName() string { return In(i18n.Locale()).EmailSceneName() }
-
-// EmailSceneName says "English email"
-// in the language of msgs.
-//
-// Name of the built-in English-email translation scene.
-func (msgs Messages) EmailSceneName() string {
-	return Catalog.Format(msgs.locale, "emailSceneName", nil)
-}
-
-// EmailSceneAbout says "Write English email replies from points in any language (auto-detected), using this scene's glossary."
-// in the language the app shows.
-//
-// Hint in the English-email scene detail.
-func EmailSceneAbout() string { return In(i18n.Locale()).EmailSceneAbout() }
-
-// EmailSceneAbout says "Write English email replies from points in any language (auto-detected), using this scene's glossary."
-// in the language of msgs.
-//
-// Hint in the English-email scene detail.
-func (msgs Messages) EmailSceneAbout() string {
-	return Catalog.Format(msgs.locale, "emailSceneAbout", nil)
-}
-
 // EmailShortcut says "Email assistant"
 // in the language the app shows.
 //
@@ -6927,6 +6899,146 @@ func EmailCopyBody() string { return In(i18n.Locale()).EmailCopyBody() }
 // Button copying only the body.
 func (msgs Messages) EmailCopyBody() string {
 	return Catalog.Format(msgs.locale, "emailCopyBody", nil)
+}
+
+// EmailBack says "Translate back to check"
+// in the language the app shows.
+//
+// Button under a generated email: translate it back literally for checking.
+func EmailBack() string { return In(i18n.Locale()).EmailBack() }
+
+// EmailBack says "Translate back to check"
+// in the language of msgs.
+//
+// Button under a generated email: translate it back literally for checking.
+func (msgs Messages) EmailBack() string {
+	return Catalog.Format(msgs.locale, "emailBack", nil)
+}
+
+// EmailBackRunning says "Translating back…"
+// in the language the app shows.
+//
+// While the back-translation is being generated.
+func EmailBackRunning() string { return In(i18n.Locale()).EmailBackRunning() }
+
+// EmailBackRunning says "Translating back…"
+// in the language of msgs.
+//
+// While the back-translation is being generated.
+func (msgs Messages) EmailBackRunning() string {
+	return Catalog.Format(msgs.locale, "emailBackRunning", nil)
+}
+
+// EmailBackLabel says "Back-translation"
+// in the language the app shows.
+//
+// Heading of the back-translation under the generated email.
+func EmailBackLabel() string { return In(i18n.Locale()).EmailBackLabel() }
+
+// EmailBackLabel says "Back-translation"
+// in the language of msgs.
+//
+// Heading of the back-translation under the generated email.
+func (msgs Messages) EmailBackLabel() string {
+	return Catalog.Format(msgs.locale, "emailBackLabel", nil)
+}
+
+// EmailBackHint says "A literal translation of the email above, only for checking it against your points."
+// in the language the app shows.
+//
+// Under the back-translation heading.
+func EmailBackHint() string { return In(i18n.Locale()).EmailBackHint() }
+
+// EmailBackHint says "A literal translation of the email above, only for checking it against your points."
+// in the language of msgs.
+//
+// Under the back-translation heading.
+func (msgs Messages) EmailBackHint() string {
+	return Catalog.Format(msgs.locale, "emailBackHint", nil)
+}
+
+// EmailBackCopy says "Copy back-translation"
+// in the language the app shows.
+//
+// Copy the back-translation.
+func EmailBackCopy() string { return In(i18n.Locale()).EmailBackCopy() }
+
+// EmailBackCopy says "Copy back-translation"
+// in the language of msgs.
+//
+// Copy the back-translation.
+func (msgs Messages) EmailBackCopy() string {
+	return Catalog.Format(msgs.locale, "emailBackCopy", nil)
+}
+
+// EmailBackFailed says "Could not translate it back: {reason}"
+// in the language the app shows.
+//
+// The back-translation failed.
+func EmailBackFailed(reason string) string { return In(i18n.Locale()).EmailBackFailed(reason) }
+
+// EmailBackFailed says "Could not translate it back: {reason}"
+// in the language of msgs.
+//
+// The back-translation failed.
+func (msgs Messages) EmailBackFailed(reason string) string {
+	return Catalog.Format(msgs.locale, "emailBackFailed", map[string]any{"reason": reason})
+}
+
+// EmailEngine says "Email engine"
+// in the language the app shows.
+//
+// Label of the email assistant engine picker on the Email page.
+func EmailEngine() string { return In(i18n.Locale()).EmailEngine() }
+
+// EmailEngine says "Email engine"
+// in the language of msgs.
+//
+// Label of the email assistant engine picker on the Email page.
+func (msgs Messages) EmailEngine() string {
+	return Catalog.Format(msgs.locale, "emailEngine", nil)
+}
+
+// EmailAbout says "About your mail"
+// in the language the app shows.
+//
+// Label of the context note box on the Email page.
+func EmailAbout() string { return In(i18n.Locale()).EmailAbout() }
+
+// EmailAbout says "About your mail"
+// in the language of msgs.
+//
+// Label of the context note box on the Email page.
+func (msgs Messages) EmailAbout() string {
+	return Catalog.Format(msgs.locale, "emailAbout", nil)
+}
+
+// EmailAboutHint says "e.g. We sell sensors to factories; sign-off is Best regards, Li Wei."
+// in the language the app shows.
+//
+// Placeholder of the context note box on the Email page.
+func EmailAboutHint() string { return In(i18n.Locale()).EmailAboutHint() }
+
+// EmailAboutHint says "e.g. We sell sensors to factories; sign-off is Best regards, Li Wei."
+// in the language of msgs.
+//
+// Placeholder of the context note box on the Email page.
+func (msgs Messages) EmailAboutHint() string {
+	return Catalog.Format(msgs.locale, "emailAboutHint", nil)
+}
+
+// EmailGlossaryHint says "Terms are written into the email exactly as given here."
+// in the language the app shows.
+//
+// Under the email glossary heading on the Email page.
+func EmailGlossaryHint() string { return In(i18n.Locale()).EmailGlossaryHint() }
+
+// EmailGlossaryHint says "Terms are written into the email exactly as given here."
+// in the language of msgs.
+//
+// Under the email glossary heading on the Email page.
+func (msgs Messages) EmailGlossaryHint() string {
+	return Catalog.Format(msgs.locale, "emailGlossaryHint", nil)
 }
 
 // EmailNeedPoints says "Write your points first."

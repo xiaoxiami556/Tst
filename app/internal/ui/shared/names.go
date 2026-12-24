@@ -299,8 +299,6 @@ func SceneName(s scene.Scene) string {
 	switch {
 	case s.IsGeneral():
 		return locales.SceneGeneral()
-	case s.IsEmail():
-		return locales.EmailSceneName()
 	case strings.TrimSpace(s.Name) == "":
 		return locales.NewScene()
 	}

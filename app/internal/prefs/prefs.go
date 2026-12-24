@@ -145,11 +145,19 @@ type Prefs struct {
 	UILang             string
 	Appearance         Appearance
 	Scene              string
-	History            bool
-	NoProxy            bool
-	ProxyURL           string
-	Learn              string
+	// EmailMT, EmailAbout and EmailTerms are the email assistant's own
+	// engine, context note and glossary, migrated from the old built-in
+	// English-email scene.
+	EmailMT    string      `json:",omitempty"`
+	EmailAbout string      `json:",omitempty"`
+	EmailTerms []EmailTerm `json:",omitempty"`
+	History    bool
+	NoProxy    bool
+	ProxyURL   string
+	Learn      string
 }
+
+type EmailTerm struct{ Src, Tgt string }
 
 type Endpoint struct {
 	ID     string
@@ -263,6 +271,7 @@ func (p Prefs) Clone() Prefs {
 		on := *p.ImageAutoSwitch
 		p.ImageAutoSwitch = &on
 	}
+	p.EmailTerms = slices.Clone(p.EmailTerms)
 	p.Endpoints = slices.Clone(p.Endpoints)
 	p.ASRAPIs, p.MTAPIs = slices.Clone(p.ASRAPIs), slices.Clone(p.MTAPIs)
 	return p

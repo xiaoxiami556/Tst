@@ -66,7 +66,7 @@ func TestGlossary(t *testing.T) {
 		t.Errorf("edited: %v", terms)
 	}
 	c.FlushSettings()
-	if ss, err := scene.Load(c.deps.ScenesPath); err != nil || len(ss) != 3 || ss[2].Terms[0].Tgt != "克劳德·斯特莱夫" {
+	if ss, err := scene.Load(c.deps.ScenesPath); err != nil || len(ss) != 2 || ss[1].Terms[0].Tgt != "克劳德·斯特莱夫" {
 		t.Errorf("kept %+v %v", ss, err)
 	}
 
@@ -113,14 +113,14 @@ func TestDeleteScene(t *testing.T) {
 	id := c.AddScene("FF7")
 	c.SetScene(id)
 	undo := c.DeleteScene(id)
-	if c.Prefs.Scene != "" || len(c.Scenes) != 2 {
+	if c.Prefs.Scene != "" || len(c.Scenes) != 1 {
 		t.Fatalf("in use %q, %d scenes", c.Prefs.Scene, len(c.Scenes))
 	}
-	if c.DeleteScene(""); len(c.Scenes) != 2 {
+	if c.DeleteScene(""); len(c.Scenes) != 1 {
 		t.Error("deleted the general scene")
 	}
 	undo()
-	if c.Prefs.Scene != id || len(c.Scenes) != 3 {
+	if c.Prefs.Scene != id || len(c.Scenes) != 2 {
 		t.Errorf("undone: in use %q, %d scenes", c.Prefs.Scene, len(c.Scenes))
 	}
 }
@@ -130,7 +130,7 @@ func TestLoadScenes(t *testing.T) {
 	c.deps.ScenesPath = ""
 	c.Prefs.Scene = "gone"
 	c.loadScenes()
-	if c.Prefs.Scene != "" || len(c.Scenes) != 2 || c.Scene().ID != "" {
+	if c.Prefs.Scene != "" || len(c.Scenes) != 1 || c.Scene().ID != "" {
 		t.Errorf("in use %q, %+v", c.Prefs.Scene, c.Scenes)
 	}
 }
@@ -149,29 +149,37 @@ func TestSceneLangsWhereTheyLive(t *testing.T) {
 	}
 }
 
-func TestEmailSceneSeeded(t *testing.T) {
+func TestEmailSceneMigrated(t *testing.T) {
 	c, _ := scenesCore(t)
-	sc, ok := c.SceneByID(scene.EmailID)
-	if !ok || sc.Src != "auto" || sc.Tgt != "en" {
-		t.Fatalf("email scene %+v, ok %v", sc, ok)
+	if _, ok := c.SceneByID(scene.EmailID); ok {
+		t.Fatal("email scene seeded for a new user")
 	}
+	// A saved email scene (with the user's engine, note and glossary) and a
+	// user scene: only the email scene goes, its settings move to prefs.
+	saved := []scene.Scene{{},
+		{ID: scene.EmailID, Src: "auto", Tgt: "en", MT: "local-2b", About: "sensors",
+			Terms: []scene.Term{{Src: "传感器", Tgt: "sensor"}}},
+		{ID: "mine", Name: "Mine", Src: "ja", Tgt: "zh"}}
+	if err := scene.Save(c.deps.ScenesPath, saved); err != nil {
+		t.Fatal(err)
+	}
+	c.Prefs.Scene = scene.EmailID
 	c.loadScenes()
+	if _, ok := c.SceneByID(scene.EmailID); ok || len(c.Scenes) != 2 {
+		t.Fatalf("scenes %+v", c.Scenes)
+	}
+	if _, ok := c.SceneByID("mine"); !ok {
+		t.Error("user scene deleted by migration")
+	}
+	if c.Prefs.Scene != "" || c.Prefs.EmailMT != "local-2b" || c.Prefs.EmailAbout != "sensors" ||
+		len(c.Prefs.EmailTerms) != 1 || c.Prefs.EmailTerms[0].Tgt != "sensor" {
+		t.Errorf("migrated prefs scene %q mt %q about %q terms %+v",
+			c.Prefs.Scene, c.Prefs.EmailMT, c.Prefs.EmailAbout, c.Prefs.EmailTerms)
+	}
+	// Reloading does not resurrect it or clobber the migrated settings.
+	c.Prefs.EmailAbout = "edited"
 	c.loadScenes()
-	n := 0
-	for _, s := range c.SceneList() {
-		if s.IsEmail() {
-			n++
-		}
-	}
-	if n != 1 {
-		t.Errorf("%d email scenes after reloading", n)
-	}
-	c.DeleteScene(scene.EmailID)
-	if _, ok := c.SceneByID(scene.EmailID); !ok {
-		t.Error("the built-in email scene was deleted")
-	}
-	c.SetScene(scene.EmailID)
-	if c.Prefs.Src != "auto" || c.Prefs.Tgt != "en" {
-		t.Errorf("email scene languages %s→%s", c.Prefs.Src, c.Prefs.Tgt)
+	if _, ok := c.SceneByID(scene.EmailID); ok || c.Prefs.EmailAbout != "edited" {
+		t.Errorf("after reload: about %q", c.Prefs.EmailAbout)
 	}
 }
