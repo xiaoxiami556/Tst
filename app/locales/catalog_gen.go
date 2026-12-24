@@ -1467,6 +1467,34 @@ func (msgs Messages) EngineAppleDescription() string {
 	return Catalog.Format(msgs.locale, "engineAppleDescription", nil)
 }
 
+// EngineQwenVlDescription says "One model for email, picture translation, text recognition and subtitles."
+// in the language the app shows.
+//
+// Under the Qwen3-VL model family.
+func EngineQwenVlDescription() string { return In(i18n.Locale()).EngineQwenVlDescription() }
+
+// EngineQwenVlDescription says "One model for email, picture translation, text recognition and subtitles."
+// in the language of msgs.
+//
+// Under the Qwen3-VL model family.
+func (msgs Messages) EngineQwenVlDescription() string {
+	return Catalog.Format(msgs.locale, "engineQwenVlDescription", nil)
+}
+
+// EngineDedicatedMtDescription says "Dedicated translation model: faster subtitles, weaker at email."
+// in the language the app shows.
+//
+// Under the Index-Translate and Hy-MT model families.
+func EngineDedicatedMtDescription() string { return In(i18n.Locale()).EngineDedicatedMtDescription() }
+
+// EngineDedicatedMtDescription says "Dedicated translation model: faster subtitles, weaker at email."
+// in the language of msgs.
+//
+// Under the Index-Translate and Hy-MT model families.
+func (msgs Messages) EngineDedicatedMtDescription() string {
+	return Catalog.Format(msgs.locale, "engineDedicatedMtDescription", nil)
+}
+
 // EnginesMt says "Translation"
 // in the language the app shows.
 //
@@ -2575,7 +2603,7 @@ func (msgs Messages) GuideBundleTitle() string {
 	return Catalog.Format(msgs.locale, "guideBundleTitle", nil)
 }
 
-// GuideBundleBody says "{asr} for recognition and {mt} for translation, {size} to download. Both run on this computer."
+// GuideBundleBody says "{asr} for recognition and {mt} for email, pictures and subtitles, {size} to download. Both run on this computer."
 // in the language the app shows.
 //
 // The recommended recognition and translation models and their total
@@ -2584,7 +2612,7 @@ func GuideBundleBody(asr string, mt string, size string) string {
 	return In(i18n.Locale()).GuideBundleBody(asr, mt, size)
 }
 
-// GuideBundleBody says "{asr} for recognition and {mt} for translation, {size} to download. Both run on this computer."
+// GuideBundleBody says "{asr} for recognition and {mt} for email, pictures and subtitles, {size} to download. Both run on this computer."
 // in the language of msgs.
 //
 // The recommended recognition and translation models and their total
@@ -4253,6 +4281,86 @@ func HistorySceneEmpty() string { return In(i18n.Locale()).HistorySceneEmpty() }
 // others have.
 func (msgs Messages) HistorySceneEmpty() string {
 	return Catalog.Format(msgs.locale, "historySceneEmpty", nil)
+}
+
+// HistorySaveFailed says "Couldn't save new subtitles: {reason}"
+// in the language the app shows.
+//
+// On the history page and Home while new subtitles can't be written to this
+// computer, and why. They wait in memory and are saved once writing works
+// again.
+func HistorySaveFailed(reason string) string { return In(i18n.Locale()).HistorySaveFailed(reason) }
+
+// HistorySaveFailed says "Couldn't save new subtitles: {reason}"
+// in the language of msgs.
+//
+// On the history page and Home while new subtitles can't be written to this
+// computer, and why. They wait in memory and are saved once writing works
+// again.
+func (msgs Messages) HistorySaveFailed(reason string) string {
+	return Catalog.Format(msgs.locale, "historySaveFailed", map[string]any{"reason": reason})
+}
+
+// HistorySearch says "Search subtitles"
+// in the language the app shows.
+//
+// Placeholder and label of the field that searches the lines of every
+// session kept.
+func HistorySearch() string { return In(i18n.Locale()).HistorySearch() }
+
+// HistorySearch says "Search subtitles"
+// in the language of msgs.
+//
+// Placeholder and label of the field that searches the lines of every
+// session kept.
+func (msgs Messages) HistorySearch() string {
+	return Catalog.Format(msgs.locale, "historySearch", nil)
+}
+
+// HistoryMatches says "{n, plural, one {# match} other {# matches}}"
+// in the language the app shows.
+//
+// In the history's list while searching: how many lines of a session have
+// what was typed.
+func HistoryMatches(n int) string { return In(i18n.Locale()).HistoryMatches(n) }
+
+// HistoryMatches says "{n, plural, one {# match} other {# matches}}"
+// in the language of msgs.
+//
+// In the history's list while searching: how many lines of a session have
+// what was typed.
+func (msgs Messages) HistoryMatches(n int) string {
+	return Catalog.Format(msgs.locale, "historyMatches", map[string]any{"n": n})
+}
+
+// HistoryNoMatch says "No subtitles match"
+// in the language the app shows.
+//
+// The history's list when no line kept has what was typed in the search.
+func HistoryNoMatch() string { return In(i18n.Locale()).HistoryNoMatch() }
+
+// HistoryNoMatch says "No subtitles match"
+// in the language of msgs.
+//
+// The history's list when no line kept has what was typed in the search.
+func (msgs Messages) HistoryNoMatch() string {
+	return Catalog.Format(msgs.locale, "historyNoMatch", nil)
+}
+
+// CopyLine says "Copy line"
+// in the language the app shows.
+//
+// Button beside a line of a session kept that copies its original and
+// translation.
+func CopyLine() string { return In(i18n.Locale()).CopyLine() }
+
+// CopyLine says "Copy line"
+// in the language of msgs.
+//
+// Button beside a line of a session kept that copies its original and
+// translation.
+func (msgs Messages) CopyLine() string {
+	return Catalog.Format(msgs.locale, "copyLine", nil)
 }
 
 // AllScenes says "All scenes"
@@ -6315,18 +6423,88 @@ func (msgs Messages) ImageSaveFailed() string {
 	return Catalog.Format(msgs.locale, "imageSaveFailed", nil)
 }
 
-// ImagePin says "Pin"
+// ImagePinScreen says "Pin to screen"
 // in the language the app shows.
 //
-// Picture card / screenshot text recognition.
-func ImagePin() string { return In(i18n.Locale()).ImagePin() }
+// Pinned screenshot.
+func ImagePinScreen() string { return In(i18n.Locale()).ImagePinScreen() }
 
-// ImagePin says "Pin"
+// ImagePinScreen says "Pin to screen"
 // in the language of msgs.
 //
-// Picture card / screenshot text recognition.
-func (msgs Messages) ImagePin() string {
-	return Catalog.Format(msgs.locale, "imagePin", nil)
+// Pinned screenshot.
+func (msgs Messages) ImagePinScreen() string {
+	return Catalog.Format(msgs.locale, "imagePinScreen", nil)
+}
+
+// ImageZoomInPin says "Zoom in"
+// in the language the app shows.
+//
+// Pinned screenshot.
+func ImageZoomInPin() string { return In(i18n.Locale()).ImageZoomInPin() }
+
+// ImageZoomInPin says "Zoom in"
+// in the language of msgs.
+//
+// Pinned screenshot.
+func (msgs Messages) ImageZoomInPin() string {
+	return Catalog.Format(msgs.locale, "imageZoomInPin", nil)
+}
+
+// ImageZoomOutPin says "Zoom out"
+// in the language the app shows.
+//
+// Pinned screenshot.
+func ImageZoomOutPin() string { return In(i18n.Locale()).ImageZoomOutPin() }
+
+// ImageZoomOutPin says "Zoom out"
+// in the language of msgs.
+//
+// Pinned screenshot.
+func (msgs Messages) ImageZoomOutPin() string {
+	return Catalog.Format(msgs.locale, "imageZoomOutPin", nil)
+}
+
+// ImageZoomReset says "Original size"
+// in the language the app shows.
+//
+// Pinned screenshot.
+func ImageZoomReset() string { return In(i18n.Locale()).ImageZoomReset() }
+
+// ImageZoomReset says "Original size"
+// in the language of msgs.
+//
+// Pinned screenshot.
+func (msgs Messages) ImageZoomReset() string {
+	return Catalog.Format(msgs.locale, "imageZoomReset", nil)
+}
+
+// ImageClickThrough says "Click through"
+// in the language the app shows.
+//
+// Pinned screenshot.
+func ImageClickThrough() string { return In(i18n.Locale()).ImageClickThrough() }
+
+// ImageClickThrough says "Click through"
+// in the language of msgs.
+//
+// Pinned screenshot.
+func (msgs Messages) ImageClickThrough() string {
+	return Catalog.Format(msgs.locale, "imageClickThrough", nil)
+}
+
+// ImageRestorePins says "Make pinned pictures clickable"
+// in the language the app shows.
+//
+// Pinned screenshot.
+func ImageRestorePins() string { return In(i18n.Locale()).ImageRestorePins() }
+
+// ImageRestorePins says "Make pinned pictures clickable"
+// in the language of msgs.
+//
+// Pinned screenshot.
+func (msgs Messages) ImageRestorePins() string {
+	return Catalog.Format(msgs.locale, "imageRestorePins", nil)
 }
 
 // ImageTranslateRecognized says "Translate this text"

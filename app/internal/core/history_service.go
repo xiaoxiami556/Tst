@@ -23,6 +23,7 @@ type HistoryService struct {
 	writing        *historyPolicy
 	writingRun     *historyRun
 	histGen        int
+	searchGen      int
 	listed, purged bool
 }
 
@@ -57,6 +58,7 @@ func (s *HistoryService) configure(dir string, enabled bool, head history.Head) 
 	s.policy.Store(&p)
 	if !p.enabled {
 		s.closeHistory()
+		s.History.SaveErr = nil
 	}
 }
 
@@ -140,11 +142,14 @@ func (s *HistoryService) drainRun(r *historyRun) bool {
 				heard = ""
 			}
 			if err := s.hist.Add(history.Entry{KeptAt: time.Now(), Start: l.Start, End: l.End, Speaker: l.Speaker, Src: l.Src, BeforeGlossary: l.BeforeGlossary, HeardLang: heard, InTargetLang: l.AsSaid, Tgt: tgt, Err: errText}); err != nil {
-				s.History.Err = err
-				log.Println("history:", err)
+				if s.History.SaveErr == nil || s.History.SaveErr.Error() != err.Error() {
+					log.Println("history:", err)
+					s.History.SaveErr = err
+					s.changed()
+				}
 				return false
 			}
-			s.History.Err = nil
+			s.History.SaveErr = nil
 			s.histChanged()
 			s.changed()
 		}

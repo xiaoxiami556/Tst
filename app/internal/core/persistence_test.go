@@ -10,30 +10,46 @@ import (
 
 func TestPreferenceActionPersistsWithoutWindow(t *testing.T) {
 	c, _ := newCore(t)
-	c.deps.PrefsPath = filepath.Join(t.TempDir(), "settings.json")
+	c.deps.PrefsPath = saveIn(t, c, "settings.json")
 	c.SetTgt("ja")
+	c.FlushSettings()
 	p, err := prefs.Load(c.deps.PrefsPath, "zh-Hans")
 	if err != nil || p.Tgt != "ja" {
 		t.Fatalf("saved target %q: %v", p.Tgt, err)
 	}
 	g := c.glossary.Load()
-	if err := c.SavePrefs(); err != nil || c.glossary.Load() != g {
+	c.SavePrefs()
+	if err := c.FlushSettings(); err != nil || c.glossary.Load() != g {
 		t.Fatalf("save refreshed business state: %v", err)
+	}
+}
+
+func TestShutdownSavesTheLastChange(t *testing.T) {
+	c, _ := newCore(t)
+	c.deps.PrefsPath = saveIn(t, c, "settings.json")
+	for x := range 20 {
+		c.UpdatePrefs(func(p *prefs.Prefs) { p.Bottom = 100 + x })
+	}
+	c.Shutdown()
+	p, err := prefs.Load(c.deps.PrefsPath, "zh-Hans")
+	if err != nil || p.Bottom != 119 {
+		t.Fatalf("saved %d: %v", p.Bottom, err)
 	}
 }
 
 func TestPreferenceFailedSaveRemainsDirty(t *testing.T) {
 	c, _ := newCore(t)
-	dir := filepath.Join(t.TempDir(), "not-created")
+	dir := filepath.Join(saveIn(t, c, ""), "not-created")
 	c.deps.PrefsPath = filepath.Join(dir, "settings.json")
 	c.UpdatePrefs(func(p *prefs.Prefs) { p.Shown = 7 })
-	if c.SaveErr == nil || c.saved.Shown == 7 {
+	if c.FlushSettings() == nil || c.SaveErr == nil {
 		t.Fatal("failed write acknowledged")
 	}
 	if err := os.Mkdir(dir, 0700); err != nil {
 		t.Fatal(err)
 	}
-	if err := c.SavePrefs(); err != nil {
+	c.SavePrefs()
+	if err := c.FlushSettings(); err != nil {
 		t.Fatal(err)
 	}
 	p, err := prefs.Load(c.deps.PrefsPath, "zh-Hans")

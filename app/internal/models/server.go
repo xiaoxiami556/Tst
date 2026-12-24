@@ -28,9 +28,10 @@ type Server struct {
 	projectorOf func(model string) string
 	warm        func(ctx context.Context, url string, picture bool) error
 
-	mu   sync.Mutex
-	cur  *process
-	logs io.Writer
+	mu      sync.Mutex
+	cur     *process
+	exiting <-chan struct{}
+	logs    io.Writer
 	// noVision holds models whose projector made the server exit while
 	// starting for a text-only request: the text retry runs without it,
 	// and a later picture request fails instead of restarting the server
@@ -103,25 +104,39 @@ func (s *Server) ensureVision(ctx context.Context, path string, sees, withVision
 	if withVision && s.projectorOf != nil {
 		vision = s.projectorOf(path)
 	}
+	port := 0
 	s.mu.Lock()
-	if err := ctx.Err(); err != nil {
-		s.mu.Unlock()
-		return "", err
-	}
-	if sees && vision != "" && s.noVision[path] {
-		s.mu.Unlock()
-		return "", errNoVision
-	}
-	p, port := s.cur, 0
-	same := p != nil && p.model == path && !p.exited()
-	if !same || vision != "" && p.vision != vision {
-		if same {
-			port = p.port
-		}
-		s.stopLocked()
+	var p *process
+	for {
 		if err := ctx.Err(); err != nil {
 			s.mu.Unlock()
 			return "", err
+		}
+		if sees && vision != "" && s.noVision[path] {
+			s.mu.Unlock()
+			return "", errNoVision
+		}
+		p = s.cur
+		same := p != nil && p.model == path && !p.exited()
+		if same && (vision == "" || p.vision == vision) {
+			break
+		}
+		if same {
+			port = p.port
+		}
+		s.killLocked()
+		if done := s.exiting; done != nil {
+			// Wait for the released server outside the mutex, so a
+			// Release on the UI thread never blocks behind this start.
+			s.mu.Unlock()
+			if err := waitExit(ctx, done); err != nil {
+				return "", err
+			}
+			s.mu.Lock()
+			if s.exiting == done {
+				s.exiting = nil
+			}
+			continue
 		}
 		var err error
 		if p, err = s.start(path, vision, sees, port); err != nil {
@@ -129,6 +144,7 @@ func (s *Server) ensureVision(ctx context.Context, path string, sees, withVision
 			return "", err
 		}
 		s.cur = p
+		break
 	}
 	s.mu.Unlock()
 	if err := p.wait(ctx); err != nil {
@@ -145,7 +161,7 @@ func (s *Server) ensureVision(ctx context.Context, path string, sees, withVision
 				s.noVision[path] = true
 			}
 			if s.cur == p {
-				s.stopLocked()
+				s.killLocked()
 			}
 			s.mu.Unlock()
 			return s.ensureVision(ctx, path, sees, retryVision)
@@ -168,6 +184,16 @@ func (s *Server) ensureVision(ctx context.Context, path string, sees, withVision
 	return p.url, nil
 }
 
+// Release kills the server without waiting for it to exit, so pausing on
+// the UI thread does not freeze; the next start waits for the exit.
+func (s *Server) Release() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.killLocked()
+}
+
+// Stop kills the server and waits for it to exit: moving or deleting
+// models and quitting need the files and the process gone.
 func (s *Server) Stop() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -175,12 +201,31 @@ func (s *Server) Stop() {
 }
 
 func (s *Server) stopLocked() {
-	if s.cur != nil {
-		p := s.cur
+	s.killLocked()
+	if s.exiting != nil {
+		waitAtMost(s.exiting, shutdownWait)
+		s.exiting = nil
+	}
+}
+
+func waitExit(ctx context.Context, done <-chan struct{}) error {
+	timer := time.NewTimer(shutdownWait)
+	defer timer.Stop()
+	select {
+	case <-done:
+	case <-timer.C:
+	case <-ctx.Done():
+		return ctx.Err()
+	}
+	return nil
+}
+
+func (s *Server) killLocked() {
+	if p := s.cur; p != nil {
 		s.cur = nil
 		p.killed.Store(true)
 		_ = p.cmd.Process.Kill()
-		waitAtMost(p.done, shutdownWait)
+		s.exiting = p.done
 	}
 }
 

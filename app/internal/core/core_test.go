@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os/exec"
+	"path/filepath"
 	"slices"
 	"sync"
 	"testing"
@@ -97,6 +98,13 @@ func newCoreWith(t *testing.T, p prefs.Prefs, with func(*Deps)) (*Core, *fake) {
 	}
 	with(&d)
 	return New(p, d), f
+}
+
+func saveIn(t *testing.T, c *Core, name string) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), name)
+	t.Cleanup(func() { c.FlushSettings() })
+	return path
 }
 
 func (f *fake) flush(t *testing.T, n int) {
@@ -395,9 +403,10 @@ func TestSystem(t *testing.T) {
 
 func TestSavePrefs(t *testing.T) {
 	c, _ := newCore(t)
-	c.deps.PrefsPath = t.TempDir() + "/settings.json"
+	c.deps.PrefsPath = saveIn(t, c, "settings.json")
 	c.Prefs.Shown = 5
 	c.SavePrefs()
+	c.FlushSettings()
 	p, err := prefs.Load(c.deps.PrefsPath, "zh-Hans")
 	if err != nil || p.Shown != 5 {
 		t.Errorf("%+v, %v", p, err)

@@ -13,15 +13,13 @@ type PreferencesService struct {
 
 func (s *PreferencesService) Preferences() prefs.Prefs { return s.Prefs.Clone() }
 
-func (s *PreferencesService) save(path string) error {
+func (s *PreferencesService) save(path string, files *saver) {
 	if path == "" || reflect.DeepEqual(s.Prefs, s.saved) {
-		return nil
-	}
-	if err := prefs.Save(path, s.Prefs); err != nil {
-		return err
+		return
 	}
 	s.saved = s.Prefs.Clone()
-	return nil
+	saved := s.saved
+	files.put(path, func() error { return prefs.Save(path, saved) })
 }
 
 func (c *Core) UpdatePrefs(edit func(*prefs.Prefs)) {

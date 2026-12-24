@@ -88,40 +88,43 @@ const (
 const ScreenPrimary = ""
 
 type Prefs struct {
-	Onboarded          bool
-	GuidePage          string
-	Src, Tgt           string
-	Source             string
-	SourceName         string
-	Display            Display
-	TgtFirst           bool
-	Shown              float64
-	Style              Style
-	Align              Align
-	Edge               Edge
-	EdgeColor          string
-	Font               Font
-	SrcSize, TgtSize   float64
-	SrcColor           string
-	TgtColor           string
-	TextOpacity        float64
-	BoxOpacity         float64
-	OlderOpacity       float64
-	HideAfterSeconds   float64 `json:"HideAfter"`
-	KeepShown          bool
-	PauseAfterMinutes  float64 `json:"PauseAfter"`
-	KeepRunning        bool
-	Locked             bool
-	AreaX, AreaW       float64
-	Bottom             int
-	Screen             string
-	HideFromCapture    bool
-	Meeting            bool
-	MeetingText        float64
-	MeetingUnpinned    bool
-	Draft              bool
-	Speakers           bool
-	AutoStart          bool
+	Onboarded         bool
+	GuidePage         string
+	Src, Tgt          string
+	Source            string
+	SourceName        string
+	Display           Display
+	TgtFirst          bool
+	Shown             float64
+	Style             Style
+	Align             Align
+	Edge              Edge
+	EdgeColor         string
+	Font              Font
+	SrcSize, TgtSize  float64
+	SrcColor          string
+	TgtColor          string
+	TextOpacity       float64
+	BoxOpacity        float64
+	OlderOpacity      float64
+	HideAfterSeconds  float64 `json:"HideAfter"`
+	KeepShown         bool
+	PauseAfterMinutes float64 `json:"PauseAfter"`
+	KeepRunning       bool
+	Locked            bool
+	AreaX, AreaW      float64
+	Bottom            int
+	Screen            string
+	HideFromCapture   bool
+	Meeting           bool
+	MeetingText       float64
+	MeetingUnpinned   bool
+	Draft             bool
+	Speakers          bool
+	AutoStart         bool
+	// AutoStartOff records that the one-time switch to subtitles-off at
+	// launch has happened, so turning AutoStart back on sticks.
+	AutoStartOff       bool `json:",omitempty"`
 	Shortcut           string
 	ImageShortcut      string
 	EmailShortcut      string
@@ -181,10 +184,16 @@ type legacy struct {
 		Model string
 		Key   bool
 	}
-	Endpoints []struct{ Index bool }
+	Endpoints    []struct{ Index bool }
+	AutoStartOff *bool
 }
 
 func (p *Prefs) migrate(old legacy) {
+	if old.AutoStartOff == nil {
+		// Subtitles used to start by themselves; now they stay off at
+		// launch until turned on by hand (or this setting is re-enabled).
+		p.AutoStart, p.AutoStartOff = false, true
+	}
 	if p.GuidePage == "" && old.GuideStep > 0 && old.GuideStep < len(numberedGuidePages) {
 		p.GuidePage = numberedGuidePages[old.GuideStep]
 	}
@@ -268,7 +277,7 @@ func Default(locale string) Prefs {
 	if tgt == "en" {
 		src = "ja"
 	}
-	p := Prefs{Src: src, Tgt: tgt, Shown: 2, MeetingText: DefaultMeetingText, AreaX: .5, AreaW: .62, Draft: true, AutoStart: true, PauseAfterMinutes: 20, Shortcut: DefaultShortcut, ImageShortcut: DefaultImageShortcut, EmailShortcut: DefaultEmailShortcut, OCRShortcut: DefaultOCRShortcut,
+	p := Prefs{Src: src, Tgt: tgt, Shown: 2, MeetingText: DefaultMeetingText, AreaX: .5, AreaW: .62, Draft: true, AutoStartOff: true, PauseAfterMinutes: 20, Shortcut: DefaultShortcut, ImageShortcut: DefaultImageShortcut, EmailShortcut: DefaultEmailShortcut, OCRShortcut: DefaultOCRShortcut,
 		ASR: SystemASR(), MT: "cloud"}
 	p.ResetStyle()
 	return p

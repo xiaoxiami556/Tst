@@ -28,7 +28,7 @@ type Shell struct {
 
 	panel    *mygo.Window
 	image    *mygo.Window
-	pins     []*mygo.Window
+	pins     []*pin
 	settings *mygo.Window
 	pages    *settings.Settings
 	guide    *mygo.Window

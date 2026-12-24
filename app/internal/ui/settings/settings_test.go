@@ -1,6 +1,7 @@
 package settings
 
 import (
+	"errors"
 	"fmt"
 	"math"
 	"slices"
@@ -887,6 +888,63 @@ func TestHistory(t *testing.T) {
 	}
 }
 
+func TestHistorySearch(t *testing.T) {
+	k := coretest.NewWith(func(d *core.Deps) { d.HistoryDir = t.TempDir() })
+	s := New(k, &coretest.Nav{})
+	ff7, op := k.AddScene("FF7"), k.AddScene("One Piece")
+	start := time.Date(2026, 10, 19, 15, 30, 0, 0, time.Local)
+	k.History = core.HistoryView{Loaded: true, Records: []history.Record{
+		{Path: "/h/op.jsonl", Head: history.Head{Scene: op, Src: "ja", Tgt: "en", Start: start.Add(time.Hour)}, Lines: 1},
+		{Path: "/h/ff7.jsonl", Head: history.Head{Scene: ff7, Src: "ja", Tgt: "en", Start: start}, Lines: 2},
+	}}
+	s.Tab = "history"
+	tt := ui.NewTester(s.View, Width, 1000)
+	if err := tt.Click(locales.HistorySearch()); err != nil {
+		t.Fatal(err)
+	}
+	tt.Type("cloud")
+	tt.Frame()
+	if k.History.Query != "cloud" || hasTextContaining(tt, locales.HistoryLines(2)) || tt.HasText(locales.HistoryNoMatch()) {
+		t.Fatalf("query %q, texts %q", k.History.Query, tt.Texts())
+	}
+	k.History.Found = map[string]int{"/h/ff7.jsonl": 1}
+	tt.Frame()
+	if !hasTextContaining(tt, locales.HistoryMatches(1)) || hasTextContaining(tt, locales.HistoryLines(1)) || hasTextContaining(tt, locales.HistoryLines(2)) || k.History.Shown != "/h/ff7.jsonl" {
+		t.Fatalf("shown %q, texts %q", k.History.Shown, tt.Texts())
+	}
+	k.History.Lines = []history.Entry{{KeptAt: start, Src: "クラウド", Tgt: "Cloud"}, {KeptAt: start, Src: "ティファ", Tgt: "Tifa"}}
+	tt.Frame()
+	if !tt.HasText("Cloud") || tt.HasText("Tifa") {
+		t.Fatalf("texts %q", tt.Texts())
+	}
+	r, _ := tt.Find("Cloud")
+	tt.Press(r.X+1, r.Y+r.H/2)
+	tt.Move(r.X+r.W-1, r.Y+r.H/2)
+	tt.Release(r.X+r.W-1, r.Y+r.H/2)
+	tt.Key(ui.Cmd, ui.KeyA)
+	tt.Key(ui.Cmd, ui.KeyC)
+	if got := tt.Clipboard(); got != "クラウド\nCloud" {
+		t.Errorf("selected %q", got)
+	}
+	tt.SetClipboard("")
+	if err := tt.Click(locales.CopyLine()); err != nil {
+		t.Fatal(err)
+	}
+	if got := tt.Clipboard(); got != "クラウド\nCloud" {
+		t.Errorf("copied %q", got)
+	}
+	k.History.Found = map[string]int{}
+	tt.Frame()
+	if !tt.HasText(locales.HistoryNoMatch()) || tt.HasText("Cloud") {
+		t.Fatalf("texts %q", tt.Texts())
+	}
+	s.historyEdit.query = ""
+	tt.Frame()
+	if k.History.Query != "" || k.History.Found != nil || !hasTextContaining(tt, locales.HistoryLines(1)) || !hasTextContaining(tt, locales.HistoryLines(2)) {
+		t.Fatalf("query %q, texts %q", k.History.Query, tt.Texts())
+	}
+}
+
 func TestHistoryEmpty(t *testing.T) {
 	k := coretest.NewWith(func(d *core.Deps) { d.HistoryDir = t.TempDir() })
 	s := New(k, &coretest.Nav{})
@@ -921,6 +979,26 @@ func TestHistoryEmpty(t *testing.T) {
 	tt.Frame()
 	if !tt.HasText(locales.NoTermsLearn()) || !tt.HasText(locales.LearnFromRecords()) {
 		t.Errorf("texts %q", tt.Texts())
+	}
+}
+
+func TestHistorySaveFailed(t *testing.T) {
+	k := coretest.NewWith(func(d *core.Deps) { d.HistoryDir = t.TempDir() })
+	s := New(k, &coretest.Nav{})
+	tt := ui.NewTester(s.View, Width, 1000)
+	want := locales.HistorySaveFailed("open 20261224-151906.jsonl: Access is denied.")
+	k.History = core.HistoryView{Loaded: true, SaveErr: errors.New("open 20261224-151906.jsonl: Access is denied.")}
+	for _, tab := range []shared.Page{shared.PageHome, shared.PageHistory} {
+		s.Tab = tab
+		tt.Frame()
+		if !tt.HasText(want) {
+			t.Errorf("%s: no save error in %q", tab, tt.Texts())
+		}
+	}
+	k.History.SaveErr = nil
+	tt.Frame()
+	if tt.HasText(want) {
+		t.Error("save error stays after saving works")
 	}
 }
 

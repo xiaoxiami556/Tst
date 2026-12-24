@@ -69,15 +69,13 @@ func (s *SceneService) current(id string) *scene.Scene {
 	return &s.Scenes[0]
 }
 
-func (s *SceneService) save(path string) error {
+func (s *SceneService) save(path string, files *saver) {
 	if path == "" || reflect.DeepEqual(s.Scenes, s.savedScenes) {
-		return nil
-	}
-	if err := scene.Save(path, s.Scenes); err != nil {
-		return err
+		return
 	}
 	s.savedScenes = scene.Clone(s.Scenes)
-	return nil
+	saved := s.savedScenes
+	files.put(path, func() error { return scene.Save(path, saved) })
 }
 
 func (s *SceneService) selectScene(from, to, src, tgt string) (string, string) {

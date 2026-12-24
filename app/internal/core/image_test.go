@@ -235,15 +235,15 @@ func TestImageEngines(t *testing.T) {
 	if len(srv.ensured) != 1 || srv.ensured[0] != m.Path("local-2b") {
 		t.Errorf("served %q", srv.ensured)
 	}
-	stops := srv.stops
+	releases := srv.releases
 	c.Lookup = LookupView{Src: "星の欠片", Text: "星之碎片", Via: "local-2b"}
 	c.CloseImage()
-	if srv.stops != stops {
-		t.Errorf("stopped the server the selection window uses: %d stops, want %d", srv.stops, stops)
+	if srv.releases != releases {
+		t.Errorf("stopped the server the selection window uses: %d releases, want %d", srv.releases, releases)
 	}
 	c.CloseLookup()
-	if srv.stops != stops+1 {
-		t.Errorf("closed: %d stops, want %d", srv.stops, stops+1)
+	if srv.releases != releases+1 || srv.stops != 0 {
+		t.Errorf("closed: %d releases, want %d; waited %d times", srv.releases, releases+1, srv.stops)
 	}
 
 	id := c.SaveEndpoint(prefs.Endpoint{Name: "Mine", URL: api.URL, Model: "m"}, "key")

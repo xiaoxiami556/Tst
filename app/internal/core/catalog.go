@@ -117,7 +117,15 @@ func (c *Core) recommended(k Kind) string {
 }
 
 var asrQuality = map[string]int{"sensevoice-small": 1, "qwen3-asr-0.6b": 2, "qwen3-asr-1.7b": 3}
-var mtQuality = map[string]int{"hy-mt3-1.8b": 1, "local-2b": 2, "hy-mt3-7b": 3, "local-9b": 4}
+
+// The recommended on-device model is Qwen3-VL: one model for email,
+// picture translation and recognition, and subtitles. Index-Translate and
+// Hy-MT stay available as faster dedicated translation models.
+var mtQuality = map[string]int{"qwen3-vl-4b": 1, "qwen3-vl-8b": 2}
+
+// visionQuality ranks downloaded picture models: Qwen3-VL first, then the
+// dedicated translation models.
+var visionQuality = map[string]int{"local-2b": 1, "local-9b": 2, "qwen3-vl-4b": 3, "qwen3-vl-8b": 4}
 
 func (c *Core) recommendedPair() (Engine, Engine) {
 	mem, memKnown := c.memory()
@@ -157,7 +165,7 @@ func (c *Core) recommendedPair() (Engine, Engine) {
 	for _, a := range asrs {
 		for _, m := range mts {
 			if !memKnown || !vramKnown {
-				if a.ID != "sensevoice-small" || m.ID != "local-2b" {
+				if a.ID != "sensevoice-small" || m.ID != "qwen3-vl-4b" {
 					continue
 				}
 			} else if !fits(a, m) {
@@ -174,7 +182,7 @@ func (c *Core) recommendedPair() (Engine, Engine) {
 	for _, a := range asrs {
 		if a.ID == "sensevoice-small" {
 			for _, m := range mts {
-				if m.ID == "local-2b" {
+				if m.ID == "qwen3-vl-4b" {
 					return a, m
 				}
 			}

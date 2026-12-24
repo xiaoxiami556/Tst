@@ -214,3 +214,23 @@ func TestOCRShortcut(t *testing.T) {
 		t.Errorf("ocr kept the email shortcut: %q", p.OCRShortcut)
 	}
 }
+
+func TestSubtitlesOffAtLaunch(t *testing.T) {
+	if Default("zh-Hans").AutoStart {
+		t.Error("new installs auto-start subtitles")
+	}
+	dir := t.TempDir()
+	path := filepath.Join(dir, "settings.json")
+	os.WriteFile(path, []byte(`{"AutoStart": true}`), 0o644)
+	p, err := Load(path, "zh-Hans")
+	if err != nil || p.AutoStart {
+		t.Errorf("old settings: AutoStart %v, %v; want off once", p.AutoStart, err)
+	}
+	p.AutoStart = true // turned back on by hand: it sticks
+	if err := Save(path, p); err != nil {
+		t.Fatal(err)
+	}
+	if got, _ := Load(path, "zh-Hans"); !got.AutoStart {
+		t.Error("re-enabled auto-start was forced off again")
+	}
+}

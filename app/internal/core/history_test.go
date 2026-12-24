@@ -2,6 +2,7 @@ package core
 
 import (
 	"testing"
+	"time"
 
 	"tomoru/internal/history"
 	"tomoru/internal/live"
@@ -70,5 +71,52 @@ func TestKeepNothingUnasked(t *testing.T) {
 	f.pause(t, c)
 	if rs, _ := history.List(c.deps.HistoryDir); len(rs) != 0 {
 		t.Errorf("kept %+v", rs)
+	}
+}
+
+func TestSearchHistory(t *testing.T) {
+	c, f := newCore(t)
+	c.deps.HistoryDir = t.TempDir()
+	c.syncHistoryPolicy()
+	start := time.Date(2026, 10, 19, 15, 30, 0, 0, time.Local)
+	ff7 := keepSession(t, c.deps.HistoryDir, "ff7", start, "メテオ", "クラウド")
+	op := keepSession(t, c.deps.HistoryDir, "op", start.Add(time.Hour), "ルフィ")
+	c.LoadHistory()
+	f.until(t, func() bool { return c.History.Loaded })
+
+	c.SearchHistory("メテオ")
+	var old []func()
+	for deadline := time.Now().Add(time.Second); len(old) == 0; time.Sleep(time.Millisecond) {
+		f.mu.Lock()
+		old, f.posted = f.posted, nil
+		f.mu.Unlock()
+		if time.Now().After(deadline) {
+			t.Fatal("no search result")
+		}
+	}
+	c.SearchHistory("ルフィ")
+	f.flush(t, 1)
+	for _, fn := range old {
+		fn()
+	}
+	if c.History.Query != "ルフィ" || len(c.History.Found) != 1 || c.History.Found[op] != 1 {
+		t.Fatalf("an older search won: %q %v", c.History.Query, c.History.Found)
+	}
+
+	c.SearchHistory("クラウド")
+	if !c.History.Searching {
+		t.Fatal("old matches not marked as waiting for the new search")
+	}
+	f.flush(t, 1)
+	if c.History.Searching || c.History.Found[ff7] != 1 || len(c.History.Found) != 1 {
+		t.Fatalf("found %v", c.History.Found)
+	}
+	keepSession(t, c.deps.HistoryDir, "ff7", start.Add(2*time.Hour), "クラウドだ")
+	c.LoadHistory()
+	f.until(t, func() bool { return len(c.History.Found) == 2 })
+
+	c.SearchHistory("")
+	if c.History.Found != nil {
+		t.Errorf("cleared, found %v", c.History.Found)
 	}
 }

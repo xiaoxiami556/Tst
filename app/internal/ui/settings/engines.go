@@ -571,6 +571,8 @@ func home(family string) (label, url string) {
 		return "GitHub", "https://github.com/QwenLM/Qwen3-ASR"
 	case "Index-Translate", "cloud":
 		return "GitHub", core.CloudRepo
+	case "Qwen3-VL":
+		return "GitHub", "https://github.com/QwenLM/Qwen3-VL"
 	case "Hy-MT":
 		return "GitHub", "https://github.com/Tencent-Hunyuan/Hy-MT3"
 	case core.QwenCloud:

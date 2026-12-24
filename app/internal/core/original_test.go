@@ -13,10 +13,10 @@ import (
 	"tomoru/internal/usage"
 )
 
-func (s *fakeServer) stopCount() int {
+func (s *fakeServer) releaseCount() int {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.stops
+	return s.releases
 }
 
 func TestOriginalOnly(t *testing.T) {
@@ -29,8 +29,8 @@ func TestOriginalOnly(t *testing.T) {
 	}
 	f.flush(t, 1)
 	cfg := f.sessions[0].cfg
-	if cfg.Translator != nil || cfg.Draft || len(srv.ensured) != 0 || srv.stopCount() != 1 {
-		t.Errorf("translator %v, draft %v, ensured %q, %d stops", cfg.Translator, cfg.Draft, srv.ensured, srv.stopCount())
+	if cfg.Translator != nil || cfg.Draft || len(srv.ensured) != 0 || srv.releaseCount() != 1 {
+		t.Errorf("translator %v, draft %v, ensured %q, %d releases", cfg.Translator, cfg.Draft, srv.ensured, srv.releaseCount())
 	}
 	if e := c.runEngines; e.MT != "" || !e.Untranslated || e.ASR != "apple" {
 		t.Errorf("engines %+v", e)
@@ -54,11 +54,11 @@ func TestOriginalOnly(t *testing.T) {
 	}
 
 	c.ImageService.Image = ImageView{PNG: []byte{1}, Via: "local-2b"}
-	stops := srv.stopCount()
+	stops := srv.releaseCount()
 	c.UpdatePrefs(func(p *prefs.Prefs) { p.Display = prefs.DisplaySrc })
 	f.flush(t, 1)
-	if len(f.sessions) != 3 || f.sessions[2].cfg.Translator != nil || srv.stopCount() != stops || c.serving() != "" {
-		t.Errorf("%d sessions, %d stops after %d, serving %q", len(f.sessions), srv.stopCount(), stops, c.serving())
+	if len(f.sessions) != 3 || f.sessions[2].cfg.Translator != nil || srv.releaseCount() != stops || c.serving() != "" {
+		t.Errorf("%d sessions, %d releases after %d, serving %q", len(f.sessions), srv.releaseCount(), stops, c.serving())
 	}
 }
 

@@ -45,6 +45,9 @@ func (s *Settings) home(c *ui.Context) {
 				shared.FixButton(c, k, k.Err, func() { s.Tab = shared.PageEngines })
 			})
 		}
+		if err := k.History.SaveErr; err != nil {
+			kit.NoticeCard(c, locales.HistorySaveFailed(err.Error()), nil)
+		}
 	})
 	homeStats(c, s)
 	homeActivity(c, s)

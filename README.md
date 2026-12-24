@@ -88,6 +88,7 @@ Want to contribute? See [CONTRIBUTING](CONTRIBUTING.md). Report security issues 
 
 | For | Project | By |
 |---|---|---|
+| Email, pictures, recognition and subtitles (the recommended on-device 4B / 8B models) | [Qwen3-VL](https://github.com/QwenLM/Qwen3-VL) | [Qwen team](https://huggingface.co/Qwen) |
 | Translation (the free cloud API, 2B / 9B / 35B; the on-device 2B / 9B models) | [Index-Translate](https://github.com/bilibili/Index-Translate) | [bilibili's Index team](https://huggingface.co/IndexTeam) |
 | Translation (the on-device 1.8B / 7B models) | [Hy-MT3](https://github.com/Tencent-Hunyuan/Hy-MT3) | [Tencent Hunyuan](https://github.com/Tencent-Hunyuan) |
 | Speech recognition | [SenseVoice](https://github.com/QwenAudio/SenseVoice) | [Alibaba's Qwen Audio team](https://github.com/QwenAudio) |

@@ -414,6 +414,14 @@
     "description": "A tag: it comes with the system."
   },
   "engineAppleDescription": "Fast. Good at Japanese, English, Korean.",
+  "engineQwenVlDescription": "One model for email, picture translation, text recognition and subtitles.",
+  "@engineQwenVlDescription": {
+    "description": "Under the Qwen3-VL model family."
+  },
+  "engineDedicatedMtDescription": "Dedicated translation model: faster subtitles, weaker at email.",
+  "@engineDedicatedMtDescription": {
+    "description": "Under the Index-Translate and Hy-MT model families."
+  },
   "@engineAppleDescription": {
     "description": "Under Apple's speech recognition."
   },
@@ -781,7 +789,7 @@
   "@guideBundleTitle": {
     "description": "Heading of the recommended on-device model pair in the guide."
   },
-  "guideBundleBody": "{asr} for recognition and {mt} for translation, {size} to download. Both run on this computer.",
+  "guideBundleBody": "{asr} for recognition and {mt} for email, pictures and subtitles, {size} to download. Both run on this computer.",
   "@guideBundleBody": {
     "description": "The recommended recognition and translation models and their total download size.",
     "placeholders": {
@@ -791,7 +799,7 @@
       },
       "mt": {
         "type": "String",
-        "example": "Index-Translate 2B"
+        "example": "Qwen3-VL 4B"
       },
       "size": {
         "type": "String",
@@ -1376,6 +1384,38 @@
   "historySceneEmpty": "No subtitles kept for this scene yet",
   "@historySceneEmpty": {
     "description": "The history's list, filtered to a scene that has no sessions kept while others have."
+  },
+  "historySaveFailed": "Couldn't save new subtitles: {reason}",
+  "@historySaveFailed": {
+    "description": "On the history page and Home while new subtitles can't be written to this computer, and why. They wait in memory and are saved once writing works again.",
+    "placeholders": {
+      "reason": {
+        "type": "String",
+        "example": "Access is denied."
+      }
+    }
+  },
+  "historySearch": "Search subtitles",
+  "@historySearch": {
+    "description": "Placeholder and label of the field that searches the lines of every session kept."
+  },
+  "historyMatches": "{n, plural, one {# match} other {# matches}}",
+  "@historyMatches": {
+    "description": "In the history's list while searching: how many lines of a session have what was typed.",
+    "placeholders": {
+      "n": {
+        "type": "int",
+        "example": "3"
+      }
+    }
+  },
+  "historyNoMatch": "No subtitles match",
+  "@historyNoMatch": {
+    "description": "The history's list when no line kept has what was typed in the search."
+  },
+  "copyLine": "Copy line",
+  "@copyLine": {
+    "description": "Button beside a line of a session kept that copies its original and translation."
   },
   "allScenes": "All scenes",
   "@allScenes": {
@@ -2161,9 +2201,29 @@
   "@imageSaveFailed": {
     "description": "Picture card / screenshot text recognition."
   },
-  "imagePin": "Pin",
-  "@imagePin": {
-    "description": "Picture card / screenshot text recognition."
+  "imagePinScreen": "Pin to screen",
+  "@imagePinScreen": {
+    "description": "Pinned screenshot."
+  },
+  "imageZoomInPin": "Zoom in",
+  "@imageZoomInPin": {
+    "description": "Pinned screenshot."
+  },
+  "imageZoomOutPin": "Zoom out",
+  "@imageZoomOutPin": {
+    "description": "Pinned screenshot."
+  },
+  "imageZoomReset": "Original size",
+  "@imageZoomReset": {
+    "description": "Pinned screenshot."
+  },
+  "imageClickThrough": "Click through",
+  "@imageClickThrough": {
+    "description": "Pinned screenshot."
+  },
+  "imageRestorePins": "Make pinned pictures clickable",
+  "@imageRestorePins": {
+    "description": "Pinned screenshot."
   },
   "imageTranslateRecognized": "Translate this text",
   "@imageTranslateRecognized": {

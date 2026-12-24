@@ -176,6 +176,9 @@ func hint(hovered bool) float32 {
 // copy it, save it, or pin it on top.
 func (d *Card) actions(c *ui.Context) {
 	k := d.core
+	if d.Peek != nil && c.Shortcut(0, ui.KeyF) {
+		d.Peek()
+	}
 	mode := k.Image.Mode
 	kind := func(m core.ImageMode) kit.Kind {
 		if mode == m {
@@ -205,7 +208,7 @@ func (d *Card) actions(c *ui.Context) {
 				d.flash(c, locales.ImageSaved())
 			}
 		}
-		if d.Peek != nil && kit.IconButton(c, kit.Plain, kit.Small, assets.Pin, locales.ImagePin()).Clicked() {
+		if d.Peek != nil && kit.IconButton(c, kit.Plain, kit.Small, assets.Pin, locales.ImagePinScreen()).Clicked() {
 			d.Peek()
 		}
 	})

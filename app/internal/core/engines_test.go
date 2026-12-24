@@ -62,10 +62,11 @@ func (m *fakeModels) Move(to string, done func(error)) {
 }
 
 type fakeServer struct {
-	mu      sync.Mutex
-	ensured []string
-	stops   int
-	url     string
+	mu       sync.Mutex
+	ensured  []string
+	releases int
+	stops    int
+	url      string
 }
 
 func (s *fakeServer) Ensure(_ context.Context, path string) (string, error) {
@@ -77,6 +78,12 @@ func (s *fakeServer) Ensure(_ context.Context, path string) (string, error) {
 
 func (s *fakeServer) EnsureProjector(ctx context.Context, path string) (string, error) {
 	return s.Ensure(ctx, path)
+}
+
+func (s *fakeServer) Release() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.releases++
 }
 
 func (s *fakeServer) Stop() {
@@ -126,9 +133,9 @@ func TestLocalModel(t *testing.T) {
 	c.SetEngine("cloud")
 	f.flush(t, 1)
 	srv.mu.Lock()
-	stops := srv.stops
+	releases := srv.releases
 	srv.mu.Unlock()
-	if stops == 0 {
+	if releases == 0 {
 		t.Error("the server still runs")
 	}
 
@@ -459,9 +466,9 @@ func TestServedModel(t *testing.T) {
 	}
 	m.ready["sensevoice-small"] = true
 	c.deps.ASRPath = func() (string, error) { return "/asr", nil }
-	before := asrSrv.stops
+	before := asrSrv.releases
 	c.Choose(ASR, "sensevoice-small")
-	if asrSrv.stops == before {
+	if asrSrv.releases == before {
 		t.Error("recognition's server runs on, the model no longer used")
 	}
 	before = asrSrv.stops
@@ -484,7 +491,10 @@ func TestStopFreesModels(t *testing.T) {
 		defer srv.mu.Unlock()
 		asrSrv.mu.Lock()
 		defer asrSrv.mu.Unlock()
-		return srv.stops, asrSrv.stops
+		if srv.stops != 0 || asrSrv.stops != 0 {
+			t.Errorf("waited on the UI thread for llama-server to exit: translation %d, recognition %d times", srv.stops, asrSrv.stops)
+		}
+		return srv.releases, asrSrv.releases
 	}
 	c.Start()
 	f.flush(t, 1)
@@ -522,18 +532,18 @@ func TestRecommended(t *testing.T) {
 		}
 		return out
 	}
-	if got := recommended(); !slices.Equal(got, []string{"sensevoice-small", "local-2b"}) {
+	if got := recommended(); !slices.Equal(got, []string{"sensevoice-small", "qwen3-vl-4b"}) {
 		t.Errorf("unknown hardware: %q", got)
 	}
 	for _, tc := range []struct {
 		mem, gpu uint64
 		want     []string
 	}{
-		{8 << 30, 0, []string{"sensevoice-small", "local-2b"}},
-		{16 << 30, 6 << 30, []string{"sensevoice-small", "local-2b"}},
-		{16 << 30, 8 << 30, []string{"sensevoice-small", "local-9b"}},
-		{32 << 30, 12 << 30, []string{"qwen3-asr-1.7b", "local-9b"}},
-		{32 << 30, 16 << 30, []string{"qwen3-asr-1.7b", "local-9b"}},
+		{8 << 30, 0, []string{"sensevoice-small", "qwen3-vl-4b"}},
+		{16 << 30, 6 << 30, []string{"sensevoice-small", "qwen3-vl-4b"}},
+		{16 << 30, 8 << 30, []string{"sensevoice-small", "qwen3-vl-4b"}},
+		{32 << 30, 12 << 30, []string{"sensevoice-small", "qwen3-vl-8b"}},
+		{32 << 30, 16 << 30, []string{"qwen3-asr-1.7b", "qwen3-vl-8b"}},
 	} {
 		mem, gpu := tc.mem, tc.gpu
 		c.deps.Memory = func() (uint64, bool) { return mem, true }
@@ -545,7 +555,7 @@ func TestRecommended(t *testing.T) {
 	c.deps.Memory = func() (uint64, bool) { return 16 << 30, true }
 	c.deps.GPU = func() (uint64, bool) { return 6 << 30, true }
 	b := c.DownloadRecommended()
-	if b.ASR.ID != "sensevoice-small" || b.MT.ID != "local-2b" || !m.ready[b.ASR.ID] || !m.ready[b.MT.ID] {
+	if b.ASR.ID != "sensevoice-small" || b.MT.ID != "qwen3-vl-4b" || !m.ready[b.ASR.ID] || !m.ready[b.MT.ID] {
 		t.Errorf("download bundle %+v, ready %v", b, m.ready)
 	}
 	if c.Chosen(ASR) != b.ASR.ID || c.Chosen(MT) != b.MT.ID {
@@ -576,7 +586,7 @@ func TestShortfall(t *testing.T) {
 
 func TestPick(t *testing.T) {
 	c, _, m, _, _ := engineCore(t)
-	index := c.Families(MT)[0]
+	index := c.Families(MT)[1]
 	pick := func() string {
 		e, ok := c.Pick(index)
 		if !ok {
@@ -606,14 +616,14 @@ func TestPick(t *testing.T) {
 	if got := pick(); got != "local-2b" {
 		t.Errorf("the 9B too large: %q", got)
 	}
-	if cloud := c.Families(MT)[2]; !slices.ContainsFunc(cloud, c.Usable) {
+	if cloud := c.Families(MT)[3]; !slices.ContainsFunc(cloud, c.Usable) {
 		t.Error("the cloud can't be used")
 	}
 }
 
 func TestSuggested(t *testing.T) {
 	c, _, _, _, _ := engineCore(t)
-	index, hy := c.Families(MT)[0], c.Families(MT)[1]
+	index, hy := c.Families(MT)[1], c.Families(MT)[2]
 	mem := uint64(16 << 30)
 	c.deps.Memory = func() (uint64, bool) { return mem, true }
 	for _, tc := range []struct {
@@ -680,7 +690,7 @@ func TestFamilies(t *testing.T) {
 		}
 		got = append(got, ids)
 	}
-	want := [][]string{{"local-2b", "local-9b"}, {"hy-mt3-1.8b", "hy-mt3-7b"}, {"cloud-2b", "cloud-9b", "cloud"}, {HyMTCloud}, {"custom:a"}, {"custom:b"}}
+	want := [][]string{{"qwen3-vl-4b", "qwen3-vl-8b"}, {"local-2b", "local-9b"}, {"hy-mt3-1.8b", "hy-mt3-7b"}, {"cloud-2b", "cloud-9b", "cloud"}, {HyMTCloud}, {"custom:a"}, {"custom:b"}}
 	if !slices.EqualFunc(got, want, slices.Equal) {
 		t.Errorf("translation's families %q, want %q", got, want)
 	}
@@ -692,7 +702,7 @@ func TestModelFormats(t *testing.T) {
 			t.Errorf("%s: no format %q", m.ID, m.Format)
 		}
 	}
-	for id, want := range map[string]*translate.Format{"local-2b": translate.Index, "local-9b": translate.Index, "hy-mt3-1.8b": translate.HyMT, "hy-mt3-7b": translate.HyMT, "hy-mt2-1.8b": translate.HyMT, "hy-mt2-7b": translate.HyMT} {
+	for id, want := range map[string]*translate.Format{"qwen3-vl-4b": translate.Chat, "qwen3-vl-8b": translate.Chat, "local-2b": translate.Index, "local-9b": translate.Index, "hy-mt3-1.8b": translate.HyMT, "hy-mt3-7b": translate.HyMT, "hy-mt2-1.8b": translate.HyMT, "hy-mt2-7b": translate.HyMT} {
 		c, f, _, _, _ := engineCore(t)
 		c.Download(id)
 		c.SetEngine(id)
@@ -737,7 +747,7 @@ func TestMoveModels(t *testing.T) {
 	for _, fails := range []bool{false, true} {
 		t.Run(map[bool]string{false: "moved", true: "failed"}[fails], func(t *testing.T) {
 			c, f, m, srv, _ := engineCore(t)
-			c.deps.PrefsPath = filepath.Join(t.TempDir(), "settings.json")
+			c.deps.PrefsPath = saveIn(t, c, "settings.json")
 			m.dir, m.ready["local-2b"] = "/models", true
 			c.SetEngine("local-2b")
 			c.Start()
@@ -762,6 +772,7 @@ func TestMoveModels(t *testing.T) {
 			}
 			m.moved(err)
 			f.flush(t, 1)
+			c.FlushSettings()
 			saved, _ := prefs.Load(c.deps.PrefsPath, "en")
 			want := filepath.Join("/elsewhere", models.FolderName)
 			if fails {

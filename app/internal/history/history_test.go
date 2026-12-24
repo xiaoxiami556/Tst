@@ -228,3 +228,34 @@ func TestSpeakerExport(t *testing.T) {
 		t.Errorf("prefix without a namer:\n%s", got)
 	}
 }
+
+func TestSearch(t *testing.T) {
+	dir := t.TempDir()
+	start := time.Date(2026, 10, 19, 15, 30, 0, 0, time.Local)
+	ff7 := NewWriter(dir, Head{Scene: "ff7", Src: "ja", Tgt: "en", Start: start})
+	ff7.Add(Entry{Src: "メテオの脅威", BeforeGlossary: "メデオの脅威", Tgt: "The threat of Meteor"})
+	ff7.Add(Entry{Src: "クラウド", Tgt: "Cloud"})
+	ff7.Add(Entry{Src: "メテオが来る", Tgt: "METEOR is coming"})
+	op := NewWriter(dir, Head{Scene: "op", Src: "ja", Tgt: "en", Start: start.Add(time.Hour)})
+	op.Add(Entry{Src: "海賊王に俺はなる", Tgt: "I'm gonna be King of the Pirates"})
+	rs, _ := List(dir)
+	paths := map[string]string{}
+	for _, r := range rs {
+		paths[r.Head.Scene] = r.Path
+	}
+	for q, want := range map[string]map[string]int{
+		"meteor": {paths["ff7"]: 2},
+		"メデオ":    {paths["ff7"]: 1},
+		"KING":   {paths["op"]: 1},
+		"Threat": {paths["ff7"]: 1},
+		"Zelda":  {},
+	} {
+		got := Search(rs, q)
+		if fmt.Sprint(got) != fmt.Sprint(want) {
+			t.Errorf("Search(%q) = %v, want %v", q, got, want)
+		}
+	}
+	if !Matches(Entry{Src: "クラウド", Tgt: "Cloud"}, "cLOUD") || Matches(Entry{Src: "クラウド", Tgt: "Cloud"}, "Tifa") {
+		t.Error("Matches")
+	}
+}

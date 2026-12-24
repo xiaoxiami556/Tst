@@ -136,6 +136,10 @@ func FamilyNote(f []core.Engine) string {
 		return locales.EngineOpenAiDescription()
 	case core.HyMTCloud:
 		return locales.EngineHyMtCloudDescription()
+	case "Qwen3-VL":
+		return locales.EngineQwenVlDescription()
+	case "Index-Translate", "Hy-MT":
+		return locales.EngineDedicatedMtDescription()
 	}
 	return ""
 }

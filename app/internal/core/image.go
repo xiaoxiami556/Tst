@@ -59,26 +59,24 @@ func (c *Core) SetImageEngine(id string) {
 }
 
 // readyLocalVision is the downloaded on-device model pictures should use.
-// The subtitles' own model comes first when it reads pictures, so the two
-// share one running model instead of conflicting; then the default picture
-// model, then the best ready one.
+// A model already serving the subtitles comes first when it reads pictures,
+// so the two share one running model instead of conflicting; then the best
+// ready one, Qwen3-VL ahead of the dedicated translation models.
 func (c *Core) readyLocalVision() (string, bool) {
 	ready := func(id string) bool {
 		m, ok := models.ByID(id)
 		return ok && !m.ASR && m.Projector != "" && c.ModelStatus(id).State == models.Ready
 	}
-	for _, id := range []string{c.serving(), c.Active(MT), c.Prefs.MT, c.Prefs.ImageMT} {
-		if ready(id) {
-			return id, true
-		}
+	if id := c.serving(); ready(id) {
+		return id, true
 	}
 	best, score := "", -1
 	for _, m := range models.All {
 		if m.ASR || m.Projector == "" || c.ModelStatus(m.ID).State != models.Ready {
 			continue
 		}
-		if mtQuality[m.ID] > score {
-			best, score = m.ID, mtQuality[m.ID]
+		if visionQuality[m.ID] > score {
+			best, score = m.ID, visionQuality[m.ID]
 		}
 	}
 	return best, best != ""
@@ -89,7 +87,7 @@ func (c *Core) RecommendedVision() Engine {
 	if mt := c.RecommendedBundle().MT; mt.Model != nil && mt.Model.Projector != "" {
 		return mt
 	}
-	e, _ := c.Engine(MT, "local-2b")
+	e, _ := c.Engine(MT, "qwen3-vl-4b")
 	return e
 }
 
@@ -317,7 +315,7 @@ func (c *Core) finishImageSwitch(state *imageSwitch) {
 
 func (c *Core) releaseServer() {
 	if c.serving() == "" && !c.onDemandServer() && c.deps.Server != nil {
-		c.deps.Server.Stop()
+		c.deps.Server.Release()
 	}
 }
 

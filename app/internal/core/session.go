@@ -105,7 +105,7 @@ func (c *Core) Start() {
 	request := sessionRequest{Config: cfg, Ready: ready, Local: local, Err: err}
 	served := spec.Model != nil && spec.Model.Served()
 	if !served && c.deps.ASRServer != nil {
-		c.deps.ASRServer.Stop()
+		c.deps.ASRServer.Release()
 	}
 	switch {
 	case spec.Cloud:
@@ -263,6 +263,7 @@ func (c *Core) Shutdown() {
 		log.Println("shutdown: some workers did not stop within 3 seconds")
 	}
 	c.SavePrefs()
+	c.FlushSettings()
 }
 
 func (c *Core) Stop() {
@@ -276,7 +277,7 @@ func (c *Core) stop() { c.SessionController.stop() }
 func (c *Core) freeModels() {
 	c.EngineService.freeServer(c.onDemandServer())
 	if c.deps.ASRServer != nil {
-		c.deps.ASRServer.Stop()
+		c.deps.ASRServer.Release()
 	}
 }
 

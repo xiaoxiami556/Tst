@@ -179,7 +179,7 @@ func TestCardActions(t *testing.T) {
 	png.Encode(&b, image.NewRGBA(image.Rect(0, 0, 600, 120)))
 	k.Image = core.ImageView{PNG: b.Bytes(), Text: "克劳德：走吧。"}
 	tt.Frame()
-	for _, label := range []string{locales.ImageTranslateAction(), locales.ImageRecognize(), locales.ImageCopyPicture(), locales.ImageSave(), locales.ImagePin()} {
+	for _, label := range []string{locales.ImageTranslateAction(), locales.ImageRecognize(), locales.ImageCopyPicture(), locales.ImageSave(), locales.ImagePinScreen()} {
 		if !tt.HasText(label) {
 			t.Errorf("action %q missing: %q", label, tt.Texts())
 		}
@@ -190,7 +190,7 @@ func TestCardActions(t *testing.T) {
 	if err := tt.Click(locales.ImageSave()); err != nil || saved != 1 || !tt.HasText(locales.ImageSaved()) {
 		t.Errorf("save: %v, %d, %q", err, saved, tt.Texts())
 	}
-	if err := tt.Click(locales.ImagePin()); err != nil || pinned != 1 {
+	if err := tt.Click(locales.ImagePinScreen()); err != nil || pinned != 1 {
 		t.Errorf("pin: %v, %d", err, pinned)
 	}
 

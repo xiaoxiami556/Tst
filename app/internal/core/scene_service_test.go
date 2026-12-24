@@ -5,7 +5,6 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
-	"reflect"
 	"testing"
 
 	"tomoru/internal/learn"
@@ -60,17 +59,15 @@ func TestSceneServiceFailedSaveCanRetryUnchangedData(t *testing.T) {
 	if err := os.Mkdir(path, 0700); err != nil {
 		t.Fatal(err)
 	}
-	before := scene.Clone(s.savedScenes)
-	if err := s.save(path); err == nil {
+	var files saver
+	s.save(path, &files)
+	if err := files.flush(nil); err == nil {
 		t.Fatal("expected rename onto directory to fail")
-	}
-	if !reflect.DeepEqual(s.savedScenes, before) {
-		t.Fatal("failed save was marked persisted")
 	}
 	if err := os.Remove(path); err != nil {
 		t.Fatal(err)
 	}
-	if err := s.save(path); err != nil {
+	if err := files.flush(nil); err != nil {
 		t.Fatalf("unchanged dirty data was not retried: %v", err)
 	}
 	loaded, err := scene.Load(path)

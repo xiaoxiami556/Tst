@@ -123,6 +123,99 @@ func TestServerStopReapsChild(t *testing.T) {
 	s.Stop()
 }
 
+func TestServerReleaseLeavesTheExitToStop(t *testing.T) {
+	s, exited := releasedSleeper(t)
+	stopped := make(chan struct{})
+	go func() { s.Stop(); close(stopped) }()
+	select {
+	case <-stopped:
+		t.Fatal("Stop returned before the released child exited")
+	case <-time.After(50 * time.Millisecond):
+	}
+	close(exited)
+	select {
+	case <-stopped:
+	case <-time.After(time.Second):
+		t.Fatal("Stop kept waiting after the child exited")
+	}
+}
+
+func TestEnsureStartsAfterTheReleasedChildExits(t *testing.T) {
+	s, exited := releasedSleeper(t)
+	s.bin = "does-not-exist"
+	done := make(chan error, 1)
+	go func() { _, err := s.Ensure(context.Background(), "model"); done <- err }()
+	select {
+	case <-done:
+		t.Fatal("Ensure started before the released child exited")
+	case <-time.After(50 * time.Millisecond):
+	}
+	close(exited)
+	select {
+	case err := <-done:
+		if err == nil {
+			t.Fatal("started a missing binary")
+		}
+	case <-time.After(time.Second):
+		t.Fatal("Ensure kept waiting after the child exited")
+	}
+}
+
+func TestReleaseDoesNotWaitForAnEnsureWaitingOnTheOldChild(t *testing.T) {
+	s, _ := releasedSleeper(t)
+	s.bin = "does-not-exist"
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() { _, err := s.Ensure(ctx, "model"); done <- err }()
+	time.Sleep(20 * time.Millisecond)
+	released := make(chan struct{})
+	go func() { s.Release(); close(released) }()
+	select {
+	case <-released:
+	case <-time.After(time.Second):
+		t.Fatal("Release waited behind an Ensure waiting for the old child")
+	}
+	cancel()
+	select {
+	case err := <-done:
+		if !errors.Is(err, context.Canceled) {
+			t.Fatalf("cancelled Ensure: %v", err)
+		}
+	case <-time.After(time.Second):
+		t.Fatal("cancelling did not stop Ensure waiting for the old child")
+	}
+}
+
+func releasedSleeper(t *testing.T) (*Server, chan struct{}) {
+	t.Helper()
+	cmd := exec.Command(os.Args[0], "-test.run=^TestSleeper$")
+	cmd.Env = append(os.Environ(), "TOMORU_SLEEPER=1")
+	if err := cmd.Start(); err != nil {
+		t.Fatal(err)
+	}
+	reaped := make(chan struct{})
+	go func() { _ = cmd.Wait(); close(reaped) }()
+	t.Cleanup(func() { <-reaped })
+	exited := make(chan struct{})
+	s := &Server{cur: &process{cmd: cmd, done: exited}}
+	released := make(chan struct{})
+	go func() { s.Release(); close(released) }()
+	select {
+	case <-released:
+	case <-time.After(time.Second):
+		t.Fatal("Release waited for the child to exit")
+	}
+	if s.cur != nil {
+		t.Fatal("released server remains current")
+	}
+	select {
+	case <-reaped:
+	case <-time.After(10 * time.Second):
+		t.Fatal("Release did not kill the child")
+	}
+	return s, exited
+}
+
 func TestCrasher(t *testing.T) {
 	if os.Getenv("TOMORU_CRASHER") == "" {
 		t.Skip("the child of TestReapLogsCrash")

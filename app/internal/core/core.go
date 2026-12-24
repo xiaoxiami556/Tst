@@ -4,7 +4,6 @@ import (
 	"context"
 	"errors"
 	"image"
-	"log"
 	"sync"
 	"time"
 
@@ -91,6 +90,7 @@ type Models interface {
 type Server interface {
 	Ensure(ctx context.Context, path string) (url string, err error)
 	EnsureProjector(ctx context.Context, path string) (url string, err error)
+	Release()
 	Stop()
 }
 
@@ -104,6 +104,7 @@ type Core struct {
 	*PreferencesService
 	*SceneService
 	SaveErr     error
+	files       saver
 	SystemProxy string
 	proxyAsked  time.Time
 
@@ -257,11 +258,25 @@ func (c *Core) changed() {
 	}
 }
 
-func (c *Core) SavePrefs() error {
-	c.SaveErr = errors.Join(c.PreferencesService.save(c.deps.PrefsPath), c.SceneService.save(c.deps.ScenesPath))
-	if c.SaveErr != nil {
-		log.Println("settings:", c.SaveErr)
+// SavePrefs queues changed settings for writing off the UI thread;
+// FlushSettings (on shutdown) waits for the writes to land.
+func (c *Core) SavePrefs() {
+	c.PreferencesService.save(c.deps.PrefsPath, &c.files)
+	c.SceneService.save(c.deps.ScenesPath, &c.files)
+	if c.files.dirty() {
+		c.work.Go(func() { c.files.flush(c.postSaveErr) })
 	}
+}
+
+func (c *Core) postSaveErr(err error) {
+	c.work.Post(func() {
+		c.SaveErr = err
+		c.changed()
+	})
+}
+
+func (c *Core) FlushSettings() error {
+	c.SaveErr = c.files.flush(nil)
 	return c.SaveErr
 }
 

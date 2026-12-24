@@ -23,6 +23,9 @@ func (s *Shell) trayMenu() *mygo.Menu {
 	if menuOnly {
 		items = append(items, &mygo.MenuItem{Label: locales.OpenPanel(), Click: func(*mygo.MenuItem, *mygo.Window) { s.OpenPanel() }})
 	}
+	if s.pinsThrough() {
+		items = append(items, &mygo.MenuItem{Label: locales.ImageRestorePins(), Click: func(*mygo.MenuItem, *mygo.Window) { s.restorePins() }})
+	}
 	return mygo.NewMenu(append(items,
 		toggle,
 		&mygo.MenuItem{Label: locales.TranslateScreen(), Accelerator: k.Preferences().ImageShortcut,

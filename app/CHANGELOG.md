@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.1.5
+
+### Changed
+
+- The recommended on-device model is now Qwen3-VL (4B, or 8B when the
+  graphics card has room): one model for email, picture translation, text
+  recognition and subtitles, and it follows your email points far better
+  than a dedicated translation model. Index-Translate and Hy-MT stay
+  available for faster subtitles; models you already downloaded are kept.
+- With Qwen3-VL downloaded, email and pictures use it by default unless
+  you picked another engine yourself.
+- Absorbed upstream Tomoru fixes: pausing no longer freezes the UI
+  waiting for llama-server to exit, settings are written off the UI
+  thread, a failure to save subtitles is shown, and history can be
+  searched across sessions with lines selectable and copyable.
+- Screenshots can be pinned to the screen where they were taken, at
+  their original size (the card's "Pin to screen" button, or F): drag to
+  move, wheel or right-click to zoom, double-click to close, and the
+  right-click menu copies, saves, translates, recognizes, sets opacity
+  or click-through (the tray menu restores clicking).
+- Subtitles no longer start by themselves when Tst opens; turn them on
+  when you need them. Email, pictures and recognition load the model on
+  demand without subtitles. (Settings can turn auto-start back on.)
+
 ## 0.1.4
 
 ### Fixed

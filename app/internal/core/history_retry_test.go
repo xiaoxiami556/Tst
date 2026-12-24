@@ -1,6 +1,8 @@
 package core
 
 import (
+	"bytes"
+	"log"
 	"os"
 	"path/filepath"
 	"testing"
@@ -8,6 +10,37 @@ import (
 	"tomoru/internal/history"
 	"tomoru/internal/live"
 )
+
+func TestHistorySaveErrorShownAndLoggedOnce(t *testing.T) {
+	var logged bytes.Buffer
+	log.SetOutput(&logged)
+	t.Cleanup(func() { log.SetOutput(os.Stderr) })
+	blocked := filepath.Join(t.TempDir(), "history")
+	if err := os.WriteFile(blocked, nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	redraws := 0
+	s := &HistoryService{changed: func() { redraws++ }}
+	s.configure(blocked, true, history.Head{})
+	r := s.begin()
+	r.accept(live.LineEvent{Line: live.Line{ID: 1, Src: "kept later", Outcome: live.Translated}}, s.policy.Load())
+	for range 5 {
+		s.drain()
+	}
+	if s.History.SaveErr == nil || redraws != 1 {
+		t.Fatalf("save error %v after %d redraws", s.History.SaveErr, redraws)
+	}
+	if n := bytes.Count(logged.Bytes(), []byte("\n")); n != 1 {
+		t.Fatalf("logged %d times:\n%s", n, logged.String())
+	}
+	if err := os.Remove(blocked); err != nil {
+		t.Fatal(err)
+	}
+	s.drain()
+	if s.History.SaveErr != nil || len(r.lines) != 0 {
+		t.Fatalf("save error stayed after the write worked: %v", s.History.SaveErr)
+	}
+}
 
 func TestHistoryRetriesFailedWritesAcrossSessionRestart(t *testing.T) {
 	base := t.TempDir()
@@ -23,7 +56,7 @@ func TestHistoryRetriesFailedWritesAcrossSessionRestart(t *testing.T) {
 		first.accept(live.LineEvent{Kind: live.LineCompleted, Line: live.Line{ID: id + 1, Src: text, Tgt: "translated", Outcome: live.Translated}}, policy)
 	}
 	s.drain()
-	if s.History.Err == nil || first.next != 1 || len(first.lines) != 2 {
+	if s.History.SaveErr == nil || first.next != 1 || len(first.lines) != 2 {
 		t.Fatal("failed write was acknowledged")
 	}
 	s.drain()
@@ -41,8 +74,8 @@ func TestHistoryRetriesFailedWritesAcrossSessionRestart(t *testing.T) {
 	}
 	s.drain()
 	s.closeHistory()
-	if s.History.Err != nil || len(s.retryRuns) != 0 || len(first.lines) != 0 || len(second.lines) != 0 {
-		t.Fatalf("retry incomplete: %v", s.History.Err)
+	if s.History.SaveErr != nil || len(s.retryRuns) != 0 || len(first.lines) != 0 || len(second.lines) != 0 {
+		t.Fatalf("retry incomplete: %v", s.History.SaveErr)
 	}
 	records, err := history.List(blocked)
 	if err != nil || len(records) != 2 {

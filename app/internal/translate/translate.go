@@ -597,10 +597,12 @@ func readStream(r io.Reader, onDelta func(string)) (string, Usage, bool, error) 
 		}
 		out.WriteString(d.Content)
 		if onDelta != nil {
-			onDelta(out.String())
+			if shown := stripThink(out.String()); shown != "" {
+				onDelta(shown)
+			}
 		}
 	}
-	s := strings.TrimSpace(out.String())
+	s := strings.TrimSpace(stripThink(out.String()))
 	switch {
 	case sc.Err() != nil:
 		return s, used, false, sc.Err()
@@ -614,4 +616,18 @@ func readStream(r io.Reader, onDelta func(string)) (string, Usage, bool, error) 
 		return "", used, false, fmt.Errorf("%w: %.200s", ErrEmpty, other)
 	}
 	return "", used, false, ErrEmpty
+}
+
+// stripThink drops a leading <think> block some chat models emit in the
+// content itself, so it never reaches subtitles or an email. An unclosed
+// block (still streaming) shows nothing yet.
+func stripThink(s string) string {
+	t := strings.TrimLeft(s, " \t\r\n")
+	if !strings.HasPrefix(t, "<think>") {
+		return s
+	}
+	if _, rest, ok := strings.Cut(t, "</think>"); ok {
+		return strings.TrimLeft(rest, " \t\r\n")
+	}
+	return ""
 }

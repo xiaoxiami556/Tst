@@ -10,7 +10,7 @@ import (
 
 func scenesCore(t *testing.T) (*Core, *fake) {
 	c, f := newCore(t)
-	c.deps.ScenesPath = t.TempDir() + "/scenes.json"
+	c.deps.ScenesPath = saveIn(t, c, "scenes.json")
 	c.useGlossary()
 	return c, f
 }
@@ -65,6 +65,7 @@ func TestGlossary(t *testing.T) {
 	if _, terms := apply("クラウド"); terms[0].Tgt != "克劳德·斯特莱夫" {
 		t.Errorf("edited: %v", terms)
 	}
+	c.FlushSettings()
 	if ss, err := scene.Load(c.deps.ScenesPath); err != nil || len(ss) != 3 || ss[2].Terms[0].Tgt != "克劳德·斯特莱夫" {
 		t.Errorf("kept %+v %v", ss, err)
 	}

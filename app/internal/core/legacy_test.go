@@ -30,7 +30,7 @@ func familyIDs(c *Core) [][]string {
 
 func TestHyMT2NotDownloaded(t *testing.T) {
 	c, _, m, _, _ := engineCore(t)
-	want := [][]string{{"local-2b", "local-9b"}, {"hy-mt3-1.8b", "hy-mt3-7b"}}
+	want := [][]string{{"qwen3-vl-4b", "qwen3-vl-8b"}, {"local-2b", "local-9b"}, {"hy-mt3-1.8b", "hy-mt3-7b"}}
 	if got := familyIDs(c); !slices.EqualFunc(got, want, slices.Equal) {
 		t.Errorf("local families %q, want %q", got, want)
 	}
@@ -51,11 +51,11 @@ func TestHyMT2NotDownloaded(t *testing.T) {
 func TestOneHyMTFamily(t *testing.T) {
 	c, _, m, _, _ := engineCore(t)
 	m.ready["hy-mt2-1.8b"], m.ready["hy-mt2-7b"] = true, true
-	want := [][]string{{"local-2b", "local-9b"}, {"hy-mt3-1.8b", "hy-mt3-7b", "hy-mt2-1.8b", "hy-mt2-7b"}}
+	want := [][]string{{"qwen3-vl-4b", "qwen3-vl-8b"}, {"local-2b", "local-9b"}, {"hy-mt3-1.8b", "hy-mt3-7b", "hy-mt2-1.8b", "hy-mt2-7b"}}
 	if got := familyIDs(c); !slices.EqualFunc(got, want, slices.Equal) {
 		t.Errorf("local families %q, want %q", got, want)
 	}
-	if f := c.Families(MT)[1]; f[0].Family() != "Hy-MT" || f[len(f)-1].Family() != "Hy-MT" {
+	if f := c.Families(MT)[2]; f[0].Family() != "Hy-MT" || f[len(f)-1].Family() != "Hy-MT" {
 		t.Errorf("families %q and %q", f[0].Family(), f[len(f)-1].Family())
 	}
 }
@@ -74,12 +74,12 @@ func TestHyMT2NotSuggested(t *testing.T) {
 		{4 << 30, "hy-mt3-1.8b"},
 	} {
 		mem = tc.mem
-		if got := c.Suggested(c.Families(MT)[1]).ID; got != tc.want {
+		if got := c.Suggested(c.Families(MT)[2]).ID; got != tc.want {
 			t.Errorf("%d GB: %q, want %q", tc.mem>>30, got, tc.want)
 		}
 	}
 	mem = 16 << 30
-	f := c.Families(MT)[1]
+	f := c.Families(MT)[2]
 	recommended := *f[3].Model
 	recommended.Recommended = true
 	f[3].Model = &recommended
@@ -91,7 +91,7 @@ func TestHyMT2NotSuggested(t *testing.T) {
 func TestPickHyMT(t *testing.T) {
 	c, _, m, _, _ := engineCore(t)
 	pick := func() string {
-		e, ok := c.Pick(c.Families(MT)[1])
+		e, ok := c.Pick(c.Families(MT)[2])
 		if !ok {
 			return ""
 		}
@@ -119,7 +119,7 @@ func TestPickHyMT(t *testing.T) {
 func TestHyMT2Downloaded(t *testing.T) {
 	c, _, m, _, _ := engineCore(t)
 	m.ready["hy-mt2-7b"] = true
-	want := [][]string{{"local-2b", "local-9b"}, {"hy-mt3-1.8b", "hy-mt3-7b", "hy-mt2-7b"}}
+	want := [][]string{{"qwen3-vl-4b", "qwen3-vl-8b"}, {"local-2b", "local-9b"}, {"hy-mt3-1.8b", "hy-mt3-7b", "hy-mt2-7b"}}
 	if got := familyIDs(c); !slices.EqualFunc(got, want, slices.Equal) {
 		t.Errorf("local families %q, want %q", got, want)
 	}
@@ -167,7 +167,7 @@ func TestDeleteHyMT2(t *testing.T) {
 	m.ready["hy-mt2-1.8b"], m.ready["hy-mt2-7b"] = true, true
 	c.SetEngine("hy-mt2-7b")
 	c.DeleteModel("hy-mt2-7b")
-	want := [][]string{{"local-2b", "local-9b"}, {"hy-mt3-1.8b", "hy-mt3-7b", "hy-mt2-1.8b"}}
+	want := [][]string{{"qwen3-vl-4b", "qwen3-vl-8b"}, {"local-2b", "local-9b"}, {"hy-mt3-1.8b", "hy-mt3-7b", "hy-mt2-1.8b"}}
 	if got := familyIDs(c); !slices.EqualFunc(got, want, slices.Equal) {
 		t.Errorf("local families %q, want %q", got, want)
 	}
@@ -175,7 +175,7 @@ func TestDeleteHyMT2(t *testing.T) {
 		t.Errorf("after delete: in use %q, downloaded again %v", c.Prefs.MT, m.ready["hy-mt2-7b"])
 	}
 	c.DeleteModel("hy-mt2-1.8b")
-	want = [][]string{{"local-2b", "local-9b"}, {"hy-mt3-1.8b", "hy-mt3-7b"}}
+	want = [][]string{{"qwen3-vl-4b", "qwen3-vl-8b"}, {"local-2b", "local-9b"}, {"hy-mt3-1.8b", "hy-mt3-7b"}}
 	if got := familyIDs(c); !slices.EqualFunc(got, want, slices.Equal) {
 		t.Errorf("both deleted: local families %q, want %q", got, want)
 	}

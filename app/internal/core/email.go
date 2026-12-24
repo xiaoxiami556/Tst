@@ -12,8 +12,21 @@ import (
 )
 
 // EmailEngineID is the engine the email scene uses: its own MT choice when
-// set, else the subtitles' engine.
-func (c *Core) EmailEngineID() string { return c.SceneActive(scene.EmailID, MT) }
+// set, else a downloaded Qwen3-VL (it follows the points far better than a
+// dedicated translation model), else the subtitles' engine.
+func (c *Core) EmailEngineID() string {
+	if chosen := c.SceneEngine(scene.EmailID, MT); chosen != "" {
+		if e, ok := c.Engine(MT, chosen); ok && c.Usable(e) {
+			return e.ID
+		}
+	}
+	for _, id := range []string{"qwen3-vl-8b", "qwen3-vl-4b"} {
+		if c.ModelStatus(id).State == models.Ready {
+			return id
+		}
+	}
+	return c.InUse(MT)
+}
 
 func (c *Core) ComposeEmail(ctx context.Context, r email.Request) (email.Result, error) {
 	return c.ComposeEmailStream(ctx, r, nil)

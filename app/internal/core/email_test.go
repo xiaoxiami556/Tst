@@ -31,3 +31,24 @@ func TestComposeEmailUsesChosenEngine(t *testing.T) {
 		t.Errorf("got %+v, prompt %q", got, f.user)
 	}
 }
+
+func TestEmailAndPicturePreferQwenVL(t *testing.T) {
+	c, _, m, _, _ := engineCore(t)
+	m.ready["local-9b"], m.ready["qwen3-vl-4b"] = true, true
+	c.SetEngine("local-9b")
+	if got := c.EmailEngineID(); got != "qwen3-vl-4b" {
+		t.Errorf("email engine %q, want qwen3-vl-4b", got)
+	}
+	if got, err := c.ImageEngineID(); err != nil || got != "qwen3-vl-4b" {
+		t.Errorf("picture engine %q, %v; want qwen3-vl-4b", got, err)
+	}
+	m.ready["qwen3-vl-8b"] = true
+	if got := c.EmailEngineID(); got != "qwen3-vl-8b" {
+		t.Errorf("email engine %q, want qwen3-vl-8b", got)
+	}
+	// An explicit picture choice still wins.
+	c.SetImageEngine("local-9b")
+	if got, _ := c.ImageEngineID(); got != "local-9b" {
+		t.Errorf("chosen picture engine %q, want local-9b", got)
+	}
+}

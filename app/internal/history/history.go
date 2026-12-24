@@ -321,3 +321,31 @@ func rename(from, to string) error {
 func ReadHead(path string) (Head, error) {
 	return scan(path, nil)
 }
+
+func Search(rs []Record, query string) map[string]int {
+	q := strings.ToLower(query)
+	found := map[string]int{}
+	for _, r := range rs {
+		n := 0
+		scan(r.Path, func(e Entry) {
+			if matches(e, q) {
+				n++
+			}
+		})
+		if n > 0 {
+			found[r.Path] = n
+		}
+	}
+	return found
+}
+
+func Matches(e Entry, query string) bool { return matches(e, strings.ToLower(query)) }
+
+func matches(e Entry, q string) bool {
+	for _, s := range []string{e.Src, e.Tgt, e.BeforeGlossary} {
+		if strings.Contains(strings.ToLower(s), q) {
+			return true
+		}
+	}
+	return false
+}

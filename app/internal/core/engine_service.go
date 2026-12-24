@@ -262,7 +262,7 @@ func (s *EngineService) noTranslator(keepServer bool) func(context.Context) (tra
 
 func (s *EngineService) freeServer(keep bool) {
 	if s.server != nil && !keep {
-		s.server.Stop()
+		s.server.Release()
 	}
 }
 

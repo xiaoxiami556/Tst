@@ -15,7 +15,7 @@ import (
 
 func sceneEngineCore(t *testing.T) (*Core, *fake, *fakeModels) {
 	c, f, m, _, _ := engineCore(t)
-	c.deps.ScenesPath = t.TempDir() + "/scenes.json"
+	c.deps.ScenesPath = saveIn(t, c, "scenes.json")
 	c.deps.ASRPath = func() (string, error) { return "/asr", nil }
 	c.useGlossary()
 	return c, f, m
@@ -139,7 +139,8 @@ func TestSceneRecognitionGoneFitsLanguage(t *testing.T) {
 	id := c.AddScene("VTuber")
 	c.SetSceneEngine(id, ASR, "sensevoice-small")
 	c.UpdateScene(id, func(sc *scene.Scene) { sc.ASR, sc.Src, sc.Tgt = "sensevoice-small", lang.Auto, "zh" })
-	if err := c.SavePrefs(); err != nil {
+	c.SavePrefs()
+	if err := c.FlushSettings(); err != nil {
 		t.Fatal(err)
 	}
 	c.Prefs.Scene, c.Prefs.Src, c.Prefs.Tgt = id, lang.Auto, "zh"
@@ -209,12 +210,12 @@ func TestRetranslatingKeepsLiveServer(t *testing.T) {
 	c.SetScene(a)
 	c.Start()
 	f.flush(t, 1)
-	stops := srv.stops
-	if _, err := cloud(context.Background()); err != nil || srv.stops != stops {
-		t.Errorf("an API made before the subtitles started stopped their server: %v, %d stops", err, srv.stops-stops)
+	releases := srv.releases
+	if _, err := cloud(context.Background()); err != nil || srv.releases != releases {
+		t.Errorf("an API made before the subtitles started stopped their server: %v, %d releases", err, srv.releases-releases)
 	}
-	if err := acquire(b); err != nil || srv.stops != stops {
-		t.Errorf("an API stopped the live server: %v, %d stops", err, srv.stops-stops)
+	if err := acquire(b); err != nil || srv.releases != releases {
+		t.Errorf("an API stopped the live server: %v, %d releases", err, srv.releases-releases)
 	}
 	if err := acquire(d); !errors.Is(err, ErrModelBusy) {
 		t.Errorf("another on-device model while subtitles run: %v", err)

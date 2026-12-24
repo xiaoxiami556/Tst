@@ -65,6 +65,7 @@ Tst 是用来边看边翻译的。如果你要制作双语字幕视频，对字�
 
 | 用途 | 项目 | 来自 |
 |---|---|---|
+| 邮件、截图、识别与字幕（推荐的本机 4B / 8B 模型） | [Qwen3-VL](https://github.com/QwenLM/Qwen3-VL) | [Qwen 团队](https://huggingface.co/Qwen) |
 | 翻译（免费云端接口 2B / 9B / 35B、本机 2B / 9B 模型） | [Index-Translate](https://github.com/bilibili/Index-Translate) | [哔哩哔哩 Index 团队](https://huggingface.co/IndexTeam) |
 | 翻译（本机 1.8B / 7B 模型） | [Hy-MT3](https://github.com/Tencent-Hunyuan/Hy-MT3) | [腾讯混元](https://github.com/Tencent-Hunyuan) |
 | 语音识别 | [SenseVoice](https://github.com/QwenAudio/SenseVoice) | [阿里千问语音团队](https://github.com/QwenAudio) |

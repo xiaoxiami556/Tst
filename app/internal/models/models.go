@@ -87,13 +87,25 @@ var Qwen3ASRLangs = []string{
 }
 
 var All = []Model{
+	{ID: "qwen3-vl-4b", Family: "Qwen3-VL", Label: "4B", Size: 2497281664 + 453974304, Repo: "Qwen/Qwen3-VL-4B-Instruct-GGUF", Rev: "1cd86afb9a95c410a6038ab3b40d8b578c892266", MSRev: "1813bcf9426c995f21c6e674692d3406df7c1f4b", Needs: needsGB(12, 6), CPU: true,
+		Format: "chat", Projector: "mmproj-Qwen3VL-4B-Instruct-Q8_0.gguf",
+		Files: []File{
+			{"Qwen3VL-4B-Instruct-Q4_K_M.gguf", 2497281664, "66358cb18bb6b3b1b6675aa412c7a88ef01d228f481184d13668e5201c730a0a"},
+			{"mmproj-Qwen3VL-4B-Instruct-Q8_0.gguf", 453974304, "30ba2c7dd3127a4561b6cba9d13d0f711c91bdb38742e2f56d73c8cb596bd06d"},
+		}},
+	{ID: "qwen3-vl-8b", Family: "Qwen3-VL", Label: "8B", Size: 5027784800 + 752289728, Repo: "Qwen/Qwen3-VL-8B-Instruct-GGUF", Rev: "f982a07559d4a2f6c8744d840bf6fccab30eea96", MSRev: "d01926b298a22e965c213b82cacc9cdf50dbbad7", Needs: needsGB(16, 10), Recommended: true,
+		Format: "chat", Projector: "mmproj-Qwen3VL-8B-Instruct-Q8_0.gguf",
+		Files: []File{
+			{"Qwen3VL-8B-Instruct-Q4_K_M.gguf", 5027784800, "67d1659bfe71b89d50b45a4ad1a9e5b997e5bb16ce5da66a6a6167abd569e9e2"},
+			{"mmproj-Qwen3VL-8B-Instruct-Q8_0.gguf", 752289728, "c6ba85508d82f42590e6eb77d5340369ab6fecf107a7561d809523d8aa5f3bfd"},
+		}},
 	{ID: "local-2b", Family: "Index-Translate", Label: "2B", Size: 1312164352 + 361518144, Repo: "IndexTeam/Index-Translate-2B-GGUF", Rev: "3a0eca6ce931d88d00614d427ab3ed8ff0743902", MSRev: "b92a7c7bf499a6f05da1a66fab8549da3de5b603", Needs: needsGB(8, 4), CPU: true, NoAbout: true,
 		Format: "index", Projector: "Index-Translate-2B.mmproj-Q8_0.gguf",
 		Files: []File{
 			{"Index-Translate-2B.Q4_K_M.gguf", 1312164352, "044b313d29342bd3b2c77cbb64023ca0d209bd9b3247763f9d162767ef2d746a"},
 			{"Index-Translate-2B.mmproj-Q8_0.gguf", 361518144, "b100ca29aaf437461d0b22ada7492d5d2dfeaa15959e329c4267598ddebe446d"},
 		}},
-	{ID: "local-9b", Family: "Index-Translate", Label: "9B", Size: 5780090304 + 620690272, Repo: "IndexTeam/Index-Translate-9B-GGUF", Rev: "645939fbab839a656f1bc39975a872bc8ad749f8", MSRev: "e97205e0e68986a643eab5ebfd75cebeb67234d0", Needs: needsGB(16, 8), Recommended: true,
+	{ID: "local-9b", Family: "Index-Translate", Label: "9B", Size: 5780090304 + 620690272, Repo: "IndexTeam/Index-Translate-9B-GGUF", Rev: "645939fbab839a656f1bc39975a872bc8ad749f8", MSRev: "e97205e0e68986a643eab5ebfd75cebeb67234d0", Needs: needsGB(16, 8),
 		Format: "index", Projector: "Index-Translate-9B.mmproj-Q8_0.gguf",
 		Files: []File{
 			{"Index-Translate-9B.Q4_K_M.gguf", 5780090304, "9cc6758b0007f4cbf42ea3400768cbff91ae74ef8d640e467158348426d33713"},

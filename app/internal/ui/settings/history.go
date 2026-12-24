@@ -27,6 +27,14 @@ type historyEdit struct {
 	filter     sceneFilter
 	recordPath string
 	exportDir  string
+	query      string
+	copied     copiedLine
+}
+
+type copiedLine struct {
+	path string
+	line int
+	at   time.Time
 }
 
 type sceneFilter struct {
@@ -45,9 +53,14 @@ func (s *Settings) history(c *ui.Context) {
 	if k.HistoryStale() {
 		k.LoadHistory()
 	}
+	q := strings.TrimSpace(e.query)
+	if q != k.History.Query {
+		k.SearchHistory(q)
+	}
+	found := k.History.Found
 	var shown []history.Record
 	for _, r := range k.History.Records {
-		if e.filter.keeps(r.Head.Scene) {
+		if e.filter.keeps(r.Head.Scene) && (q == "" || found[r.Path] > 0) {
 			shown = append(shown, r)
 		}
 	}
@@ -59,6 +72,9 @@ func (s *Settings) history(c *ui.Context) {
 			k.UpdatePrefs(func(p *prefs.Prefs) { p.History = on })
 		}
 	})
+	if err := k.History.SaveErr; err != nil {
+		kit.NoticeCard(c, locales.HistorySaveFailed(err.Error()), nil)
+	}
 	if len(k.History.Records) > 0 {
 		ui.Row(c).Gap(kit.Space(3)).AlignItems(ui.Center).Children(func() {
 			ui.Row(c).Grow(1).MinWidth(0).Gap(kit.Space(2)).Wrap().Role(ui.RoleGroup).Label(locales.Scene()).Children(func() {
@@ -72,7 +88,8 @@ func (s *Settings) history(c *ui.Context) {
 					}
 				}
 			})
-			if kit.Off(c, kit.DeleteButton(c, kit.Small, locales.DeleteAll()), len(shown) == 0).Clicked() {
+			kit.TextField(c, &e.query).Placeholder(locales.HistorySearch()).Label(locales.HistorySearch()).Width(kit.Space(56)).Shrink(0)
+			if kit.Off(c, kit.DeleteButton(c, kit.Small, locales.DeleteAll()), len(shown) == 0 || k.History.Searching).Clicked() {
 				paths := make([]string, len(shown))
 				for i, r := range shown {
 					paths[i] = r.Path
@@ -84,6 +101,9 @@ func (s *Settings) history(c *ui.Context) {
 	if len(shown) == 0 {
 		switch {
 		case !k.History.Loaded:
+		case q != "" && found == nil:
+		case q != "":
+			kit.Empty(c, kit.ArtHistory, locales.HistoryNoMatch(), nil)
 		case len(k.History.Records) > 0:
 			kit.Empty(c, kit.ArtHistory, locales.HistorySceneEmpty(), nil)
 		case !k.Preferences().History:
@@ -108,9 +128,9 @@ func (s *Settings) history(c *ui.Context) {
 			k.ShowHistory(e.recordPath)
 		}
 		ui.Row(c).Gap(kit.CardGap).AlignItems(ui.Start).Children(func() {
-			s.records(c, shown)
+			s.records(c, shown, found)
 			kit.Card(c).Grow(3).Basis(0).MinWidth(0).Children(func() {
-				s.record(c, shown[at])
+				s.record(c, shown[at], q)
 			})
 		})
 	}
@@ -118,12 +138,15 @@ func (s *Settings) history(c *ui.Context) {
 	s.endpointDialog(c)
 }
 
-func (s *Settings) records(c *ui.Context, shown []history.Record) {
+func (s *Settings) records(c *ui.Context, shown []history.Record, found map[string]int) {
 	e := &s.historyEdit
 	items := make([]kit.ListItem, len(shown))
 	last := ""
 	for i, r := range shown {
 		items[i] = s.recordItem(c, r, r.Path == e.recordPath, r.Head.Start.Format("15:04"))
+		if n, ok := found[r.Path]; ok {
+			items[i].Meta[1] = locales.HistoryMatches(n)
+		}
 		if d := day(r.Head.Start); d != last {
 			items[i].Head, last = d, d
 		}
@@ -146,7 +169,7 @@ func (s *Settings) recordItem(c *ui.Context, r history.Record, on bool, at strin
 	}}
 }
 
-func (s *Settings) record(c *ui.Context, r history.Record) {
+func (s *Settings) record(c *ui.Context, r history.Record, q string) {
 	k, e := s.core, &s.historyEdit
 	p := kit.Colors(c)
 	lines := k.History.Lines
@@ -198,10 +221,13 @@ func (s *Settings) record(c *ui.Context, r history.Record) {
 			e.recordPath = ""
 		}
 	})
-	ui.Column(c).Children(func() {
+	ui.Column(c).Selectable().Children(func() {
 		last := 0
 		many := speakersOf(lines) != nil
 		for i, l := range lines {
+			if q != "" && !history.Matches(l, q) {
+				continue
+			}
 			said := l.Start
 			if said.IsZero() {
 				said = l.KeptAt
@@ -211,22 +237,43 @@ func (s *Settings) record(c *ui.Context, r history.Record) {
 				turn, last = l.Speaker, l.Speaker
 			}
 			ui.Row(c.Key(i)).Gap(kit.Space(3)).AlignItems(ui.Start).Padding(kit.Space(3), 0).BorderWidth(1, 0, 0).BorderColor(p.LineSoft).Children(func() {
-				ui.Text(c, said.Format("15:04:05")).FontSize(kit.TextCaption).FontFeatures(kit.Tabular).TextColor(p.InkWarm).Width(56).Shrink(0)
+				ui.Text(c, said.Format("15:04:05")).FontSize(kit.TextCaption).FontFeatures(kit.Tabular).TextColor(p.InkWarm).Width(56).Shrink(0).Unselectable()
 				ui.Column(c).Grow(1).MinWidth(0).Gap(kit.Space(1)).Children(func() {
 					if turn > 0 {
 						speakerTag(c, turn)
 					}
 					line(c, l, terms, r.Head.Untranslated)
 				})
+				s.copyLine(c, r.Path, i, lineText(l, r.Head.Untranslated))
 			})
 		}
 	})
 }
 
+func (s *Settings) copyLine(c *ui.Context, path string, i int, text string) {
+	e := &s.historyEdit
+	label, icon := locales.CopyLine(), assets.Copy
+	if left := e.copied.at.Add(1500 * time.Millisecond).Sub(c.Now()); e.copied.path == path && e.copied.line == i && left > 0 {
+		label, icon = locales.Copied(), assets.Check
+		c.After(left)
+	}
+	if kit.IconButton(c, kit.Quiet, kit.Small, icon, label).Clicked() {
+		c.Services().WriteClipboard(text)
+		e.copied = copiedLine{path, i, c.Now()}
+	}
+}
+
+func lineText(l history.Entry, untranslated bool) string {
+	if untranslated || l.InTargetLang || l.Tgt == "" {
+		return l.Src
+	}
+	return l.Src + "\n" + l.Tgt
+}
+
 func speakerTag(c *ui.Context, n int) {
 	p := kit.Colors(c)
 	const d = 7
-	ui.Row(c).Gap(kit.Space(2)).AlignItems(ui.Center).Children(func() {
+	ui.Row(c).Unselectable().Gap(kit.Space(2)).AlignItems(ui.Center).Children(func() {
 		ui.Box(c).Width(d).Height(d).Radius(d / 2).Background(subtitle.SpeakerColor(n))
 		ui.Text(c, locales.SpeakerName(strconv.Itoa(n))).FontSize(kit.TextCaption).TextColor(p.InkMuted)
 	})
@@ -305,10 +352,10 @@ func line(c *ui.Context, l history.Entry, terms []scene.Term, untranslated bool)
 	case l.Err != "":
 		kit.Warning(c, l.Err).MaxLines(2)
 	default:
-		ui.Text(c, "—").FontSize(kit.TextBody).TextColor(p.InkMuted)
+		ui.Text(c, "—").FontSize(kit.TextBody).TextColor(p.InkMuted).Unselectable()
 	}
 	if len(was) > 0 {
-		ui.Row(c).Gap(kit.Space(1)).AlignItems(ui.Center).Children(func() {
+		ui.Row(c).Unselectable().Gap(kit.Space(1)).AlignItems(ui.Center).Children(func() {
 			kit.Icon(c, assets.Sparkles, kit.TextMicro).TextColor(p.Lantern)
 			ui.Text(c, locales.TermFixed(strings.Join(was, locales.TermHeardSep()))).FontSize(kit.TextCaption).TextColor(p.LanternText)
 		})

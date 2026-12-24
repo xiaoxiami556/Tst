@@ -160,9 +160,9 @@ func TestImageEngineOnly(t *testing.T) {
 	if !errors.Is(c.Image.Err, ErrModelBusy) || len(srv.ensured) != ensured {
 		t.Errorf("9B translating the subtitles: %+v, served %q", c.Image, srv.ensured)
 	}
-	stops := srv.stops
+	releases := srv.releases
 	c.CloseImage()
-	if srv.stops != stops {
+	if srv.releases != releases {
 		t.Errorf("closing the card stopped the subtitles' llama-server")
 	}
 }
