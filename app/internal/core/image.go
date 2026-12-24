@@ -140,7 +140,10 @@ type ImageView struct {
 	// Switched says the subtitles were paused so this picture could use a
 	// different on-device model; they resume when it finishes.
 	Switched bool
-	run      int
+	// CopyOCR asks the card to copy the recognized text once it is
+	// ready (the toolbar's copy-OCR action and Alt+Shift+O).
+	CopyOCR bool
+	run     int
 }
 
 func (v ImageView) ID() int { return v.run }
@@ -177,7 +180,21 @@ func (c *Core) TranslateImage(pic []byte) { c.runImage(pic, false, ImageTranslat
 // RecognizeImage reads the text in the picture verbatim, through the same
 // engine choice as picture translation: a downloaded local vision model
 // first, the cloud only when the user picked it.
-func (c *Core) RecognizeImage(pic []byte) { c.runImage(pic, false, ImageOCR) }
+func (c *Core) RecognizeImage(pic []byte) { c.runImageJob(pic, false, ImageOCR, "", true) }
+
+// RequestCopyOCR copies the picture's recognized text: at once when it
+// is already on the card, otherwise after recognizing it now.
+func (c *Core) RequestCopyOCR() {
+	if c.Image.PNG == nil {
+		return
+	}
+	if c.Image.OCR != "" && !c.Image.Running || c.Image.Running && c.Image.Mode == ImageOCR {
+		c.Image.CopyOCR, c.Image.Mode = true, ImageOCR
+		c.changed()
+		return
+	}
+	c.RecognizeImage(c.Image.PNG)
+}
 
 // TranslateRecognized translates the recognized text into the picture
 // card's target language, on the same engine.
@@ -229,16 +246,16 @@ func (c *Core) emailModelBusy(id string) bool {
 }
 
 func (c *Core) runImage(pic []byte, forceSwitch bool, mode ImageMode) {
-	c.runImageJob(pic, forceSwitch, mode, "")
+	c.runImageJob(pic, forceSwitch, mode, "", false)
 }
 
 // runImageText translates recognized text on the picture engine, so the
 // local model already serving the card is reused instead of contended.
 func (c *Core) runImageText(pic []byte, recognized string) {
-	c.runImageJob(pic, false, ImageTranslate, recognized)
+	c.runImageJob(pic, false, ImageTranslate, recognized, false)
 }
 
-func (c *Core) runImageJob(pic []byte, forceSwitch bool, mode ImageMode, recognized string) {
+func (c *Core) runImageJob(pic []byte, forceSwitch bool, mode ImageMode, recognized string, copyOCR bool) {
 	tgt := c.ImageTgt()
 	var terms []translate.Term
 	if mode == ImageTranslate && tgt == c.Prefs.Tgt {
@@ -300,7 +317,7 @@ func (c *Core) runImageJob(pic []byte, forceSwitch bool, mode ImageMode, recogni
 	} else {
 		c.imageSwitch = nil
 	}
-	c.ImageService.run(pic, mode, tgt, terms, recognized, r)
+	c.ImageService.run(pic, mode, tgt, terms, recognized, copyOCR, r)
 }
 
 func (c *Core) finishImageSwitch(state *imageSwitch) {
@@ -351,7 +368,7 @@ func (c *Core) SetImageTgt(l string) {
 	c.RetryLookup()
 }
 
-func (s *ImageService) run(pic []byte, mode ImageMode, tgt string, terms []translate.Term, recognized string, r imageRoute) {
+func (s *ImageService) run(pic []byte, mode ImageMode, tgt string, terms []translate.Term, recognized string, copyOCR bool, r imageRoute) {
 	if s.work.ctx.Err() != nil {
 		if r.done != nil {
 			r.done()
@@ -363,7 +380,7 @@ func (s *ImageService) run(pic []byte, mode ImageMode, tgt string, terms []trans
 	same := pic != nil && bytes.Equal(pic, s.Image.PNG)
 	at, text, ocr := s.Image.Area, s.Image.Text, s.Image.OCR
 	pic = append([]byte(nil), pic...)
-	s.Image = ImageView{PNG: pic, Running: pic != nil, Mode: mode, Via: r.via, Switched: r.switched, run: run}
+	s.Image = ImageView{PNG: pic, Running: pic != nil, Mode: mode, Via: r.via, Switched: r.switched, CopyOCR: copyOCR, run: run}
 	if same {
 		// The same picture again (the other action, a retry, a new target
 		// language): keep its place and the result already on the card.
@@ -501,6 +518,10 @@ func (s *ImageService) selectImage(done func([]byte, image.Rectangle, error)) {
 	})
 }
 
+// Selecting reports whether a region selection is in progress, so
+// mouse-button shortcuts stay out of its way.
+func (c *Core) Selecting() bool { return c.ImageService.selectCancel != nil }
+
 func (c *Core) CanSelect() bool {
 	return c.Screen == PermissionGranted && c.ImageService.selectPicture != nil
 }
@@ -529,7 +550,7 @@ func (c *Core) SelectImageMode(shown func(), mode ImageMode) {
 			c.screenCheckedAt = time.Time{}
 			c.CheckScreen()
 		default:
-			c.runImage(pic, false, mode)
+			c.runImageJob(pic, false, mode, "", mode == ImageOCR)
 			c.Image.Area = at
 			shown()
 		}

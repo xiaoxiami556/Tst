@@ -56,17 +56,18 @@ type Card struct {
 	CopyPicture func() error
 	SavePicture func() (bool, error)
 
-	pic    int
-	bitmap *ui.Bitmap
-	copied time.Time
-	note   string
-	noted  time.Time
-	md     markdown.Options
-	scroll ui.ScrollState
+	pic         int
+	bitmap      *ui.Bitmap
+	copied      time.Time
+	copyOCRDone int
+	note        string
+	noted       time.Time
+	md          markdown.Options
+	scroll      ui.ScrollState
 }
 
 func New(k *core.Core, close func(), pick func()) *Card {
-	return &Card{core: k, close: close, pick: pick, pic: -1}
+	return &Card{core: k, close: close, pick: pick, pic: -1, copyOCRDone: -1}
 }
 
 func (d *Card) View(c *ui.Context) {
@@ -172,12 +173,21 @@ func hint(hovered bool) float32 {
 	return .7
 }
 
-// actions is the screenshot toolbar: translate or recognize the picture,
-// copy it, save it, or pin it on top.
+// actions is the unified screenshot toolbar: translate, save the
+// original, pin it, copy its OCR text, or copy the original picture.
 func (d *Card) actions(c *ui.Context) {
 	k := d.core
 	if d.Peek != nil && c.Shortcut(0, ui.KeyF) {
 		d.Peek()
+	}
+	// Copy-OCR requested before recognition finished: copy as soon as
+	// the recognized text is complete.
+	if k.Image.CopyOCR && !k.Image.Running && d.copyOCRDone != k.Image.ID() {
+		d.copyOCRDone = k.Image.ID()
+		if k.Image.OCR != "" && k.Image.Err == nil {
+			c.Services().WriteClipboard(k.Image.OCR)
+			d.flash(c, locales.ImageCopiedOCR())
+		}
 	}
 	mode := k.Image.Mode
 	kind := func(m core.ImageMode) kit.Kind {
@@ -190,26 +200,25 @@ func (d *Card) actions(c *ui.Context) {
 		if kit.Button(c, kind(core.ImageTranslate), kit.Small, assets.Languages, locales.ImageTranslateAction()).Clicked() && mode != core.ImageTranslate {
 			k.SwitchImageMode(core.ImageTranslate)
 		}
-		if kit.Button(c, kind(core.ImageOCR), kit.Small, assets.Scan, locales.ImageRecognize()).Clicked() && mode != core.ImageOCR {
-			k.SwitchImageMode(core.ImageOCR)
-		}
-		ui.Spacer(c)
-		if d.CopyPicture != nil && kit.IconButton(c, kit.Plain, kit.Small, assets.Copy, locales.ImageCopyPicture()).Clicked() {
-			if err := d.CopyPicture(); err == nil {
-				d.flash(c, locales.ImageCopiedPicture())
-			} else {
-				d.flash(c, locales.ImageSaveFailed())
-			}
-		}
-		if d.SavePicture != nil && kit.IconButton(c, kit.Plain, kit.Small, assets.Download, locales.ImageSave()).Clicked() {
+		if d.SavePicture != nil && kit.Button(c, kit.Plain, kit.Small, assets.Download, locales.ImageSave()).Clicked() {
 			if saved, err := d.SavePicture(); err != nil {
 				d.flash(c, locales.ImageSaveFailed())
 			} else if saved {
 				d.flash(c, locales.ImageSaved())
 			}
 		}
-		if d.Peek != nil && kit.IconButton(c, kit.Plain, kit.Small, assets.Pin, locales.ImagePinScreen()).Clicked() {
+		if d.Peek != nil && kit.Button(c, kit.Plain, kit.Small, assets.Pin, locales.ImagePinScreen()).Clicked() {
 			d.Peek()
+		}
+		if kit.Button(c, kind(core.ImageOCR), kit.Small, assets.Scan, locales.ImageCopyOCR()).Clicked() {
+			k.RequestCopyOCR()
+		}
+		if d.CopyPicture != nil && kit.Button(c, kit.Plain, kit.Small, assets.Copy, locales.ImageCopyPicture()).Clicked() {
+			if err := d.CopyPicture(); err == nil {
+				d.flash(c, locales.ImageCopiedPicture())
+			} else {
+				d.flash(c, locales.ImageSaveFailed())
+			}
 		}
 	})
 	if left := d.noted.Add(2 * time.Second).Sub(c.Now()); left > 0 {
@@ -342,9 +351,6 @@ func (d *Card) foot(c *ui.Context) {
 			}
 		}
 		label, icon := locales.Copy(), assets.Copy
-		if k.Image.Mode == core.ImageOCR {
-			label = locales.ImageCopyText()
-		}
 		if left := d.copied.Add(1500 * time.Millisecond).Sub(c.Now()); left > 0 {
 			label, icon = locales.Copied(), assets.Check
 			c.After(left)

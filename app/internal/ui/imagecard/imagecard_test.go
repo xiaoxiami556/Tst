@@ -179,7 +179,7 @@ func TestCardActions(t *testing.T) {
 	png.Encode(&b, image.NewRGBA(image.Rect(0, 0, 600, 120)))
 	k.Image = core.ImageView{PNG: b.Bytes(), Text: "克劳德：走吧。"}
 	tt.Frame()
-	for _, label := range []string{locales.ImageTranslateAction(), locales.ImageRecognize(), locales.ImageCopyPicture(), locales.ImageSave(), locales.ImagePinScreen()} {
+	for _, label := range []string{locales.ImageTranslateAction(), locales.ImageSave(), locales.ImagePinScreen(), locales.ImageCopyOCR(), locales.ImageCopyPicture()} {
 		if !tt.HasText(label) {
 			t.Errorf("action %q missing: %q", label, tt.Texts())
 		}
@@ -200,11 +200,33 @@ func TestCardActions(t *testing.T) {
 	if !tt.HasText("HP 120\nクラウド：行くぞ。") && !strings.Contains(strings.Join(tt.Texts(), ""), "HP 120") {
 		t.Errorf("recognized: %q", tt.Texts())
 	}
-	if err := tt.Click(locales.ImageCopyText()); err != nil || tt.Clipboard() != k.Image.OCR {
-		t.Errorf("copy text: %v, clipboard %q", err, tt.Clipboard())
+	if err := tt.Click(locales.ImageCopyOCR()); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if tt.Clipboard() != k.Image.OCR || !tt.HasText(locales.ImageCopiedOCR()) {
+		t.Errorf("copy OCR: clipboard %q, %q", tt.Clipboard(), tt.Texts())
 	}
 	if !tt.HasText(locales.ImageTranslateRecognized()) {
 		t.Errorf("translate recognized missing: %q", tt.Texts())
+	}
+
+	// Copy OCR before recognition: it recognizes first, then copies.
+	k.Image = core.ImageView{PNG: b.Bytes(), Text: "克劳德：走吧。"}
+	tt.Frame()
+	if err := tt.Click(locales.ImageCopyOCR()); err != nil {
+		t.Fatal(err)
+	}
+	if k.Image.Mode != core.ImageOCR || !k.Image.CopyOCR {
+		t.Errorf("copy OCR starts recognition: %+v", k.Image)
+	}
+	k.Image.OCR, k.Image.Running = "クラウド：行くぞ。", false
+	tt.Frame()
+	if tt.Clipboard() != k.Image.OCR || !tt.HasText(locales.ImageCopiedOCR()) {
+		t.Errorf("copied after recognition: clipboard %q, %q", tt.Clipboard(), tt.Texts())
+	}
+	if k.Image.Text != "克劳德：走吧。" {
+		t.Errorf("translation kept: %+v", k.Image)
 	}
 
 	// An OCR failure does not show under the translation.

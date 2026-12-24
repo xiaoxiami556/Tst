@@ -5,6 +5,8 @@ import (
 	"strings"
 
 	"github.com/egoist/mygo/ui"
+
+	"tomoru/locales"
 )
 
 var macKeys = runtime.GOOS == "darwin"
@@ -76,7 +78,11 @@ func ShortcutCaps(acc string) []ShortcutCap {
 			}
 		}
 	}
-	if s, ok := keySymbols[key]; ok && (macKeys || arrows[key]) {
+	if key == MouseMiddle {
+		key = locales.MouseMiddle()
+	} else if key == MouseRight {
+		key = locales.MouseRight()
+	} else if s, ok := keySymbols[key]; ok && (macKeys || arrows[key]) {
 		key = s
 	} else if len(key) == 1 {
 		key = strings.ToUpper(key)
@@ -121,4 +127,39 @@ func KeyCaps(c *ui.Context, acc string) {
 				Background(t.Background).Border(1, t.Border).Shadow(0, 1, 0, 0, t.Border).Justify(ui.Center).AlignItems(ui.Center)
 		}
 	})
+}
+
+// Mouse buttons can end a shortcut, stored as Alt+MouseRight and the
+// like. A modifier is required, so a plain click is never hijacked.
+const (
+	MouseMiddle = "MouseMiddle"
+	MouseRight  = "MouseRight"
+)
+
+func IsMouseShortcut(acc string) bool {
+	return strings.HasSuffix(acc, "+"+MouseMiddle) || strings.HasSuffix(acc, "+"+MouseRight)
+}
+
+// MouseAccelerator is the stored form of a modifier+mouse-button
+// shortcut; button is ui's 1 (secondary) or 2 (middle). The primary
+// button is never offered: it would fight ordinary clicking.
+func MouseAccelerator(m ui.Modifiers, button int) (string, bool) {
+	if m&(ui.Ctrl|ui.Alt|ui.Shift|ui.Super) == 0 {
+		return "", false
+	}
+	var parts []string
+	for _, x := range mods {
+		if m&x.mod != 0 {
+			parts = append(parts, x.name)
+		}
+	}
+	switch button {
+	case 2:
+		parts = append(parts, MouseMiddle)
+	case 1:
+		parts = append(parts, MouseRight)
+	default:
+		return "", false
+	}
+	return strings.Join(parts, "+"), true
 }

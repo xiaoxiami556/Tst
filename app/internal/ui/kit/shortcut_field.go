@@ -28,7 +28,34 @@ func ShortcutField(c *ui.Context, acc string, others []string, label string, reg
 				KeyCaps(c, acc)
 			}
 		}).HandleInput(func(ev ui.InputEvent) bool {
-			if !r.recording || ev.Kind != ui.InputKeyDown {
+			if !r.recording {
+				return false
+			}
+			if ev.Kind == ui.InputPointerDown || ev.Kind == ui.InputPointerUp {
+				// A modifier+mouse-button shortcut, recorded on the press;
+				// the release is swallowed so it cannot toggle recording.
+				if ev.Kind == ui.InputPointerDown && ev.Button == 0 {
+					r.err = locales.ShortcutMouseButtonUnsupported()
+				}
+				if ev.Kind == ui.InputPointerDown && (ev.Button == 1 || ev.Button == 2) {
+					keys, ok := MouseAccelerator(ev.Mods, ev.Button)
+					if !ok {
+						r.err = locales.ShortcutMouseNeedsModifier()
+						return true
+					}
+					r.recording, r.err = false, ""
+					switch {
+					case slices.Contains(others, keys):
+						r.err = locales.ShortcutDuplicate(ShortcutText(keys))
+					case register(keys) != nil:
+						r.err = locales.ShortcutTaken(ShortcutText(keys))
+					default:
+						changed(keys)
+					}
+				}
+				return true
+			}
+			if ev.Kind != ui.InputKeyDown {
 				return false
 			}
 			key := ev.PhysicalKey

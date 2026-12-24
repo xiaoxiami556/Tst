@@ -194,7 +194,7 @@ func pinPane(c *ui.Context, s *Shell, p *pin, png []byte, bitmap *ui.Bitmap, h f
 		if m.Item(locales.ImageTranslateAction()).Chosen() {
 			s.pinAction(png, core.ImageTranslate)
 		}
-		if m.Item(locales.ImageRecognize()).Chosen() {
+		if m.Item(locales.ImageCopyOCR()).Chosen() {
 			s.pinAction(png, core.ImageOCR)
 		}
 		m.Separator()
@@ -237,7 +237,9 @@ func pinPane(c *ui.Context, s *Shell, p *pin, png []byte, bitmap *ui.Bitmap, h f
 // pinAction translates or recognizes a pinned picture through the card,
 // reusing its result when the card already holds this picture.
 func (s *Shell) pinAction(png []byte, mode core.ImageMode) {
-	if bytes.Equal(png, s.core.Image.PNG) {
+	if bytes.Equal(png, s.core.Image.PNG) && mode == core.ImageOCR {
+		s.core.RequestCopyOCR()
+	} else if bytes.Equal(png, s.core.Image.PNG) {
 		s.core.SwitchImageMode(mode)
 	} else if mode == core.ImageOCR {
 		s.core.RecognizeImage(png)

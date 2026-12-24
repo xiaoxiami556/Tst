@@ -335,20 +335,78 @@ func (msgs Messages) Shortcut() string {
 	return Catalog.Format(msgs.locale, "shortcut", nil)
 }
 
-// ShortcutRecording says "Press the new shortcut"
+// ShortcutRecording says "Press the new shortcut, or hold a modifier and click"
 // in the language the app shows.
 //
 // In the shortcut field while it records a new global shortcut, before any
 // key is pressed.
 func ShortcutRecording() string { return In(i18n.Locale()).ShortcutRecording() }
 
-// ShortcutRecording says "Press the new shortcut"
+// ShortcutRecording says "Press the new shortcut, or hold a modifier and click"
 // in the language of msgs.
 //
 // In the shortcut field while it records a new global shortcut, before any
 // key is pressed.
 func (msgs Messages) ShortcutRecording() string {
 	return Catalog.Format(msgs.locale, "shortcutRecording", nil)
+}
+
+// MouseMiddle says "Mouse middle"
+// in the language the app shows.
+//
+// Shortcut cap for the middle (wheel) mouse button.
+func MouseMiddle() string { return In(i18n.Locale()).MouseMiddle() }
+
+// MouseMiddle says "Mouse middle"
+// in the language of msgs.
+//
+// Shortcut cap for the middle (wheel) mouse button.
+func (msgs Messages) MouseMiddle() string {
+	return Catalog.Format(msgs.locale, "mouseMiddle", nil)
+}
+
+// MouseRight says "Mouse right"
+// in the language the app shows.
+//
+// Shortcut cap for the right mouse button.
+func MouseRight() string { return In(i18n.Locale()).MouseRight() }
+
+// MouseRight says "Mouse right"
+// in the language of msgs.
+//
+// Shortcut cap for the right mouse button.
+func (msgs Messages) MouseRight() string {
+	return Catalog.Format(msgs.locale, "mouseRight", nil)
+}
+
+// ShortcutMouseNeedsModifier says "Hold Ctrl, Alt, Shift or Win and click"
+// in the language the app shows.
+//
+// Recording a mouse-button shortcut without a modifier.
+func ShortcutMouseNeedsModifier() string { return In(i18n.Locale()).ShortcutMouseNeedsModifier() }
+
+// ShortcutMouseNeedsModifier says "Hold Ctrl, Alt, Shift or Win and click"
+// in the language of msgs.
+//
+// Recording a mouse-button shortcut without a modifier.
+func (msgs Messages) ShortcutMouseNeedsModifier() string {
+	return Catalog.Format(msgs.locale, "shortcutMouseNeedsModifier", nil)
+}
+
+// ShortcutMouseButtonUnsupported says "Use the right or middle mouse button"
+// in the language the app shows.
+//
+// Recording a shortcut with the primary mouse button, which is not offered.
+func ShortcutMouseButtonUnsupported() string {
+	return In(i18n.Locale()).ShortcutMouseButtonUnsupported()
+}
+
+// ShortcutMouseButtonUnsupported says "Use the right or middle mouse button"
+// in the language of msgs.
+//
+// Recording a shortcut with the primary mouse button, which is not offered.
+func (msgs Messages) ShortcutMouseButtonUnsupported() string {
+	return Catalog.Format(msgs.locale, "shortcutMouseButtonUnsupported", nil)
 }
 
 // ShortcutChange says "Click to change"
@@ -6297,20 +6355,6 @@ func (msgs Messages) ImageTranslateAction() string {
 	return Catalog.Format(msgs.locale, "imageTranslateAction", nil)
 }
 
-// ImageRecognize says "Recognize text"
-// in the language the app shows.
-//
-// Picture card / screenshot text recognition.
-func ImageRecognize() string { return In(i18n.Locale()).ImageRecognize() }
-
-// ImageRecognize says "Recognize text"
-// in the language of msgs.
-//
-// Picture card / screenshot text recognition.
-func (msgs Messages) ImageRecognize() string {
-	return Catalog.Format(msgs.locale, "imageRecognize", nil)
-}
-
 // ImageRecognizing says "Recognizing…"
 // in the language the app shows.
 //
@@ -6353,18 +6397,60 @@ func (msgs Messages) ImageOCRNoText() string {
 	return Catalog.Format(msgs.locale, "imageOCRNoText", nil)
 }
 
-// ImageCopyPicture says "Copy picture"
+// ImageCopyPicture says "Copy original"
 // in the language the app shows.
 //
 // Picture card / screenshot text recognition.
 func ImageCopyPicture() string { return In(i18n.Locale()).ImageCopyPicture() }
 
-// ImageCopyPicture says "Copy picture"
+// ImageCopyPicture says "Copy original"
 // in the language of msgs.
 //
 // Picture card / screenshot text recognition.
 func (msgs Messages) ImageCopyPicture() string {
 	return Catalog.Format(msgs.locale, "imageCopyPicture", nil)
+}
+
+// ImageCopyOCR says "Copy OCR text"
+// in the language the app shows.
+//
+// Screenshot toolbar: recognize the text in the picture and copy it.
+func ImageCopyOCR() string { return In(i18n.Locale()).ImageCopyOCR() }
+
+// ImageCopyOCR says "Copy OCR text"
+// in the language of msgs.
+//
+// Screenshot toolbar: recognize the text in the picture and copy it.
+func (msgs Messages) ImageCopyOCR() string {
+	return Catalog.Format(msgs.locale, "imageCopyOCR", nil)
+}
+
+// ImageCopiedOCR says "OCR text copied"
+// in the language the app shows.
+//
+// Screenshot toolbar feedback after the OCR text is copied.
+func ImageCopiedOCR() string { return In(i18n.Locale()).ImageCopiedOCR() }
+
+// ImageCopiedOCR says "OCR text copied"
+// in the language of msgs.
+//
+// Screenshot toolbar feedback after the OCR text is copied.
+func (msgs Messages) ImageCopiedOCR() string {
+	return Catalog.Format(msgs.locale, "imageCopiedOCR", nil)
+}
+
+// ScreenshotCopyOCR says "Screenshot: copy OCR text"
+// in the language the app shows.
+//
+// Tray menu: screenshot a region, recognize its text and copy it.
+func ScreenshotCopyOCR() string { return In(i18n.Locale()).ScreenshotCopyOCR() }
+
+// ScreenshotCopyOCR says "Screenshot: copy OCR text"
+// in the language of msgs.
+//
+// Tray menu: screenshot a region, recognize its text and copy it.
+func (msgs Messages) ScreenshotCopyOCR() string {
+	return Catalog.Format(msgs.locale, "screenshotCopyOCR", nil)
 }
 
 // ImageCopiedPicture says "Picture copied"
@@ -6381,13 +6467,13 @@ func (msgs Messages) ImageCopiedPicture() string {
 	return Catalog.Format(msgs.locale, "imageCopiedPicture", nil)
 }
 
-// ImageSave says "Save picture"
+// ImageSave says "Save original"
 // in the language the app shows.
 //
 // Picture card / screenshot text recognition.
 func ImageSave() string { return In(i18n.Locale()).ImageSave() }
 
-// ImageSave says "Save picture"
+// ImageSave says "Save original"
 // in the language of msgs.
 //
 // Picture card / screenshot text recognition.
@@ -6423,13 +6509,13 @@ func (msgs Messages) ImageSaveFailed() string {
 	return Catalog.Format(msgs.locale, "imageSaveFailed", nil)
 }
 
-// ImagePinScreen says "Pin to screen"
+// ImagePinScreen says "Pin picture"
 // in the language the app shows.
 //
 // Pinned screenshot.
 func ImagePinScreen() string { return In(i18n.Locale()).ImagePinScreen() }
 
-// ImagePinScreen says "Pin to screen"
+// ImagePinScreen says "Pin picture"
 // in the language of msgs.
 //
 // Pinned screenshot.
@@ -6521,27 +6607,13 @@ func (msgs Messages) ImageTranslateRecognized() string {
 	return Catalog.Format(msgs.locale, "imageTranslateRecognized", nil)
 }
 
-// ImageCopyText says "Copy text"
-// in the language the app shows.
-//
-// Picture card / screenshot text recognition.
-func ImageCopyText() string { return In(i18n.Locale()).ImageCopyText() }
-
-// ImageCopyText says "Copy text"
-// in the language of msgs.
-//
-// Picture card / screenshot text recognition.
-func (msgs Messages) ImageCopyText() string {
-	return Catalog.Format(msgs.locale, "imageCopyText", nil)
-}
-
-// OcrShortcut says "Screenshot text recognition"
+// OcrShortcut says "Screenshot: copy OCR text"
 // in the language the app shows.
 //
 // Picture card / screenshot text recognition.
 func OcrShortcut() string { return In(i18n.Locale()).OcrShortcut() }
 
-// OcrShortcut says "Screenshot text recognition"
+// OcrShortcut says "Screenshot: copy OCR text"
 // in the language of msgs.
 //
 // Picture card / screenshot text recognition.

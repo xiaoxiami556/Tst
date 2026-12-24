@@ -85,3 +85,35 @@ func TestShortcutFieldReregistersSameKeys(t *testing.T) {
 		t.Errorf("same keys again: registered %q, changed %q", registered, changed)
 	}
 }
+
+func TestMouseAccelerator(t *testing.T) {
+	for _, c := range []struct {
+		mods   ui.Modifiers
+		button int
+		want   string
+	}{
+		{ui.Alt, 1, "Alt+MouseRight"},
+		{ui.Ctrl | ui.Shift, 2, "Ctrl+Shift+MouseMiddle"},
+		{ui.Shift, 2, "Shift+MouseMiddle"},
+		{ui.Super, 1, "Cmd+MouseRight"},
+		{0, 0, ""}, // a plain click is never a shortcut
+		{0, 1, ""},
+		{ui.Alt, 0, ""}, // primary button never offered
+	} {
+		got, ok := MouseAccelerator(c.mods, c.button)
+		if got != c.want || ok != (c.want != "") {
+			t.Errorf("%v button %d: %q %v, want %q", c.mods, c.button, got, ok, c.want)
+		}
+		if ok && !IsMouseShortcut(got) {
+			t.Errorf("%s not recognized as a mouse shortcut", got)
+		}
+	}
+	if IsMouseShortcut("Alt+Shift+T") || IsMouseShortcut("MouseRight") {
+		t.Error("keyboard or bare-button form taken as mouse shortcut")
+	}
+	defer func(m bool) { macKeys = m }(macKeys)
+	macKeys = false
+	if got := ShortcutText("Alt+MouseRight"); got != "Alt+Mouse right" {
+		t.Errorf("mouse shortcut text: %q", got)
+	}
+}

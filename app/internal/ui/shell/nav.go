@@ -188,7 +188,7 @@ func themeSource(a prefs.Appearance) mygo.ThemeSource {
 }
 
 func (s *Shell) SetShortcut(acc string) error {
-	return bind(&s.shortcut, acc, locales.Shortcut(), func() {
+	return s.bind(&s.shortcut, acc, locales.Shortcut(), func() {
 		if !s.core.Press(core.StartStop) {
 			s.core.Toggle()
 		}
@@ -196,7 +196,7 @@ func (s *Shell) SetShortcut(acc string) error {
 }
 
 func (s *Shell) SetImageShortcut(acc string) error {
-	return bind(&s.imageShortcut, acc, locales.ImageShortcut(), func() {
+	return s.bind(&s.imageShortcut, acc, locales.ImageShortcut(), func() {
 		if !s.core.Press(core.PictureShortcut) {
 			s.TranslateImage()
 		}
@@ -204,7 +204,7 @@ func (s *Shell) SetImageShortcut(acc string) error {
 }
 
 func (s *Shell) SetOCRShortcut(acc string) error {
-	return bind(&s.ocrShortcut, acc, locales.OcrShortcut(), func() {
+	return s.bind(&s.ocrShortcut, acc, locales.OcrShortcut(), func() {
 		if !s.core.Press(core.OCRShortcut) {
 			s.RecognizeImage()
 		}
@@ -212,21 +212,35 @@ func (s *Shell) SetOCRShortcut(acc string) error {
 }
 
 func (s *Shell) SetEmailShortcut(acc string) error {
-	return bind(&s.emailShortcut, acc, locales.EmailShortcut(), func() {
+	return s.bind(&s.emailShortcut, acc, locales.EmailShortcut(), func() {
 		if !s.core.Press(core.EmailShortcut) {
 			s.ShowSettingsPage(shared.PageEmail)
 		}
 	})
 }
 
-func bind(held *string, acc, what string, fn func()) error {
+func (s *Shell) bind(held *string, acc, what string, fn func()) error {
+	mouseSelecting = s.core.Selecting
 	opts := mygo.GlobalShortcutOptions{Description: what}
 	before := *held
-	if before != "" {
-		mygo.GlobalShortcut.Unregister(before)
+	unregister := func(a string) {
+		if kit.IsMouseShortcut(a) {
+			unregisterMouse(a)
+		} else {
+			mygo.GlobalShortcut.Unregister(a)
+		}
 	}
-	if err := mygo.GlobalShortcut.RegisterWith(acc, opts, fn); err != nil {
-		if before != "" && mygo.GlobalShortcut.RegisterWith(before, opts, fn) != nil {
+	register := func(a string) error {
+		if kit.IsMouseShortcut(a) {
+			return registerMouse(a, fn)
+		}
+		return mygo.GlobalShortcut.RegisterWith(a, opts, fn)
+	}
+	if before != "" {
+		unregister(before)
+	}
+	if err := register(acc); err != nil {
+		if before != "" && register(before) != nil {
 			*held = ""
 		}
 		return err

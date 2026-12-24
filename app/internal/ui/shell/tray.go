@@ -6,6 +6,7 @@ import (
 
 	"github.com/egoist/mygo"
 
+	"tomoru/internal/ui/kit"
 	"tomoru/internal/ui/shared"
 	"tomoru/locales"
 )
@@ -14,7 +15,7 @@ var menuOnly = runtime.GOOS == "linux"
 
 func (s *Shell) trayMenu() *mygo.Menu {
 	k := s.core
-	toggle := &mygo.MenuItem{Label: shared.StartText(k.Preferences()), Accelerator: k.Preferences().Shortcut,
+	toggle := &mygo.MenuItem{Label: shared.StartText(k.Preferences()), Accelerator: trayAcc(k.Preferences().Shortcut),
 		Click: func(*mygo.MenuItem, *mygo.Window) { k.Toggle() }}
 	if k.Running {
 		toggle.Label = shared.PauseText(k.Preferences())
@@ -28,11 +29,11 @@ func (s *Shell) trayMenu() *mygo.Menu {
 	}
 	return mygo.NewMenu(append(items,
 		toggle,
-		&mygo.MenuItem{Label: locales.TranslateScreen(), Accelerator: k.Preferences().ImageShortcut,
+		&mygo.MenuItem{Label: locales.TranslateScreen(), Accelerator: trayAcc(k.Preferences().ImageShortcut),
 			Click: func(*mygo.MenuItem, *mygo.Window) { s.TranslateImage() }},
-		&mygo.MenuItem{Label: locales.ImageRecognize(), Accelerator: k.Preferences().OCRShortcut,
+		&mygo.MenuItem{Label: locales.ScreenshotCopyOCR(), Accelerator: trayAcc(k.Preferences().OCRShortcut),
 			Click: func(*mygo.MenuItem, *mygo.Window) { s.RecognizeImage() }},
-		&mygo.MenuItem{Label: locales.TabEmail(), Accelerator: k.Preferences().EmailShortcut,
+		&mygo.MenuItem{Label: locales.TabEmail(), Accelerator: trayAcc(k.Preferences().EmailShortcut),
 			Click: func(*mygo.MenuItem, *mygo.Window) { s.ShowSettingsPage(shared.PageEmail) }},
 		mygo.Separator(),
 		&mygo.MenuItem{Label: locales.OpenTomoru(), Click: func(*mygo.MenuItem, *mygo.Window) { s.ShowSettings() }},
@@ -62,3 +63,12 @@ func (s *Shell) setTrayMenu() {
 }
 
 type trayEntry struct{ label, accelerator string }
+
+// trayAcc shows a mouse-button shortcut as text; the menu accelerator
+// parser only knows keys.
+func trayAcc(acc string) string {
+	if kit.IsMouseShortcut(acc) {
+		return kit.ShortcutText(acc)
+	}
+	return acc
+}

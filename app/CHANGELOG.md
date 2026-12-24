@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.1.7
+
+### Changed
+
+- Screenshot text recognition is now part of the screenshot card's one
+  toolbar: Translate, Save original, Pin picture, Copy OCR text and
+  Copy original. "Copy OCR text" recognizes first when needed, then
+  copies the text and says so; Alt+Shift+O screenshots, recognizes and
+  copies in one go. Translation and recognized text both stay on the
+  card, so switching between them never re-runs the model.
+- Shortcuts can end in the mouse's right or middle (wheel) button on
+  Windows: hold a modifier and click while recording, as in Alt+mouse
+  right for screenshots. A modifier is required, the matched click is
+  swallowed, and plain clicks are never touched.
+
 ## 0.1.6
 
 ### Changed

@@ -21,7 +21,7 @@ func TestTrayMenu(t *testing.T) {
 		return l
 	}
 	m := s.trayMenu()
-	want := []string{locales.StartTranslating(), locales.TranslateScreen(), locales.ImageRecognize(), locales.TabEmail(), "", locales.OpenTomoru(), locales.AboutTomoru(), "", locales.QuitTomoru()}
+	want := []string{locales.StartTranslating(), locales.TranslateScreen(), locales.ScreenshotCopyOCR(), locales.TabEmail(), "", locales.OpenTomoru(), locales.AboutTomoru(), "", locales.QuitTomoru()}
 	off := 0
 	if menuOnly {
 		want, off = append([]string{locales.OpenPanel()}, want...), 1

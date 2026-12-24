@@ -93,9 +93,25 @@
   "@shortcut": {
     "description": "Label of the global shortcut that starts and pauses translating."
   },
-  "shortcutRecording": "Press the new shortcut",
+  "shortcutRecording": "Press the new shortcut, or hold a modifier and click",
   "@shortcutRecording": {
     "description": "In the shortcut field while it records a new global shortcut, before any key is pressed."
+  },
+  "mouseMiddle": "Mouse middle",
+  "@mouseMiddle": {
+    "description": "Shortcut cap for the middle (wheel) mouse button."
+  },
+  "mouseRight": "Mouse right",
+  "@mouseRight": {
+    "description": "Shortcut cap for the right mouse button."
+  },
+  "shortcutMouseNeedsModifier": "Hold Ctrl, Alt, Shift or Win and click",
+  "@shortcutMouseNeedsModifier": {
+    "description": "Recording a mouse-button shortcut without a modifier."
+  },
+  "shortcutMouseButtonUnsupported": "Use the right or middle mouse button",
+  "@shortcutMouseButtonUnsupported": {
+    "description": "Recording a shortcut with the primary mouse button, which is not offered."
   },
   "shortcutChange": "Click to change",
   "@shortcutChange": {
@@ -2165,10 +2181,6 @@
   "@imageTranslateAction": {
     "description": "Picture card / screenshot text recognition."
   },
-  "imageRecognize": "Recognize text",
-  "@imageRecognize": {
-    "description": "Picture card / screenshot text recognition."
-  },
   "imageRecognizing": "Recognizing…",
   "@imageRecognizing": {
     "description": "Picture card / screenshot text recognition."
@@ -2181,15 +2193,27 @@
   "@imageOCRNoText": {
     "description": "Picture card / screenshot text recognition."
   },
-  "imageCopyPicture": "Copy picture",
+  "imageCopyPicture": "Copy original",
   "@imageCopyPicture": {
     "description": "Picture card / screenshot text recognition."
+  },
+  "imageCopyOCR": "Copy OCR text",
+  "@imageCopyOCR": {
+    "description": "Screenshot toolbar: recognize the text in the picture and copy it."
+  },
+  "imageCopiedOCR": "OCR text copied",
+  "@imageCopiedOCR": {
+    "description": "Screenshot toolbar feedback after the OCR text is copied."
+  },
+  "screenshotCopyOCR": "Screenshot: copy OCR text",
+  "@screenshotCopyOCR": {
+    "description": "Tray menu: screenshot a region, recognize its text and copy it."
   },
   "imageCopiedPicture": "Picture copied",
   "@imageCopiedPicture": {
     "description": "Picture card / screenshot text recognition."
   },
-  "imageSave": "Save picture",
+  "imageSave": "Save original",
   "@imageSave": {
     "description": "Picture card / screenshot text recognition."
   },
@@ -2201,7 +2225,7 @@
   "@imageSaveFailed": {
     "description": "Picture card / screenshot text recognition."
   },
-  "imagePinScreen": "Pin to screen",
+  "imagePinScreen": "Pin picture",
   "@imagePinScreen": {
     "description": "Pinned screenshot."
   },
@@ -2229,11 +2253,7 @@
   "@imageTranslateRecognized": {
     "description": "Picture card / screenshot text recognition."
   },
-  "imageCopyText": "Copy text",
-  "@imageCopyText": {
-    "description": "Picture card / screenshot text recognition."
-  },
-  "ocrShortcut": "Screenshot text recognition",
+  "ocrShortcut": "Screenshot: copy OCR text",
   "@ocrShortcut": {
     "description": "Picture card / screenshot text recognition."
   },
