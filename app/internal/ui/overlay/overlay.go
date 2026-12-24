@@ -88,7 +88,7 @@ func New(k *core.Core, nav shared.Nav) *Overlay {
 
 func windowOptions(area mygo.Rectangle, content mygo.Content) mygo.WindowOptions {
 	return mygo.WindowOptions{
-		Title: "Tomoru", X: area.X, Y: area.Y,
+		Title: "Tst", X: area.X, Y: area.Y,
 		Width: area.Width, Height: area.Height + below, Hidden: true,
 		Frameless: true, Transparent: true, AlwaysOnTop: true, SkipTaskbar: true, IgnoreMouseEvents: true,
 		DisableFullScreen: true, DisableShadow: true, DisableResize: true,

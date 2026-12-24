@@ -98,17 +98,103 @@ func (c *Core) Families(k Kind) [][]Engine {
 
 func (c *Core) Recommended(e Engine) bool { return e.ID != "" && e.ID == c.recommended(e.Kind) }
 
+type Bundle struct {
+	ASR, MT Engine
+	CPUOnly bool
+}
+
+func (c *Core) RecommendedBundle() Bundle {
+	asr, mt := c.recommendedPair()
+	return Bundle{ASR: asr, MT: mt, CPUOnly: mt.Model != nil && mt.Model.CPU && func() bool { v, known := c.gpu(); return !known || v < 4<<30 }()}
+}
+
 func (c *Core) recommended(k Kind) string {
-	vram, _ := c.gpu()
-	for _, e := range c.Engines(k) {
-		if m := e.Model; m != nil && m.Recommended && vram != 0 && c.Shortfall(*m) == (Shortfall{}) {
-			return e.ID
+	b := c.RecommendedBundle()
+	if k == ASR {
+		return b.ASR.ID
+	}
+	return b.MT.ID
+}
+
+var asrQuality = map[string]int{"sensevoice-small": 1, "qwen3-asr-0.6b": 2, "qwen3-asr-1.7b": 3}
+var mtQuality = map[string]int{"hy-mt3-1.8b": 1, "local-2b": 2, "hy-mt3-7b": 3, "local-9b": 4}
+
+func (c *Core) recommendedPair() (Engine, Engine) {
+	mem, memKnown := c.memory()
+	vram, vramKnown := c.gpu()
+	var asrs, mts []Engine
+	for _, e := range c.Engines(ASR) {
+		if e.Model != nil && asrQuality[e.ID] > 0 {
+			asrs = append(asrs, e)
 		}
 	}
-	if k == MT {
-		return "cloud"
+	for _, e := range c.Engines(MT) {
+		if e.Model != nil && mtQuality[e.ID] > 0 {
+			mts = append(mts, e)
+		}
 	}
-	return ""
+	fits := func(a, m Engine) bool {
+		if memKnown {
+			need := max(gb(a.Model.Needs.Memory), gb(m.Model.Needs.Memory))
+			if a.Model.Needs.Memory > 0 && m.Model.Needs.Memory > 0 {
+				need += min(gb(a.Model.Needs.Memory), gb(m.Model.Needs.Memory)) / 2
+			}
+			if need > gb(mem) {
+				return false
+			}
+		}
+		if !vramKnown || vram == 0 {
+			return a.Model.Needs.VRAM == 0 && m.Model.CPU
+		}
+		need := gb(a.Model.Needs.VRAM) + gb(m.Model.Needs.VRAM)
+		if a.Model.Needs.VRAM > 0 && m.Model.Needs.VRAM > 0 {
+			need++
+		}
+		return need <= gb(vram)
+	}
+	bestScore := -1
+	var bestA, bestM Engine
+	for _, a := range asrs {
+		for _, m := range mts {
+			if !memKnown || !vramKnown {
+				if a.ID != "sensevoice-small" || m.ID != "local-2b" {
+					continue
+				}
+			} else if !fits(a, m) {
+				continue
+			}
+			if score := asrQuality[a.ID] + 2*mtQuality[m.ID]; score > bestScore {
+				bestScore, bestA, bestM = score, a, m
+			}
+		}
+	}
+	if bestScore >= 0 {
+		return bestA, bestM
+	}
+	for _, a := range asrs {
+		if a.ID == "sensevoice-small" {
+			for _, m := range mts {
+				if m.ID == "hy-mt3-1.8b" {
+					return a, m
+				}
+			}
+		}
+	}
+	return Engine{}, Engine{}
+}
+
+func (c *Core) DownloadRecommended() Bundle {
+	b := c.RecommendedBundle()
+	for _, e := range []Engine{b.ASR, b.MT} {
+		if e.ID == "" {
+			continue
+		}
+		c.Choose(e.Kind, e.ID)
+		if c.ModelStatus(e.ID).State == models.Missing {
+			c.Download(e.ID)
+		}
+	}
+	return b
 }
 
 type Shortfall struct {
@@ -124,7 +210,7 @@ func (c *Core) Shortfall(m models.Model) Shortfall {
 	}
 	vram, vramKnown := c.gpu()
 	need, has = gb(m.Needs.VRAM), gb(vram)
-	if vramKnown && vram != 0 && has < need {
+	if !m.CPU && vramKnown && vram != 0 && has < need {
 		return Shortfall{NeedGB: need, HasGB: has, GPU: true}
 	}
 	return Shortfall{}
@@ -133,7 +219,7 @@ func (c *Core) Shortfall(m models.Model) Shortfall {
 func (c *Core) Runs(m models.Model) bool {
 	_, memKnown := c.memory()
 	vram, vramKnown := c.gpu()
-	if !memKnown || m.Needs.VRAM != 0 && (!vramKnown || vram == 0) {
+	if !memKnown || !m.CPU && m.Needs.VRAM != 0 && (!vramKnown || vram == 0) {
 		return false
 	}
 	return c.Shortfall(m) == Shortfall{}
@@ -192,7 +278,7 @@ func (c *Core) Pick(f []Engine) (Engine, bool) {
 		}
 	}
 	for _, e := range found {
-		if e.Model != nil && e.Model.Recommended {
+		if c.Recommended(e) {
 			return e, true
 		}
 	}
@@ -206,8 +292,10 @@ func (c *Core) Pick(f []Engine) (Engine, bool) {
 
 func (c *Core) Suggested(f []Engine) Engine {
 	runs := func(e Engine) bool { return e.Model == nil || c.Shortfall(*e.Model) == (Shortfall{}) }
+	_, memKnown := c.memory()
+	_, gpuKnown := c.gpu()
 	for _, e := range f {
-		if e.Model != nil && e.Model.Recommended && runs(e) && !legacy(e) {
+		if memKnown && gpuKnown && c.Recommended(e) && runs(e) && !legacy(e) {
 			return e
 		}
 	}

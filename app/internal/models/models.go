@@ -22,6 +22,7 @@ type Model struct {
 	ModelScope, MSRev string
 	Needs             Needs
 	Recommended       bool
+	CPU               bool
 	ASR               bool
 	Runtime           Runtime
 	Langs             []string
@@ -86,7 +87,7 @@ var Qwen3ASRLangs = []string{
 }
 
 var All = []Model{
-	{ID: "local-2b", Family: "Index-Translate", Label: "2B", Size: 1312164352 + 361518144, Repo: "IndexTeam/Index-Translate-2B-GGUF", Rev: "3a0eca6ce931d88d00614d427ab3ed8ff0743902", MSRev: "b92a7c7bf499a6f05da1a66fab8549da3de5b603", Needs: needsGB(8, 4), NoAbout: true,
+	{ID: "local-2b", Family: "Index-Translate", Label: "2B", Size: 1312164352 + 361518144, Repo: "IndexTeam/Index-Translate-2B-GGUF", Rev: "3a0eca6ce931d88d00614d427ab3ed8ff0743902", MSRev: "b92a7c7bf499a6f05da1a66fab8549da3de5b603", Needs: needsGB(8, 4), CPU: true, NoAbout: true,
 		Format: "index", Projector: "Index-Translate-2B.mmproj-Q8_0.gguf",
 		Files: []File{
 			{"Index-Translate-2B.Q4_K_M.gguf", 1312164352, "044b313d29342bd3b2c77cbb64023ca0d209bd9b3247763f9d162767ef2d746a"},
@@ -98,7 +99,7 @@ var All = []Model{
 			{"Index-Translate-9B.Q4_K_M.gguf", 5780090304, "9cc6758b0007f4cbf42ea3400768cbff91ae74ef8d640e467158348426d33713"},
 			{"Index-Translate-9B.mmproj-Q8_0.gguf", 620690272, "0c654bbb219cea5dbb80656ec506e308c82b06aac7287f7636b9b6d06a44b957"},
 		}},
-	{ID: "hy-mt3-1.8b", Family: "Hy-MT", Label: "Hy-MT3 1.8B", Size: 1348432160, Repo: "tencent/Hy-MT3-1.8B-GGUF", Needs: needsGB(8, 4),
+	{ID: "hy-mt3-1.8b", Family: "Hy-MT", Label: "Hy-MT3 1.8B", Size: 1348432160, Repo: "tencent/Hy-MT3-1.8B-GGUF", Needs: needsGB(8, 4), CPU: true,
 		ModelScope: "Tencent-Hunyuan/Hy-MT3-1.8B-GGUF", Rev: "4c4370b31f13ccac4ac71133e3a0967c88cc792c", MSRev: "7fcd657c45bf4dbff14080a75d091730b6f938f3", Format: "hy-mt",
 		Files: []File{
 			{"Hy-MT3-1.8B-Q4_K_M.gguf", 1348432160, "bae6e591103654ff43ef0de7d1492f6e6df1f955505f6bb2cc52e86fc399a942"},
@@ -201,7 +202,13 @@ func Dir() (string, error) {
 			base = filepath.Join(home, ".local", "share")
 		}
 	}
-	return filepath.Join(base, "Tomoru", "models"), nil
+	dir := filepath.Join(base, "Tst", "models")
+	if _, err := os.Stat(dir); os.IsNotExist(err) {
+		if legacy := filepath.Join(base, "Tomoru", "models"); func() bool { _, err := os.Stat(legacy); return err == nil }() {
+			return legacy, nil
+		}
+	}
+	return dir, nil
 }
 
 func Remove(dir string) error {

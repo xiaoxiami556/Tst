@@ -511,7 +511,7 @@ func TestStopFreesModels(t *testing.T) {
 }
 
 func TestRecommended(t *testing.T) {
-	c, _, _, _, _ := engineCore(t)
+	c, _, m, _, _ := engineCore(t)
 	recommended := func() (out []string) {
 		for _, k := range []Kind{ASR, MT} {
 			for _, e := range c.Engines(k) {
@@ -522,29 +522,34 @@ func TestRecommended(t *testing.T) {
 		}
 		return out
 	}
-	if got := recommended(); !slices.Equal(got, []string{"cloud"}) {
-		t.Errorf("no GPU known: %q", got)
+	if got := recommended(); !slices.Equal(got, []string{"sensevoice-small", "local-2b"}) {
+		t.Errorf("unknown hardware: %q", got)
 	}
-	gpu := uint64(0)
-	c.deps.GPU = func() (uint64, bool) { return gpu, true }
 	for _, tc := range []struct {
-		gpu  uint64
-		want []string
+		mem, gpu uint64
+		want     []string
 	}{
-		{0, []string{"cloud"}},
-		{2 << 30, []string{"cloud"}},
-		{4 << 30, []string{"qwen3-asr-1.7b", "cloud"}},
-		{7895 << 20, []string{"qwen3-asr-1.7b", "local-9b"}},
-		{24 << 30, []string{"qwen3-asr-1.7b", "local-9b"}},
+		{8 << 30, 0, []string{"sensevoice-small", "local-2b"}},
+		{16 << 30, 6 << 30, []string{"sensevoice-small", "local-2b"}},
+		{16 << 30, 8 << 30, []string{"sensevoice-small", "local-9b"}},
+		{32 << 30, 12 << 30, []string{"qwen3-asr-1.7b", "local-9b"}},
+		{32 << 30, 16 << 30, []string{"qwen3-asr-1.7b", "local-9b"}},
 	} {
-		gpu = tc.gpu
+		mem, gpu := tc.mem, tc.gpu
+		c.deps.Memory = func() (uint64, bool) { return mem, true }
+		c.deps.GPU = func() (uint64, bool) { return gpu, true }
 		if got := recommended(); !slices.Equal(got, tc.want) {
-			t.Errorf("a GPU of %d MiB: %q, want %q", tc.gpu>>20, got, tc.want)
+			t.Errorf("%d GB memory, %d GB GPU: %q, want %q", mem>>30, gpu>>30, got, tc.want)
 		}
 	}
-	c.deps.Memory = func() (uint64, bool) { return 8 << 30, true }
-	if got := recommended(); !slices.Equal(got, []string{"qwen3-asr-1.7b", "cloud"}) {
-		t.Errorf("8 GB of memory: %q", got)
+	c.deps.Memory = func() (uint64, bool) { return 16 << 30, true }
+	c.deps.GPU = func() (uint64, bool) { return 6 << 30, true }
+	b := c.DownloadRecommended()
+	if b.ASR.ID != "sensevoice-small" || b.MT.ID != "local-2b" || !m.ready[b.ASR.ID] || !m.ready[b.MT.ID] {
+		t.Errorf("download bundle %+v, ready %v", b, m.ready)
+	}
+	if c.Chosen(ASR) != b.ASR.ID || c.Chosen(MT) != b.MT.ID {
+		t.Errorf("chosen %q/%q", c.Chosen(ASR), c.Chosen(MT))
 	}
 }
 
@@ -587,6 +592,8 @@ func TestPick(t *testing.T) {
 		t.Errorf("the 2B downloaded: %q", got)
 	}
 	m.ready["local-9b"] = true
+	c.deps.Memory = func() (uint64, bool) { return 32 << 30, true }
+	c.deps.GPU = func() (uint64, bool) { return 16 << 30, true }
 	if got := pick(); got != "local-9b" {
 		t.Errorf("both downloaded: %q, want the one to recommend", got)
 	}

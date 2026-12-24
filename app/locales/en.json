@@ -13,7 +13,7 @@
   "@statusDownloading": {
     "description": "Where the subtitles show, while the system downloads recognition for the spoken language (about 20 s)."
   },
-  "statusNoPermission": "Tomoru can't hear your Mac. Allow it in System Settings › Privacy & Security › Screen & System Audio Recording.",
+  "statusNoPermission": "Tst can't hear your Mac. Allow it in System Settings › Privacy & Security › Screen & System Audio Recording.",
   "@statusNoPermission": {
     "description": "Where the subtitles show, when the System Audio Recording permission is off. Name the settings as System Settings does in the language."
   },
@@ -123,11 +123,11 @@
   "@uiLanguageSystem": {
     "description": "In the menu of the app's language: follow the system's."
   },
-  "autoStart": "Start translating when Tomoru opens",
+  "autoStart": "Start translating when Tst opens",
   "@autoStart": {
     "description": "A setting's name."
   },
-  "autoStartSubtitles": "Start subtitles when Tomoru opens",
+  "autoStartSubtitles": "Start subtitles when Tst opens",
   "@autoStartSubtitles": {
     "description": "autoStart, while the subtitles show the original only."
   },
@@ -189,7 +189,7 @@
   "@proxyInvalid": {
     "description": "Under the proxy address, when what is typed is no address."
   },
-  "settingsTitle": "Tomoru Settings",
+  "settingsTitle": "Tst Settings",
   "@settingsTitle": {
     "description": "The settings window's title."
   },
@@ -521,11 +521,11 @@
       }
     }
   },
-  "aboutTomoru": "About Tomoru",
+  "aboutTomoru": "About Tst",
   "@aboutTomoru": {
     "description": "The menu bar icon's menu: opens the About page."
   },
-  "quitTomoru": "Quit Tomoru",
+  "quitTomoru": "Quit Tst",
   "@quitTomoru": {
     "description": "Menu bar panel, the last icon's tooltip, and the menu bar icon's menu: quits the app."
   },
@@ -609,9 +609,9 @@
   "@noticeListening": {
     "description": "Where the subtitles show, beside bars moving with what is heard, for a few seconds after listening starts."
   },
-  "noticeReady": "Tomoru is ready",
+  "noticeReady": "Tst is ready",
   "@noticeReady": {
-    "description": "Where the subtitles show, beside Tomoru's eyes, for a few seconds after the app opens without translating."
+    "description": "Where the subtitles show, beside Tst's eyes, for a few seconds after the app opens without translating."
   },
   "sampleNoteRunning": "Sample subtitles. When someone speaks, subtitles show here",
   "@sampleNoteRunning": {
@@ -653,7 +653,7 @@
   "@errEngineExited": {
     "description": "Why translating stopped."
   },
-  "guideTitle": "Welcome to Tomoru",
+  "guideTitle": "Welcome to Tst",
   "@guideTitle": {
     "description": "The first-run guide's title."
   },
@@ -677,7 +677,7 @@
   "@openSystemSettings": {
     "description": "Button of the first-run guide; on the home page and menu bar panel, by the error saying the app may not hear the system."
   },
-  "guidePermissionTitle": "Let Tomoru hear your computer",
+  "guidePermissionTitle": "Let Tst hear your computer",
   "@guidePermissionTitle": {
     "description": "The permission page of the first-run guide."
   },
@@ -685,7 +685,7 @@
   "@accessNoteAsking": {
     "description": "Under the permission, while the system asks."
   },
-  "accessNoteDenied": "In System Settings › Privacy & Security › Screen & System Audio Recording, turn on Tomoru under System Audio Recording Only, then reopen Tomoru.",
+  "accessNoteDenied": "In System Settings › Privacy & Security › Screen & System Audio Recording, turn on Tst under System Audio Recording Only, then reopen Tst.",
   "@accessNoteDenied": {
     "description": "Under the permission, when it is off. Name the settings as System Settings does in the language."
   },
@@ -773,9 +773,39 @@
   "@guideEnginesLater": {
     "description": "Under the title of the guide's recognition and translation steps."
   },
-  "guideMtLater": "Start with the cloud. Or download an on-device model now: it downloads in the background and takes over once it's done.",
+  "guideMtLater": "Best fit for this computer below. The cloud is used only if you choose it.",
   "@guideMtLater": {
     "description": "The guide's translation step, under its title: the cloud first; a local model downloads meanwhile without blocking the guide."
+  },
+  "guideBundleTitle": "Best fit for this computer",
+  "@guideBundleTitle": {
+    "description": "Heading of the recommended on-device model pair in the guide."
+  },
+  "guideBundleBody": "{asr} for recognition and {mt} for translation, {size} to download. Both run on this computer.",
+  "@guideBundleBody": {
+    "description": "The recommended recognition and translation models and their total download size.",
+    "placeholders": {
+      "asr": {
+        "type": "String",
+        "example": "SenseVoice Small"
+      },
+      "mt": {
+        "type": "String",
+        "example": "Index-Translate 2B"
+      },
+      "size": {
+        "type": "String",
+        "example": "1.9 GB"
+      }
+    }
+  },
+  "guideBundleDownload": "Download both",
+  "@guideBundleDownload": {
+    "description": "Button that chooses and downloads the recommended on-device models."
+  },
+  "guideBundleCpuNote": "No suitable graphics card found: translation runs on the processor and may lag.",
+  "@guideBundleCpuNote": {
+    "description": "Under the recommended pair when no suitable GPU was found: translation runs on the CPU and may lag."
   },
   "meteredNote": "You're on a metered connection: downloading uses {size} of data.",
   "@meteredNote": {
@@ -1033,7 +1063,7 @@
   "@errModelBusy": {
     "description": "The picture's card, when its on-device model can't run: the subtitles are being translated by another on-device model."
   },
-  "reopenApp": "Reopen Tomoru",
+  "reopenApp": "Reopen Tst",
   "@reopenApp": {
     "description": "Guide, permission step: quits and opens the app again, which a permission turned on in System Settings needs."
   },
@@ -1041,7 +1071,7 @@
   "@guideTryTitle": {
     "description": "Guide, the step where the user tries translating for real."
   },
-  "guideTryBody": "Play a video in {language}, or have Tomoru say a few sample sentences.",
+  "guideTryBody": "Play a video in {language}, or have Tst say a few sample sentences.",
   "guideTryVideo": "Play a video in {language}.",
   "@guideTryBody": {
     "description": "Guide, try step: under the title. language is the spoken language's name.",
@@ -1137,7 +1167,7 @@
   "@guideReadyTitle": {
     "description": "Guide, the last step."
   },
-  "guideReadyMenuBar": "Click Tomoru's icon in the menu bar to change languages, what to hear, and settings.",
+  "guideReadyMenuBar": "Click Tst's icon in the menu bar to change languages, what to hear, and settings.",
   "@guideReadyMenuBar": {
     "description": "Guide, last step: where the app is."
   },
@@ -1215,13 +1245,13 @@
   "@asrOpenAiHostDescription": {
     "description": "Under the address field of the dialog setting up OpenAI's speech recognition."
   },
-  "asrOpenAiModelDescription": "Empty for OpenAI's live transcription. Another model streams if the service has live transcription; if not, Tomoru uses the transcription API and sends what is being said again every half second to show text early, which costs several times as much on a service billed by use.",
+  "asrOpenAiModelDescription": "Empty for OpenAI's live transcription. Another model streams if the service has live transcription; if not, Tst uses the transcription API and sends what is being said again every half second to show text early, which costs several times as much on a service billed by use.",
   "@asrOpenAiModelDescription": {
     "description": "Under the model field of the dialog setting up OpenAI-compatible recognition: empty is OpenAI's live transcription; another model streams where the service can, and otherwise is recognized again every half second, costing more on a billed service."
   },
-  "asrOpenAiRedecodes": "No live transcription here: Tomoru recognizes each sentence several times while it is said, which costs several times as much on a service billed by use.",
+  "asrOpenAiRedecodes": "No live transcription here: Tst recognizes each sentence several times while it is said, which costs several times as much on a service billed by use.",
   "@asrOpenAiRedecodes": {
-    "description": "Under a successful test of OpenAI-compatible recognition, when the service has no live transcription: what Tomoru does instead, and that it costs more on a billed service."
+    "description": "Under a successful test of OpenAI-compatible recognition, when the service has no live transcription: what Tst does instead, and that it costs more on a billed service."
   },
   "errAsrCloudKey": "Cloud recognition has no API key. Set it up in Settings › Speech & translation.",
   "@errAsrCloudKey": {
@@ -2155,7 +2185,7 @@
   "@guideSelectAsk": {
     "description": "Guide, selecting step: what it is, before it is on."
   },
-  "guideSelectSettings": "Turn on Tomoru under Screen & System Audio Recording in System Settings. When asked to reopen Tomoru, click Later.",
+  "guideSelectSettings": "Turn on Tst under Screen & System Audio Recording in System Settings. When asked to reopen Tst, click Later.",
   "@guideSelectSettings": {
     "description": "Guide, selecting step: once asked, it is turned on in System Settings."
   },
@@ -2219,7 +2249,7 @@
   },
   "statsActivity": "Lines by day",
   "@statsActivity": {
-    "description": "Home page: the card of a square a day, deeper for more lines, from the week Tomoru was first used."
+    "description": "Home page: the card of a square a day, deeper for more lines, from the week Tst was first used."
   },
   "statsLess": "Less",
   "@statsLess": {
@@ -2405,7 +2435,7 @@
   },
   "engineUnknown": "Engine not recorded",
   "@engineUnknown": {
-    "description": "Statistics page: what was counted before Tomoru noted the engines."
+    "description": "Statistics page: what was counted before Tst noted the engines."
   },
   "useChars": "{n} chars",
   "@useChars": {
@@ -2475,11 +2505,11 @@
   "@openPanel": {
     "description": "In the tray icon's menu, on Linux, where clicking the icon opens its menu: shows the panel, which changes languages and what to hear."
   },
-  "guideReadyTray": "Click Tomoru's icon in the corner of the taskbar to change languages and what to hear; right-click it to start translating or open settings. If it isn't there, it's under ^.",
+  "guideReadyTray": "Click Tst's icon in the corner of the taskbar to change languages and what to hear; right-click it to start translating or open settings. If it isn't there, it's under ^.",
   "@guideReadyTray": {
     "description": "Guide, last step, on Windows: where the app is afterwards."
   },
-  "guideReadyLinux": "Click Tomoru's icon in the top bar or the system tray to start translating or open settings; Show Panel changes languages and what to hear.",
+  "guideReadyLinux": "Click Tst's icon in the top bar or the system tray to start translating or open settings; Show Panel changes languages and what to hear.",
   "@guideReadyLinux": {
     "description": "Guide, last step, on Linux: where the app is afterwards. Show Panel is openPanel, as the menu says it."
   },
@@ -2609,7 +2639,7 @@
   },
   "feedbackIdea": "Idea",
   "@feedbackIdea": {
-    "description": "The feedback dialog: the segment for something Tomoru could do, or do better."
+    "description": "The feedback dialog: the segment for something Tst could do, or do better."
   },
   "feedbackOpen": "Send feedback…",
   "@feedbackOpen": {
@@ -2619,7 +2649,7 @@
   "@feedbackIntroProblem": {
     "description": "The feedback dialog with Problem chosen: under its title."
   },
-  "feedbackIntroIdea": "Say what you'd like Tomoru to do, copy it and paste it into an AI agent like Claude Code or Codex: it shapes it into a suggestion with you, and opens the issue on GitHub once you say yes.",
+  "feedbackIntroIdea": "Say what you'd like Tst to do, copy it and paste it into an AI agent like Claude Code or Codex: it shapes it into a suggestion with you, and opens the issue on GitHub once you say yes.",
   "@feedbackIntroIdea": {
     "description": "The feedback dialog with Idea chosen: under its title."
   },
@@ -2637,7 +2667,7 @@
   },
   "feedbackVersion": "Version",
   "@feedbackVersion": {
-    "description": "The feedback dialog: the app's version, beside \"Tomoru 0.1.4\"."
+    "description": "The feedback dialog: the app's version, beside \"Tst 0.1.4\"."
   },
   "feedbackSystem": "System",
   "@feedbackSystem": {
@@ -2685,37 +2715,37 @@
   },
   "selectionAccessOff": "Needs Accessibility, which is off",
   "@selectionAccessOff": {
-    "description": "Under selectionAccess while Accessibility is off for Tomoru; the button beside it opens System Settings."
+    "description": "Under selectionAccess while Accessibility is off for Tst; the button beside it opens System Settings."
   },
-  "selectionDesktopNo": "This desktop doesn't let Tomoru read selected text",
+  "selectionDesktopNo": "This desktop doesn't let Tst read selected text",
   "@selectionDesktopNo": {
     "description": "Under selectionAccess, and in the guide, on Linux desktops that don't let apps read the selection (Wayland desktops other than Plasma and GNOME, or GNOME with user extensions off); there is no button."
   },
-  "selectionExtension": "Tomoru reads selected text here through a small GNOME Shell extension",
+  "selectionExtension": "Tst reads selected text here through a small GNOME Shell extension",
   "@selectionExtension": {
-    "description": "Under selectionAccess, and in the guide, on GNOME before Tomoru's Shell extension is installed; the button beside it (selectionExtensionInstall) installs it."
+    "description": "Under selectionAccess, and in the guide, on GNOME before Tst's Shell extension is installed; the button beside it (selectionExtensionInstall) installs it."
   },
   "extensionInstall": "Install extension",
   "@extensionInstall": {
-    "description": "Button beside selectionExtension and extensionName, and the guide's extension step: installs and turns on Tomoru's GNOME Shell extension."
+    "description": "Button beside selectionExtension and extensionName, and the guide's extension step: installs and turns on Tst's GNOME Shell extension."
   },
   "extensionRelogin": "Log out and back in to finish installing the extension",
   "@extensionRelogin": {
     "description": "Under selectionAccess and extensionName, and in the guide, on GNOME after the extension is installed or updated: GNOME loads it only at the next login."
   },
-  "guideExtensionTitle": "Add Tomoru's GNOME extension",
+  "guideExtensionTitle": "Add Tst's GNOME extension",
   "@guideExtensionTitle": {
-    "description": "Title of the first-run guide's step on GNOME under Wayland that installs Tomoru's GNOME Shell extension."
+    "description": "Title of the first-run guide's step on GNOME under Wayland that installs Tst's GNOME Shell extension."
   },
-  "guideExtensionIntro": "GNOME doesn't tell apps where the pointer is over other windows. A small GNOME Shell extension tells Tomoru, so pointing at the subtitles over a video shows their toolbar, or their lock once they are locked.",
+  "guideExtensionIntro": "GNOME doesn't tell apps where the pointer is over other windows. A small GNOME Shell extension tells Tst, so pointing at the subtitles over a video shows their toolbar, or their lock once they are locked.",
   "@guideExtensionIntro": {
-    "description": "Under guideExtensionTitle: why Tomoru needs its GNOME Shell extension."
+    "description": "Under guideExtensionTitle: why Tst needs its GNOME Shell extension."
   },
-  "extensionName": "Tomoru's GNOME extension",
+  "extensionName": "Tst's GNOME extension",
   "@extensionName": {
-    "description": "Name of Tomoru's GNOME Shell extension, in the guide's step and in Subtitle style on GNOME before it works."
+    "description": "Name of Tst's GNOME Shell extension, in the guide's step and in Subtitle style on GNOME before it works."
   },
-  "extensionWhat": "Tells Tomoru where the pointer is and what text you select, only while Tomoru asks",
+  "extensionWhat": "Tells Tst where the pointer is and what text you select, only while Tst asks",
   "@extensionWhat": {
     "description": "Under extensionName: what the extension does."
   },
@@ -2795,7 +2825,7 @@
   "speakersDesc": "Numbers each voice and translates each person's lines separately",
   "speakersNeedModel": "Needs a {size} on-device model",
   "speakersNoGPU": "No usable GPU. Uses about 2 extra CPU cores.",
-  "speakersApple": "Apple Speech doesn't pass audio to Tomoru. Choose another speech engine to use this.",
+  "speakersApple": "Apple Speech doesn't pass audio to Tst. Choose another speech engine to use this.",
   "speakersFailed": "Couldn't tell speakers apart: {reason}",
   "speakerName": "Speaker {n}",
   "speakerLine": "Speaker {n}: ",

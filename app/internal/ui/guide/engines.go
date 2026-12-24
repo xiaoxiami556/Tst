@@ -34,6 +34,33 @@ func (g *Guide) recognitionChoices(c *ui.Context) {
 	})
 }
 
+func (g *Guide) recommendedBundle(c *ui.Context, k *core.Core) {
+	b := k.RecommendedBundle()
+	if b.ASR.Model == nil || b.MT.Model == nil {
+		return
+	}
+	ready := k.ModelStatus(b.ASR.ID).State == models.Ready && k.ModelStatus(b.MT.ID).State == models.Ready
+	if k.ModelStatus(b.ASR.ID).State == models.Downloading || k.ModelStatus(b.MT.ID).State == models.Downloading {
+		c.After(250 * time.Millisecond)
+	}
+	kit.OptionsCard(c).Children(func() {
+		ui.Column(c).Gap(kit.Space(1)).Padding(kit.Space(2), kit.Space(3)).Children(func() {
+			ui.Row(c).Gap(kit.Space(2)).AlignItems(ui.Center).Children(func() {
+				ui.Column(c).Grow(1).MinWidth(0).Gap(kit.Space(1)).Children(func() {
+					ui.Text(c, locales.GuideBundleTitle()).FontSize(kit.TextBody).FontWeight(kit.WeightBold).TextColor(kit.Colors(c).Ink)
+					kit.Caption(c, locales.GuideBundleBody(b.ASR.Model.Name(), b.MT.Model.Name(), shared.Size(b.ASR.Model.Size+b.MT.Model.Size))).LineHeight(1.35)
+				})
+				if kit.Off(c, kit.Button(c, kit.Primary, kit.Small, assets.Download, locales.GuideBundleDownload()), ready).Clicked() {
+					k.DownloadRecommended()
+				}
+			})
+			if b.CPUOnly {
+				kit.Caption(c, locales.GuideBundleCpuNote()).LineHeight(1.35)
+			}
+		})
+	})
+}
+
 func (g *Guide) recognitionOptions(c *ui.Context, k *core.Core) {
 	ui.Column(c).Gap(kit.Space(2)).Role(ui.RoleRadioGroup).Label(locales.GuideAsrChoose()).Children(func() {
 		section(c, locales.TagLocal())
@@ -63,6 +90,9 @@ func (g *Guide) translation(c *ui.Context) {
 
 func (g *Guide) translationChoices(c *ui.Context) {
 	k := g.core
+	ui.Column(c).Gap(kit.Space(2)).Children(func() {
+		g.recommendedBundle(c, k)
+	})
 	ui.Column(c).Gap(kit.Space(2)).Role(ui.RoleRadioGroup).Children(func() {
 		section(c, locales.TagLocal())
 		var rows []kit.Option

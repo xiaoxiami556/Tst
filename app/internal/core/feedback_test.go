@@ -21,7 +21,7 @@ func feedbackCore(edit func(*prefs.Prefs)) *Core {
 	if edit != nil {
 		edit(&p)
 	}
-	return New(p, Deps{Post: func(fn func()) { fn() }, Version: "0.1.5", OS: "macOS 26.1", LogPath: "/Users/me/Library/Logs/Tomoru/tomoru.log",
+	return New(p, Deps{Post: func(fn func()) { fn() }, Version: "0.1.5", OS: "macOS 26.1", LogPath: "/Users/me/Library/Logs/Tst/tst.log",
 		Memory: func() (uint64, bool) { return 16 << 30, true }})
 }
 
@@ -30,16 +30,16 @@ func TestFeedbackSaysTheSetupWithoutSecrets(t *testing.T) {
 	got := c.Feedback(FeedbackProblem, "  Subtitles stopped after ten minutes.  ")
 	for _, want := range []string{
 		"Subtitles stopped after ten minutes.\n",
-		"Tomoru 0.1.5 on macOS 26.1 (",
+		"Tst 0.1.5 on macOS 26.1 (",
 		"16 GB memory",
 		"openai (model gpt-4o-transcribe, https://api.example.com/v1) → own API (chat format, model deepseek-flash, https://llm.example.com/api), ja → zh-Hans",
 		"Pictures: cloud",
 		"Listening to: one app",
 		"a proxy of my own (socks5)",
-		"Logs: in /Users/me/Library/Logs/Tomoru",
+		"Logs: in /Users/me/Library/Logs/Tst",
 		Repo + "/security/advisories/new",
 		"Read the logs above",
-		"gh issue create --repo ACAne0320/Tomoru",
+		"gh issue create --repo miuni/Tst",
 		"template=bug_report.yml",
 		"don't guess a cause",
 	} {
@@ -102,7 +102,7 @@ func TestFeedbackIdea(t *testing.T) {
 	for _, want := range []string{
 		"I have an idea for it",
 		"## What I'd like\n\nSave an episode's subtitles as SRT\n",
-		"Tomoru 0.1.5 on macOS 26.1 (",
+		"Tst 0.1.5 on macOS 26.1 (",
 		"why it matters to me",
 		"Don't ask me for steps to reproduce it.",
 		"Don't read the logs",
@@ -136,15 +136,9 @@ func must[T any](v T, err error) T {
 }
 
 func TestSitePage(t *testing.T) {
-	for lang, want := range map[string]string{
-		"zh-Hans": Site,
-		"zh-Hant": Site + "zh-hant/",
-		"en":      Site + "en/",
-		"ja":      Site + "ja/",
-		"ko":      Site + "ko/",
-	} {
-		if got := SitePage(lang); got != want {
-			t.Errorf("SitePage(%q) = %q, want %q", lang, got, want)
+	for _, lang := range []string{"zh-Hans", "zh-Hant", "en", "ja", "ko"} {
+		if got := SitePage(lang); got != Site {
+			t.Errorf("SitePage(%q) = %q, want %q", lang, got, Site)
 		}
 	}
 }

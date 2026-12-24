@@ -1,33 +1,9 @@
-<p align="center">
-  <img src=".github/assets/banner-zh.webp" alt="Tomoru：看什么，都有字幕。Tomoru 和头顶的企鹅 ルビ 抬头看着一句日文和它亮成琥珀色的中文译文。">
-</p>
+# Tst
 
-<p align="center">
-  <a href="https://github.com/ACAne0320/Tomoru/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ACAne0320/Tomoru?include_prereleases&amp;label=release&amp;color=f5a524&amp;labelColor=1f1e4e"></a>
-  <img alt="macOS, Windows and Linux" src="https://img.shields.io/badge/platform-macOS_%7C_Windows_%7C_Linux-fbf6ec?labelColor=1f1e4e">
-  <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0-fbf6ec?labelColor=1f1e4e"></a>
-</p>
+Tst 是 [Tomoru](https://github.com/ACAne0320/Tomoru) 的 GPL-3.0-or-later 分支，专注 Windows 与完全本地模型：自动检测电脑内存和显卡，推荐本地识别 + 翻译模型组合并一键下载；同时增加英文邮件回复助手。本项目不使用 Tomoru 的名称、图标和吉祥物，上游署名与许可证声明予以保留。
 
-<p align="center">
-  <a href="app/go.mod"><img alt="Go 1.27" src="https://img.shields.io/badge/Go-1.27-fbf6ec?logo=go&amp;logoColor=white&amp;labelColor=1f1e4e"></a>
-  <a href="https://github.com/egoist/mygo"><img alt="MyGo 0.11.1" src="https://img.shields.io/badge/MyGo-0.11.1-fbf6ec?labelColor=1f1e4e"></a>
-  <a href="https://github.com/bilibili/Index-Translate"><img alt="Translation: Index-Translate and Hy-MT" src="https://img.shields.io/badge/translation-Index--Translate_%7C_Hy--MT-fbf6ec?labelColor=1f1e4e"></a>
-  <a href="https://github.com/QwenAudio/SenseVoice"><img alt="Speech recognition: SenseVoice, Qwen-ASR and Apple" src="https://img.shields.io/badge/ASR-SenseVoice_%7C_Qwen--ASR_%7C_Apple-fbf6ec?labelColor=1f1e4e"></a>
-</p>
+> MVP 开发中，尚未发布安装包；请不要把上游 Tomoru 的下载当作 Tst。
 
-<p align="center">
-  <a href="https://awesomemygo.dev/apps/tomoru"><img alt="Listed on Awesome MyGo" src="https://awesomemygo.dev/badge.svg"></a>
-</p>
-
-<p align="center"><a href="#下载">下载</a> · <a href="README.md">English</a> · <a href="app/CHANGELOG.md">更新记录</a><br>
-</p>
-<p align="center">基于 <a href="https://github.com/egoist/mygo">MyGo</a> 构建 · 翻译由 <a href="https://github.com/bilibili/Index-Translate">Index-Translate</a> 和 <a href="https://github.com/Tencent-Hunyuan/Hy-MT3">Hy-MT3</a> 提供 · 语音识别由 <a href="https://github.com/QwenAudio/SenseVoice">SenseVoice</a>、<a href="https://github.com/QwenLM/Qwen3-ASR">Qwen-ASR</a> 和 <a href="https://developer.apple.com/documentation/speech/speechanalyzer">Apple</a> 提供</p>
-
-看外语直播、生肉番剧、VTuber 切片、打游戏或开会时，Tomoru 会直接听电脑播放的声音，识别语音并把双语字幕实时显示在屏幕上。
-
-<img alt="Tomoru 给 MyGO!!!!! 的小短片配字幕：楽奈 坐在长椅上吃团子，燈 给她讲月亮上的兔子。她们说的话显示成日文，下面是琥珀色的中文译文，在视频自带的日文字幕上方。" src=".github/assets/zh/demo.webp">
-
-> 视频源来自 [MyGO!!!!!メンバーの日常「十五夜」](https://www.youtube.com/watch?v=aX1HB-XOxQk)，实时双语字幕来自 Tomoru 。
 
 - **看什么都能配字幕**：视频、直播、游戏、会议都能用。可以听系统的全部声音，也可以指定只听某一个应用（比如边打游戏边只听浏览器里的直播）。字幕可以自由拖动（也能拖到另一块屏幕）、缩放、锁定点击穿透，也能在录屏时自动隐藏。
 - **本机或云端，自己决定**：语音识别和翻译都可以完全在本机离线运行，也可以使用云端服务。选择本地时，声音和文字不会离开你的电脑；选择云端时，数据只会发送给你所选的云端服务。
@@ -46,9 +22,9 @@
 
 ### 安装包
 
-从 [Releases](https://github.com/ACAne0320/Tomoru/releases) 下载最新版本，安装后会自动更新。
+从 [Releases](https://github.com/miuni/Tst/releases) 下载最新版本，安装后会自动更新。
 
-- **macOS**：打开 `.dmg` 并将 Tomoru 拖入「应用程序」。首次打开若提示无法验证（尚未经 Apple 公证），前往 系统设置 › 隐私与安全性，点击 **仍要打开**。
+- **macOS**：打开 `.dmg` 并将 Tst 拖入「应用程序」。首次打开若提示无法验证（尚未经 Apple 公证），前往 系统设置 › 隐私与安全性，点击 **仍要打开**。
 - **Windows**：运行安装程序。若 SmartScreen 警告，点击 **更多信息** › **仍要运行**。
 - **Linux**：建议使用下方终端命令安装（适用各发行版且支持自动更新）。Releases 中也提供 `.deb` 安装包，但不支持自动更新。
 
@@ -58,17 +34,17 @@
 
 ```sh
 # macOS 和 Linux
-curl -fsSL https://github.com/ACAne0320/Tomoru/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/miuni/Tst/releases/latest/download/install.sh | sh
 ```
 
 ```powershell
 # Windows（PowerShell）
-irm https://github.com/ACAne0320/Tomoru/releases/latest/download/install.ps1 | iex
+irm https://github.com/miuni/Tst/releases/latest/download/install.ps1 | iex
 ```
 
 ## 隐私
 
-- **不使用麦克风**：Tomoru 只听电脑播放的声音，不接触麦克风。
+- **不使用麦克风**：Tst 只听电脑播放的声音，不接触麦克风。
 - **本地或云端由你决定**：选择本地引擎时，声音和文字都不会离开你的电脑；选择云端引擎时，数据只发给你选定的服务。
 - **默认不保存记录**：字幕记录默认关闭，开启后也只存在你的电脑上，可随时删除；屏幕翻译和划词翻译不保存图片与译文。
 - **划词翻译默认关闭**：不碰剪贴板，只在你点击翻译按钮后才把选中文字发给翻译引擎。
@@ -77,7 +53,7 @@ irm https://github.com/ACAne0320/Tomoru/releases/latest/download/install.ps1 | i
 
 ## 制作双语视频
 
-Tomoru 是用来边看边翻译的。如果你要制作双语字幕视频，对字幕质量有要求，可以试试我的另一个项目 [OpenBBQ](https://github.com/ACAne0320/OpenBBQ)：把视频链接或本地文件交给 AI Agent，就能得到可编辑的双语字幕（ASS）和烧录好字幕的成片。它从一位创作者的视频里学到的名字，会沿用到这位创作者之后的视频。发布前你还可以在它的校对界面或 Aegisub 里逐句精修。
+Tst 是用来边看边翻译的。如果你要制作双语字幕视频，对字幕质量有要求，可以试试我的另一个项目 [OpenBBQ](https://github.com/ACAne0320/OpenBBQ)：把视频链接或本地文件交给 AI Agent，就能得到可编辑的双语字幕（ASS）和烧录好字幕的成片。它从一位创作者的视频里学到的名字，会沿用到这位创作者之后的视频。发布前你还可以在它的校对界面或 Aegisub 里逐句精修。
 
 ## 开发
 
@@ -110,16 +86,9 @@ Tomoru 是用来边看边翻译的。如果你要制作双语字幕视频，对�
 
 - [LINUX DO](https://linux.do) 社区对开源项目的支持
 - [小众软件](https://www.appinn.com) 对开源项目的支持
-- [Awesome MyGo](https://awesomemygo.dev/apps/tomoru) 收录 Tomoru
-- [阮一峰科技爱好者周刊（第 420 期）](https://www.ruanyifeng.com/blog/2026/11/weekly-issue-420.html) 介绍 Tomoru
+- [Awesome MyGo](https://awesomemygo.dev/apps/tomoru) 收录 Tst
+- [阮一峰科技爱好者周刊（第 420 期）](https://www.ruanyifeng.com/blog/2026/11/weekly-issue-420.html) 介绍 Tst
 
-## Tomoru 和 ルビ
-
-<p align="center"><img src=".github/assets/mascot.webp" width="200" alt="Tomoru：靛蓝短发、发尾琥珀色的女孩，开心地抬头看着头顶抱着纸灯笼的企鹅 ルビ"></p>
-
-app 的名字来自看板娘 Tomoru（ともる），一个提着纸灯笼的女孩：灯る 是「点亮」的意思。她头顶的企鹅叫 ルビ（Rubi），名字取自标在难字上方、帮人读懂的那行小字（振假名）。没在翻译时，她们在菜单栏里打瞌睡；开始翻译，就一起醒过来。
-
-> 才、才没有 neta Mygo 中的 [Tomorin](https://zh.wikipedia.org/wiki/%E9%AB%98%E6%9D%BE%E7%87%88) 呢！
 
 ## 贡献者
 
@@ -129,17 +98,6 @@ app 的名字来自看板娘 Tomoru（ともる），一个提着纸灯笼的女
 
 <p align="center"><a href="https://tomoru.acane.dev/contributors/">看看每个人做了什么</a></p>
 
-## Star 历史
-
-<p align="center">
-  <a href="https://www.star-history.com/#ACAne0320/Tomoru&amp;Date">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=ACAne0320/Tomoru&amp;type=date&amp;theme=dark">
-      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=ACAne0320/Tomoru&amp;type=date">
-      <img alt="ACAne0320/Tomoru 的 GitHub Star 随时间变化" src="https://api.star-history.com/svg?repos=ACAne0320/Tomoru&amp;type=date">
-    </picture>
-  </a>
-</p>
 
 ## 许可证
 

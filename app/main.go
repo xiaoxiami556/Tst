@@ -58,7 +58,7 @@ func main() {
 		var logPath string
 		var llamaLog io.Writer
 		if dir, err := mygo.App.Path(mygo.PathLogs); err == nil {
-			if f, err := applog.Open(dir, "tomoru"); err == nil {
+			if f, err := applog.Open(dir, "tst"); err == nil {
 				logPath = f.Path()
 				log.SetOutput(f.And(os.Stderr))
 				engine.Log = f.And(os.Stderr)
@@ -67,7 +67,7 @@ func main() {
 				llamaLog = f
 			}
 		}
-		log.Printf("Tomoru %s, %s", mygo.App.Version(), mygo.App.Locale())
+		log.Printf("Tst %s, %s", mygo.App.Version(), mygo.App.Locale())
 
 		path, scenesPath, historyDir, statsPath := "", "", "", ""
 		if dir, err := mygo.App.Path(mygo.PathUserData); err == nil {

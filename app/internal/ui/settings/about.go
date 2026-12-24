@@ -21,7 +21,7 @@ func (s *Settings) about(c *ui.Context) {
 		ui.Row(c).Gap(kit.Space(5)).AlignItems(ui.Center).Wrap().Children(func() {
 			ui.Image(c, assets.AppIcon).Size(104, 104).Margin(-8)
 			ui.Column(c).Gap(kit.Space(1)).Grow(1).Basis(0).MinWidth(kit.Space(50)).Children(func() {
-				ui.Link(c, "Tomoru", site).FontSize(kit.TextDisplay).FontWeight(kit.WeightHeavy).TextColor(p.Ink).AlignSelf(ui.Start)
+				ui.Link(c, "Tst", site).FontSize(kit.TextDisplay).FontWeight(kit.WeightHeavy).TextColor(p.Ink).AlignSelf(ui.Start)
 				ui.Text(c, locales.Tagline()).FontSize(kit.TextBody).TextColor(p.InkMuted)
 			})
 			ui.Row(c).Gap(kit.Space(2)).Children(func() {

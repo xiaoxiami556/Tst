@@ -1,36 +1,9 @@
-<p align="center">
-  <img src=".github/assets/banner-en.webp" alt="Tomoru: subtitles for anything you watch. Tomoru, with her penguin Rubi on her head, looks up at a Japanese line and its English translation, lit in amber.">
-</p>
+# Tst
 
-<p align="center">
-  <a href="https://github.com/ACAne0320/Tomoru/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ACAne0320/Tomoru?include_prereleases&amp;label=release&amp;color=f5a524&amp;labelColor=1f1e4e"></a>
-  <img alt="macOS, Windows and Linux" src="https://img.shields.io/badge/platform-macOS_%7C_Windows_%7C_Linux-fbf6ec?labelColor=1f1e4e">
-  <a href="LICENSE"><img alt="License: GPL-3.0-or-later" src="https://img.shields.io/badge/license-GPL--3.0-fbf6ec?labelColor=1f1e4e"></a>
-</p>
+Tst is a GPL-3.0-or-later fork of [Tomoru](https://github.com/ACAne0320/Tomoru), focused on Windows and fully on-device models: it detects the computer's memory and graphics card, recommends a local recognition + translation model pair, and downloads it in one click. It also adds an English email reply assistant. Tomoru's name, icon and mascot are not used; upstream attribution and license notices are preserved.
 
-<p align="center">
-  <a href="app/go.mod"><img alt="Go 1.27" src="https://img.shields.io/badge/Go-1.27-fbf6ec?logo=go&amp;logoColor=white&amp;labelColor=1f1e4e"></a>
-  <a href="https://github.com/egoist/mygo"><img alt="MyGo 0.11.1" src="https://img.shields.io/badge/MyGo-0.11.1-fbf6ec?labelColor=1f1e4e"></a>
-  <a href="https://github.com/bilibili/Index-Translate"><img alt="Translation: Index-Translate and Hy-MT" src="https://img.shields.io/badge/translation-Index--Translate_%7C_Hy--MT-fbf6ec?labelColor=1f1e4e"></a>
-  <a href="https://github.com/QwenAudio/SenseVoice"><img alt="Speech recognition: SenseVoice, Qwen-ASR and Apple" src="https://img.shields.io/badge/ASR-SenseVoice_%7C_Qwen--ASR_%7C_Apple-fbf6ec?labelColor=1f1e4e"></a>
-</p>
+> MVP in development. Releases and installers are not published yet; do not use the upstream Tomoru downloads for Tst.
 
-<p align="center">
-  <a href="https://awesomemygo.dev/apps/tomoru"><img alt="Listed on Awesome MyGo" src="https://awesomemygo.dev/badge.svg"></a>
-</p>
-
-<p align="center"><a href="#download">Download</a> · <a href="README_zh.md">中文</a> · <a href="app/CHANGELOG.md">Changelog</a><br>
-</p>
-<p align="center">Built with <a href="https://github.com/egoist/mygo">MyGo</a> · translation by <a href="https://github.com/bilibili/Index-Translate">Index-Translate</a> and <a href="https://github.com/Tencent-Hunyuan/Hy-MT3">Hy-MT3</a> · speech recognition by <a href="https://github.com/QwenAudio/SenseVoice">SenseVoice</a>, <a href="https://github.com/QwenLM/Qwen3-ASR">Qwen-ASR</a> and <a href="https://developer.apple.com/documentation/speech/speechanalyzer">Apple</a></p>
-
-Watching foreign streams, raw anime or VTuber clips, playing games, or sitting in a meeting? Tomoru
-listens to what your computer plays, recognizes the speech and shows live bilingual subtitles on
-your screen.
-
-<img alt="Tomoru over a MyGO!!!!! short: Rāna eats dango on a bench as Tomori tells her about the rabbit people see in the moon. What they say shows in Japanese, each line over its English translation in amber, above the video's own Japanese captions." src=".github/assets/en/demo.webp">
-
-> The video is [MyGO!!!!!メンバーの日常「十五夜」](https://www.youtube.com/watch?v=aX1HB-XOxQk); the live
-> bilingual subtitles are Tomoru's.
 
 - **Subtitles for anything**: videos, streams, games, meetings. Listen to all of your computer's
   sound, or just one app's (say, a stream in the browser while you play a game). Drag the subtitles
@@ -46,7 +19,7 @@ your screen.
   (*ニンフィア / Sylveon* heard as *インフィア*, *メテオ / Meteor* as *メデオ*), and translators often
   take names literally (*クラウド / Cloud* translated as "cloud"). Make a scene for the anime,
   streamers or games you watch: names stay consistent, misheard originals get fixed too, and with
-  your own chat API, Tomoru can learn new names from your subtitle history.
+  your own chat API, Tst can learn new names from your subtitle history.
 - **Translate text on screen too**: unvoiced game dialogue, signs in a video, stream chat. Press
   `⌥⇧S` (`Alt+Shift+S` on Windows and Linux) and select part of the screen, or take a screenshot first and
   press the shortcut, and the translation shows up. On macOS, Windows, and Linux with GNOME, KDE
@@ -64,9 +37,9 @@ your screen.
 
 ### Install from Releases
 
-Download the latest installer from [Releases](https://github.com/ACAne0320/Tomoru/releases). Tomoru updates itself after installation.
+Download the latest installer from [Releases](https://github.com/miuni/Tst/releases). Tst updates itself after installation.
 
-- **macOS**: Open the `.dmg` and drag Tomoru to Applications. On first launch, allow it in System Settings › Privacy & Security › **Open Anyway** (not yet notarized by Apple).
+- **macOS**: Open the `.dmg` and drag Tst to Applications. On first launch, allow it in System Settings › Privacy & Security › **Open Anyway** (not yet notarized by Apple).
 - **Windows**: Run the setup installer. When SmartScreen warns, click **More info**, then **Run anyway**.
 - **Linux**: Use the terminal command below for auto-updates across distributions. A `.deb` package is also in Releases (without auto-updates).
 
@@ -76,17 +49,17 @@ Downloads, verifies, and installs the latest version (no first-launch warning on
 
 ```sh
 # macOS and Linux
-curl -fsSL https://github.com/ACAne0320/Tomoru/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/miuni/Tst/releases/latest/download/install.sh | sh
 ```
 
 ```powershell
 # Windows (PowerShell)
-irm https://github.com/ACAne0320/Tomoru/releases/latest/download/install.ps1 | iex
+irm https://github.com/miuni/Tst/releases/latest/download/install.ps1 | iex
 ```
 
 ## Privacy
 
-- **No microphone**: Tomoru listens only to what your computer plays, never your microphone.
+- **No microphone**: Tst listens only to what your computer plays, never your microphone.
 - **Local or cloud, your choice**: Local engines keep audio and text on your computer. Cloud engines send data only to the service you pick.
 - **Nothing saved unless you want it**: Subtitle history is off by default and stays on your computer when turned on. Screen and selection translations are not saved.
 - **Selection translation is opt-in**: Off by default, never touches your clipboard, and translates text only when you click the button.
@@ -95,7 +68,7 @@ For details on permissions, audio capture, and how each feature handles data, se
 
 ## Making bilingual videos
 
-Tomoru is for watching. If you make videos with bilingual subtitles and care about getting them
+Tst is for watching. If you make videos with bilingual subtitles and care about getting them
 right, try [OpenBBQ](https://github.com/ACAne0320/OpenBBQ), another project of mine: give an AI
 agent a video link or file, and you get bilingual subtitles you can edit (ASS) and the video with
 them burned in. Names it learns from one creator's videos carry over to their next ones, and you
@@ -136,20 +109,9 @@ Special thanks to:
 
 - [LINUX DO](https://linux.do) for supporting open-source software
 - [Appinn](https://www.appinn.com) for supporting open-source software
-- [Awesome MyGo](https://awesomemygo.dev/apps/tomoru) for listing Tomoru in its showcase
-- [Ruanyifeng's Weekly (Issue 420)](https://www.ruanyifeng.com/blog/2026/11/weekly-issue-420.html) for featuring Tomoru
+- [Awesome MyGo](https://awesomemygo.dev/apps/tomoru) for listing Tst in its showcase
+- [Ruanyifeng's Weekly (Issue 420)](https://www.ruanyifeng.com/blog/2026/11/weekly-issue-420.html) for featuring Tst
 
-## Tomoru and Rubi
-
-<p align="center"><img src=".github/assets/mascot.webp" width="200" alt="Tomoru, a girl with an indigo bob and amber tips, looks up happily at Rubi, a penguin holding a paper lantern on her head"></p>
-
-The app is named after its mascot, Tomoru (ともる), a girl who carries a paper lantern: 灯る means
-"to light up". The penguin on her head is Rubi (ルビ), named after the small readings printed over
-hard words (furigana). They doze in the menu bar while nothing is translated, and wake up when it
-starts.
-
-> I-it's not a nod to MyGO!!!!!'s [Tomorin](https://en.wikipedia.org/wiki/Tomori_Takamatsu) or
-> anything!
 
 ## Contributors
 
@@ -159,17 +121,6 @@ starts.
 
 <p align="center"><a href="https://tomoru.acane.dev/en/contributors/">See what each of them did</a></p>
 
-## Star history
-
-<p align="center">
-  <a href="https://www.star-history.com/#ACAne0320/Tomoru&amp;Date">
-    <picture>
-      <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/svg?repos=ACAne0320/Tomoru&amp;type=date&amp;theme=dark">
-      <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/svg?repos=ACAne0320/Tomoru&amp;type=date">
-      <img alt="GitHub stars of ACAne0320/Tomoru over time" src="https://api.star-history.com/svg?repos=ACAne0320/Tomoru&amp;type=date">
-    </picture>
-  </a>
-</p>
 
 ## License
 

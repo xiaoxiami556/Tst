@@ -17,11 +17,13 @@ type Move struct {
 	Err         error
 }
 
-const FolderName = "Tomoru Models"
+const FolderName = "Tst Models"
+
+const legacyFolderName = "Tomoru Models"
 
 func Destination(chosen, current string) string {
 	chosen = filepath.Clean(chosen)
-	if strings.EqualFold(filepath.Base(chosen), FolderName) {
+	if base := filepath.Base(chosen); strings.EqualFold(base, FolderName) || strings.EqualFold(base, legacyFolderName) {
 		return chosen
 	}
 	if a, err := os.Stat(chosen); err == nil {

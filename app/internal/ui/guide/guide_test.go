@@ -405,6 +405,7 @@ func TestLocalModel(t *testing.T) {
 
 func TestEnginesNeedRecognition(t *testing.T) {
 	k := coretest.New()
+	k.Prefs.Onboarded = true
 	k.Prefs.ASR = ""
 	g := New(k, &coretest.Nav{})
 	g.Step, g.pendingStep = stepRecognition, stepRecognition

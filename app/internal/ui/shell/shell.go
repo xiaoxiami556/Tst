@@ -42,7 +42,7 @@ func New(k *core.Core) *Shell {
 	s := &Shell{core: k}
 	s.overlay = overlay.New(k, s)
 	icon, template := trayIcon(assets.TrayIdle)
-	tray, err := mygo.NewTray(mygo.TrayOptions{Icon: icon, IconIsTemplate: template, ToolTip: "Tomoru"})
+	tray, err := mygo.NewTray(mygo.TrayOptions{Icon: icon, IconIsTemplate: template, ToolTip: "Tst"})
 	if err != nil {
 		log.Fatal("tray: ", err)
 	}

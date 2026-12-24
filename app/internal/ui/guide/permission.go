@@ -80,7 +80,7 @@ func (g *Guide) permissionStage(c *ui.Context) {
 			})
 			ui.Row(c).Gap(kit.Space(3)).AlignItems(ui.Center).Children(func() {
 				ui.Image(c, assets.AppIcon).Size(26, 26).Margin(-2)
-				onStage(c, "Tomoru", kit.TextBody, .95).Grow(1)
+				onStage(c, "Tst", kit.TextBody, .95).Grow(1)
 				toggle(c, k.Access == core.PermissionGranted)
 			})
 		})

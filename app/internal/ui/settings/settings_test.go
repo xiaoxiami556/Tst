@@ -1297,12 +1297,12 @@ func TestAboutLinks(t *testing.T) {
 	s := New(coretest.New(), &coretest.Nav{})
 	s.Tab = "about"
 	tt := ui.NewTester(s.View, Width, Height)
-	for _, l := range []string{"Tomoru", locales.AboutWebsite(), "GitHub"} {
+	for _, l := range []string{"Tst", locales.AboutWebsite(), "GitHub"} {
 		if err := tt.Click(l); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if got := tt.OpenedURLs(); len(got) != 3 || got[0] != core.Site+"en/" || got[1] != core.Site+"en/" || got[2] != core.Repo {
+	if got := tt.OpenedURLs(); len(got) != 3 || got[0] != core.Repo || got[1] != core.Repo || got[2] != core.Repo {
 		t.Errorf("opened %q", got)
 	}
 }
@@ -1321,7 +1321,7 @@ func TestFeedback(t *testing.T) {
 	if !tt.HasText(locales.FeedbackIntroProblem()) {
 		t.Fatalf("no dialog: %q", tt.Texts())
 	}
-	for _, want := range []string{"Tomoru 0.1.4", "macOS 26.6.2", locales.FeedbackPrivate()} {
+	for _, want := range []string{"Tst 0.1.4", "macOS 26.6.2", locales.FeedbackPrivate()} {
 		if !tt.HasText(want) {
 			t.Errorf("no %q in %q", want, tt.Texts())
 		}

@@ -41,7 +41,7 @@ func (s *Settings) feedbackDialog(c *ui.Context) {
 				engines = engineName(k, core.ASR, pr.ASR) + locales.ListSeparator() + locales.DisplaySrc()
 			}
 			feedbackFacts(c, locales.FeedbackSummary(), []kit.Fact{
-				{Label: locales.FeedbackVersion(), Value: "Tomoru " + app},
+				{Label: locales.FeedbackVersion(), Value: "Tst " + app},
 				{Label: locales.FeedbackSystem(), Value: system},
 				{Label: locales.FeedbackEngines(), Value: engines},
 				{Label: locales.FeedbackLangs(), Value: shared.LangsOf(pr)},

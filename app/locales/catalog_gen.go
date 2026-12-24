@@ -81,14 +81,14 @@ func (msgs Messages) StatusDownloading() string {
 	return Catalog.Format(msgs.locale, "statusDownloading", nil)
 }
 
-// StatusNoPermission says "Tomoru can't hear your Mac. Allow it in System Settings › Privacy & Security › Screen & System Audio Recording."
+// StatusNoPermission says "Tst can't hear your Mac. Allow it in System Settings › Privacy & Security › Screen & System Audio Recording."
 // in the language the app shows.
 //
 // Where the subtitles show, when the System Audio Recording permission is
 // off. Name the settings as System Settings does in the language.
 func StatusNoPermission() string { return In(i18n.Locale()).StatusNoPermission() }
 
-// StatusNoPermission says "Tomoru can't hear your Mac. Allow it in System Settings › Privacy & Security › Screen & System Audio Recording."
+// StatusNoPermission says "Tst can't hear your Mac. Allow it in System Settings › Privacy & Security › Screen & System Audio Recording."
 // in the language of msgs.
 //
 // Where the subtitles show, when the System Audio Recording permission is
@@ -423,13 +423,13 @@ func (msgs Messages) UiLanguageSystem() string {
 	return Catalog.Format(msgs.locale, "uiLanguageSystem", nil)
 }
 
-// AutoStart says "Start translating when Tomoru opens"
+// AutoStart says "Start translating when Tst opens"
 // in the language the app shows.
 //
 // A setting's name.
 func AutoStart() string { return In(i18n.Locale()).AutoStart() }
 
-// AutoStart says "Start translating when Tomoru opens"
+// AutoStart says "Start translating when Tst opens"
 // in the language of msgs.
 //
 // A setting's name.
@@ -437,13 +437,13 @@ func (msgs Messages) AutoStart() string {
 	return Catalog.Format(msgs.locale, "autoStart", nil)
 }
 
-// AutoStartSubtitles says "Start subtitles when Tomoru opens"
+// AutoStartSubtitles says "Start subtitles when Tst opens"
 // in the language the app shows.
 //
 // autoStart, while the subtitles show the original only.
 func AutoStartSubtitles() string { return In(i18n.Locale()).AutoStartSubtitles() }
 
-// AutoStartSubtitles says "Start subtitles when Tomoru opens"
+// AutoStartSubtitles says "Start subtitles when Tst opens"
 // in the language of msgs.
 //
 // autoStart, while the subtitles show the original only.
@@ -641,13 +641,13 @@ func (msgs Messages) ProxyInvalid() string {
 	return Catalog.Format(msgs.locale, "proxyInvalid", nil)
 }
 
-// SettingsTitle says "Tomoru Settings"
+// SettingsTitle says "Tst Settings"
 // in the language the app shows.
 //
 // The settings window's title.
 func SettingsTitle() string { return In(i18n.Locale()).SettingsTitle() }
 
-// SettingsTitle says "Tomoru Settings"
+// SettingsTitle says "Tst Settings"
 // in the language of msgs.
 //
 // The settings window's title.
@@ -1811,13 +1811,13 @@ func (msgs Messages) ShortcutHint(keys string) string {
 	return Catalog.Format(msgs.locale, "shortcutHint", map[string]any{"keys": keys})
 }
 
-// AboutTomoru says "About Tomoru"
+// AboutTomoru says "About Tst"
 // in the language the app shows.
 //
 // The menu bar icon's menu: opens the About page.
 func AboutTomoru() string { return In(i18n.Locale()).AboutTomoru() }
 
-// AboutTomoru says "About Tomoru"
+// AboutTomoru says "About Tst"
 // in the language of msgs.
 //
 // The menu bar icon's menu: opens the About page.
@@ -1825,14 +1825,14 @@ func (msgs Messages) AboutTomoru() string {
 	return Catalog.Format(msgs.locale, "aboutTomoru", nil)
 }
 
-// QuitTomoru says "Quit Tomoru"
+// QuitTomoru says "Quit Tst"
 // in the language the app shows.
 //
 // Menu bar panel, the last icon's tooltip, and the menu bar icon's menu:
 // quits the app.
 func QuitTomoru() string { return In(i18n.Locale()).QuitTomoru() }
 
-// QuitTomoru says "Quit Tomoru"
+// QuitTomoru says "Quit Tst"
 // in the language of msgs.
 //
 // Menu bar panel, the last icon's tooltip, and the menu bar icon's menu:
@@ -2077,18 +2077,18 @@ func (msgs Messages) NoticeListening() string {
 	return Catalog.Format(msgs.locale, "noticeListening", nil)
 }
 
-// NoticeReady says "Tomoru is ready"
+// NoticeReady says "Tst is ready"
 // in the language the app shows.
 //
-// Where the subtitles show, beside Tomoru's eyes, for a few seconds after
-// the app opens without translating.
+// Where the subtitles show, beside Tst's eyes, for a few seconds after the
+// app opens without translating.
 func NoticeReady() string { return In(i18n.Locale()).NoticeReady() }
 
-// NoticeReady says "Tomoru is ready"
+// NoticeReady says "Tst is ready"
 // in the language of msgs.
 //
-// Where the subtitles show, beside Tomoru's eyes, for a few seconds after
-// the app opens without translating.
+// Where the subtitles show, beside Tst's eyes, for a few seconds after the
+// app opens without translating.
 func (msgs Messages) NoticeReady() string {
 	return Catalog.Format(msgs.locale, "noticeReady", nil)
 }
@@ -2193,13 +2193,13 @@ func (msgs Messages) ErrEngineExited() string {
 	return Catalog.Format(msgs.locale, "errEngineExited", nil)
 }
 
-// GuideTitle says "Welcome to Tomoru"
+// GuideTitle says "Welcome to Tst"
 // in the language the app shows.
 //
 // The first-run guide's title.
 func GuideTitle() string { return In(i18n.Locale()).GuideTitle() }
 
-// GuideTitle says "Welcome to Tomoru"
+// GuideTitle says "Welcome to Tst"
 // in the language of msgs.
 //
 // The first-run guide's title.
@@ -2279,13 +2279,13 @@ func (msgs Messages) OpenSystemSettings() string {
 	return Catalog.Format(msgs.locale, "openSystemSettings", nil)
 }
 
-// GuidePermissionTitle says "Let Tomoru hear your computer"
+// GuidePermissionTitle says "Let Tst hear your computer"
 // in the language the app shows.
 //
 // The permission page of the first-run guide.
 func GuidePermissionTitle() string { return In(i18n.Locale()).GuidePermissionTitle() }
 
-// GuidePermissionTitle says "Let Tomoru hear your computer"
+// GuidePermissionTitle says "Let Tst hear your computer"
 // in the language of msgs.
 //
 // The permission page of the first-run guide.
@@ -2307,14 +2307,14 @@ func (msgs Messages) AccessNoteAsking() string {
 	return Catalog.Format(msgs.locale, "accessNoteAsking", nil)
 }
 
-// AccessNoteDenied says "In System Settings › Privacy & Security › Screen & System Audio Recording, turn on Tomoru under System Audio Reco…"
+// AccessNoteDenied says "In System Settings › Privacy & Security › Screen & System Audio Recording, turn on Tst under System Audio Recordi…"
 // in the language the app shows.
 //
 // Under the permission, when it is off. Name the settings as System
 // Settings does in the language.
 func AccessNoteDenied() string { return In(i18n.Locale()).AccessNoteDenied() }
 
-// AccessNoteDenied says "In System Settings › Privacy & Security › Screen & System Audio Recording, turn on Tomoru under System Audio Reco…"
+// AccessNoteDenied says "In System Settings › Privacy & Security › Screen & System Audio Recording, turn on Tst under System Audio Recordi…"
 // in the language of msgs.
 //
 // Under the permission, when it is off. Name the settings as System
@@ -2545,20 +2545,82 @@ func (msgs Messages) GuideEnginesLater() string {
 	return Catalog.Format(msgs.locale, "guideEnginesLater", nil)
 }
 
-// GuideMtLater says "Start with the cloud. Or download an on-device model now: it downloads in the background and takes over once it's done."
+// GuideMtLater says "Best fit for this computer below. The cloud is used only if you choose it."
 // in the language the app shows.
 //
 // The guide's translation step, under its title: the cloud first; a local
 // model downloads meanwhile without blocking the guide.
 func GuideMtLater() string { return In(i18n.Locale()).GuideMtLater() }
 
-// GuideMtLater says "Start with the cloud. Or download an on-device model now: it downloads in the background and takes over once it's done."
+// GuideMtLater says "Best fit for this computer below. The cloud is used only if you choose it."
 // in the language of msgs.
 //
 // The guide's translation step, under its title: the cloud first; a local
 // model downloads meanwhile without blocking the guide.
 func (msgs Messages) GuideMtLater() string {
 	return Catalog.Format(msgs.locale, "guideMtLater", nil)
+}
+
+// GuideBundleTitle says "Best fit for this computer"
+// in the language the app shows.
+//
+// Heading of the recommended on-device model pair in the guide.
+func GuideBundleTitle() string { return In(i18n.Locale()).GuideBundleTitle() }
+
+// GuideBundleTitle says "Best fit for this computer"
+// in the language of msgs.
+//
+// Heading of the recommended on-device model pair in the guide.
+func (msgs Messages) GuideBundleTitle() string {
+	return Catalog.Format(msgs.locale, "guideBundleTitle", nil)
+}
+
+// GuideBundleBody says "{asr} for recognition and {mt} for translation, {size} to download. Both run on this computer."
+// in the language the app shows.
+//
+// The recommended recognition and translation models and their total
+// download size.
+func GuideBundleBody(asr string, mt string, size string) string {
+	return In(i18n.Locale()).GuideBundleBody(asr, mt, size)
+}
+
+// GuideBundleBody says "{asr} for recognition and {mt} for translation, {size} to download. Both run on this computer."
+// in the language of msgs.
+//
+// The recommended recognition and translation models and their total
+// download size.
+func (msgs Messages) GuideBundleBody(asr string, mt string, size string) string {
+	return Catalog.Format(msgs.locale, "guideBundleBody", map[string]any{"asr": asr, "mt": mt, "size": size})
+}
+
+// GuideBundleDownload says "Download both"
+// in the language the app shows.
+//
+// Button that chooses and downloads the recommended on-device models.
+func GuideBundleDownload() string { return In(i18n.Locale()).GuideBundleDownload() }
+
+// GuideBundleDownload says "Download both"
+// in the language of msgs.
+//
+// Button that chooses and downloads the recommended on-device models.
+func (msgs Messages) GuideBundleDownload() string {
+	return Catalog.Format(msgs.locale, "guideBundleDownload", nil)
+}
+
+// GuideBundleCpuNote says "No suitable graphics card found: translation runs on the processor and may lag."
+// in the language the app shows.
+//
+// Under the recommended pair when no suitable GPU was found: translation
+// runs on the CPU and may lag.
+func GuideBundleCpuNote() string { return In(i18n.Locale()).GuideBundleCpuNote() }
+
+// GuideBundleCpuNote says "No suitable graphics card found: translation runs on the processor and may lag."
+// in the language of msgs.
+//
+// Under the recommended pair when no suitable GPU was found: translation
+// runs on the CPU and may lag.
+func (msgs Messages) GuideBundleCpuNote() string {
+	return Catalog.Format(msgs.locale, "guideBundleCpuNote", nil)
 }
 
 // MeteredNote says "You're on a metered connection: downloading uses {size} of data."
@@ -3195,14 +3257,14 @@ func (msgs Messages) ErrModelBusy() string {
 	return Catalog.Format(msgs.locale, "errModelBusy", nil)
 }
 
-// ReopenApp says "Reopen Tomoru"
+// ReopenApp says "Reopen Tst"
 // in the language the app shows.
 //
 // Guide, permission step: quits and opens the app again, which a permission
 // turned on in System Settings needs.
 func ReopenApp() string { return In(i18n.Locale()).ReopenApp() }
 
-// ReopenApp says "Reopen Tomoru"
+// ReopenApp says "Reopen Tst"
 // in the language of msgs.
 //
 // Guide, permission step: quits and opens the app again, which a permission
@@ -3225,13 +3287,13 @@ func (msgs Messages) GuideTryTitle() string {
 	return Catalog.Format(msgs.locale, "guideTryTitle", nil)
 }
 
-// GuideTryBody says "Play a video in {language}, or have Tomoru say a few sample sentences."
+// GuideTryBody says "Play a video in {language}, or have Tst say a few sample sentences."
 // in the language the app shows.
 //
 // Guide, try step: under the title. language is the spoken language's name.
 func GuideTryBody(language string) string { return In(i18n.Locale()).GuideTryBody(language) }
 
-// GuideTryBody says "Play a video in {language}, or have Tomoru say a few sample sentences."
+// GuideTryBody says "Play a video in {language}, or have Tst say a few sample sentences."
 // in the language of msgs.
 //
 // Guide, try step: under the title. language is the spoken language's name.
@@ -3447,13 +3509,13 @@ func (msgs Messages) GuideReadyTitle() string {
 	return Catalog.Format(msgs.locale, "guideReadyTitle", nil)
 }
 
-// GuideReadyMenuBar says "Click Tomoru's icon in the menu bar to change languages, what to hear, and settings."
+// GuideReadyMenuBar says "Click Tst's icon in the menu bar to change languages, what to hear, and settings."
 // in the language the app shows.
 //
 // Guide, last step: where the app is.
 func GuideReadyMenuBar() string { return In(i18n.Locale()).GuideReadyMenuBar() }
 
-// GuideReadyMenuBar says "Click Tomoru's icon in the menu bar to change languages, what to hear, and settings."
+// GuideReadyMenuBar says "Click Tst's icon in the menu bar to change languages, what to hear, and settings."
 // in the language of msgs.
 //
 // Guide, last step: where the app is.
@@ -3725,7 +3787,7 @@ func (msgs Messages) AsrOpenAiHostDescription() string {
 	return Catalog.Format(msgs.locale, "asrOpenAiHostDescription", nil)
 }
 
-// AsrOpenAiModelDescription says "Empty for OpenAI's live transcription. Another model streams if the service has live transcription; if not, Tomoru us…"
+// AsrOpenAiModelDescription says "Empty for OpenAI's live transcription. Another model streams if the service has live transcription; if not, Tst uses …"
 // in the language the app shows.
 //
 // Under the model field of the dialog setting up OpenAI-compatible
@@ -3734,7 +3796,7 @@ func (msgs Messages) AsrOpenAiHostDescription() string {
 // second, costing more on a billed service.
 func AsrOpenAiModelDescription() string { return In(i18n.Locale()).AsrOpenAiModelDescription() }
 
-// AsrOpenAiModelDescription says "Empty for OpenAI's live transcription. Another model streams if the service has live transcription; if not, Tomoru us…"
+// AsrOpenAiModelDescription says "Empty for OpenAI's live transcription. Another model streams if the service has live transcription; if not, Tst uses …"
 // in the language of msgs.
 //
 // Under the model field of the dialog setting up OpenAI-compatible
@@ -3745,19 +3807,19 @@ func (msgs Messages) AsrOpenAiModelDescription() string {
 	return Catalog.Format(msgs.locale, "asrOpenAiModelDescription", nil)
 }
 
-// AsrOpenAiRedecodes says "No live transcription here: Tomoru recognizes each sentence several times while it is said, which costs several times…"
+// AsrOpenAiRedecodes says "No live transcription here: Tst recognizes each sentence several times while it is said, which costs several times as…"
 // in the language the app shows.
 //
 // Under a successful test of OpenAI-compatible recognition, when the
-// service has no live transcription: what Tomoru does instead, and that it
+// service has no live transcription: what Tst does instead, and that it
 // costs more on a billed service.
 func AsrOpenAiRedecodes() string { return In(i18n.Locale()).AsrOpenAiRedecodes() }
 
-// AsrOpenAiRedecodes says "No live transcription here: Tomoru recognizes each sentence several times while it is said, which costs several times…"
+// AsrOpenAiRedecodes says "No live transcription here: Tst recognizes each sentence several times while it is said, which costs several times as…"
 // in the language of msgs.
 //
 // Under a successful test of OpenAI-compatible recognition, when the
-// service has no live transcription: what Tomoru does instead, and that it
+// service has no live transcription: what Tst does instead, and that it
 // costs more on a billed service.
 func (msgs Messages) AsrOpenAiRedecodes() string {
 	return Catalog.Format(msgs.locale, "asrOpenAiRedecodes", nil)
@@ -6341,13 +6403,13 @@ func (msgs Messages) GuideSelectAsk() string {
 	return Catalog.Format(msgs.locale, "guideSelectAsk", nil)
 }
 
-// GuideSelectSettings says "Turn on Tomoru under Screen & System Audio Recording in System Settings. When asked to reopen Tomoru, click Later."
+// GuideSelectSettings says "Turn on Tst under Screen & System Audio Recording in System Settings. When asked to reopen Tst, click Later."
 // in the language the app shows.
 //
 // Guide, selecting step: once asked, it is turned on in System Settings.
 func GuideSelectSettings() string { return In(i18n.Locale()).GuideSelectSettings() }
 
-// GuideSelectSettings says "Turn on Tomoru under Screen & System Audio Recording in System Settings. When asked to reopen Tomoru, click Later."
+// GuideSelectSettings says "Turn on Tst under Screen & System Audio Recording in System Settings. When asked to reopen Tst, click Later."
 // in the language of msgs.
 //
 // Guide, selecting step: once asked, it is turned on in System Settings.
@@ -6547,14 +6609,14 @@ func (msgs Messages) StatsEmpty() string {
 // in the language the app shows.
 //
 // Home page: the card of a square a day, deeper for more lines, from the
-// week Tomoru was first used.
+// week Tst was first used.
 func StatsActivity() string { return In(i18n.Locale()).StatsActivity() }
 
 // StatsActivity says "Lines by day"
 // in the language of msgs.
 //
 // Home page: the card of a square a day, deeper for more lines, from the
-// week Tomoru was first used.
+// week Tst was first used.
 func (msgs Messages) StatsActivity() string {
 	return Catalog.Format(msgs.locale, "statsActivity", nil)
 }
@@ -7034,13 +7096,13 @@ func (msgs Messages) Seconds(n string) string {
 // EngineUnknown says "Engine not recorded"
 // in the language the app shows.
 //
-// Statistics page: what was counted before Tomoru noted the engines.
+// Statistics page: what was counted before Tst noted the engines.
 func EngineUnknown() string { return In(i18n.Locale()).EngineUnknown() }
 
 // EngineUnknown says "Engine not recorded"
 // in the language of msgs.
 //
-// Statistics page: what was counted before Tomoru noted the engines.
+// Statistics page: what was counted before Tst noted the engines.
 func (msgs Messages) EngineUnknown() string {
 	return Catalog.Format(msgs.locale, "engineUnknown", nil)
 }
@@ -7207,13 +7269,13 @@ func (msgs Messages) OpenPanel() string {
 	return Catalog.Format(msgs.locale, "openPanel", nil)
 }
 
-// GuideReadyTray says "Click Tomoru's icon in the corner of the taskbar to change languages and what to hear; right-click it to start transl…"
+// GuideReadyTray says "Click Tst's icon in the corner of the taskbar to change languages and what to hear; right-click it to start translati…"
 // in the language the app shows.
 //
 // Guide, last step, on Windows: where the app is afterwards.
 func GuideReadyTray() string { return In(i18n.Locale()).GuideReadyTray() }
 
-// GuideReadyTray says "Click Tomoru's icon in the corner of the taskbar to change languages and what to hear; right-click it to start transl…"
+// GuideReadyTray says "Click Tst's icon in the corner of the taskbar to change languages and what to hear; right-click it to start translati…"
 // in the language of msgs.
 //
 // Guide, last step, on Windows: where the app is afterwards.
@@ -7221,14 +7283,14 @@ func (msgs Messages) GuideReadyTray() string {
 	return Catalog.Format(msgs.locale, "guideReadyTray", nil)
 }
 
-// GuideReadyLinux says "Click Tomoru's icon in the top bar or the system tray to start translating or open settings; Show Panel changes langu…"
+// GuideReadyLinux says "Click Tst's icon in the top bar or the system tray to start translating or open settings; Show Panel changes language…"
 // in the language the app shows.
 //
 // Guide, last step, on Linux: where the app is afterwards. Show Panel is
 // openPanel, as the menu says it.
 func GuideReadyLinux() string { return In(i18n.Locale()).GuideReadyLinux() }
 
-// GuideReadyLinux says "Click Tomoru's icon in the top bar or the system tray to start translating or open settings; Show Panel changes langu…"
+// GuideReadyLinux says "Click Tst's icon in the top bar or the system tray to start translating or open settings; Show Panel changes language…"
 // in the language of msgs.
 //
 // Guide, last step, on Linux: where the app is afterwards. Show Panel is
@@ -7666,14 +7728,14 @@ func (msgs Messages) FeedbackProblem() string {
 // FeedbackIdea says "Idea"
 // in the language the app shows.
 //
-// The feedback dialog: the segment for something Tomoru could do, or do
+// The feedback dialog: the segment for something Tst could do, or do
 // better.
 func FeedbackIdea() string { return In(i18n.Locale()).FeedbackIdea() }
 
 // FeedbackIdea says "Idea"
 // in the language of msgs.
 //
-// The feedback dialog: the segment for something Tomoru could do, or do
+// The feedback dialog: the segment for something Tst could do, or do
 // better.
 func (msgs Messages) FeedbackIdea() string {
 	return Catalog.Format(msgs.locale, "feedbackIdea", nil)
@@ -7707,13 +7769,13 @@ func (msgs Messages) FeedbackIntroProblem() string {
 	return Catalog.Format(msgs.locale, "feedbackIntroProblem", nil)
 }
 
-// FeedbackIntroIdea says "Say what you'd like Tomoru to do, copy it and paste it into an AI agent like Claude Code or Codex: it shapes it into …"
+// FeedbackIntroIdea says "Say what you'd like Tst to do, copy it and paste it into an AI agent like Claude Code or Codex: it shapes it into a s…"
 // in the language the app shows.
 //
 // The feedback dialog with Idea chosen: under its title.
 func FeedbackIntroIdea() string { return In(i18n.Locale()).FeedbackIntroIdea() }
 
-// FeedbackIntroIdea says "Say what you'd like Tomoru to do, copy it and paste it into an AI agent like Claude Code or Codex: it shapes it into …"
+// FeedbackIntroIdea says "Say what you'd like Tst to do, copy it and paste it into an AI agent like Claude Code or Codex: it shapes it into a s…"
 // in the language of msgs.
 //
 // The feedback dialog with Idea chosen: under its title.
@@ -7768,13 +7830,13 @@ func (msgs Messages) FeedbackSummary() string {
 // FeedbackVersion says "Version"
 // in the language the app shows.
 //
-// The feedback dialog: the app's version, beside "Tomoru 0.1.4".
+// The feedback dialog: the app's version, beside "Tst 0.1.4".
 func FeedbackVersion() string { return In(i18n.Locale()).FeedbackVersion() }
 
 // FeedbackVersion says "Version"
 // in the language of msgs.
 //
-// The feedback dialog: the app's version, beside "Tomoru 0.1.4".
+// The feedback dialog: the app's version, beside "Tst 0.1.4".
 func (msgs Messages) FeedbackVersion() string {
 	return Catalog.Format(msgs.locale, "feedbackVersion", nil)
 }
@@ -7954,20 +8016,20 @@ func (msgs Messages) SelectionAccess() string {
 // SelectionAccessOff says "Needs Accessibility, which is off"
 // in the language the app shows.
 //
-// Under selectionAccess while Accessibility is off for Tomoru; the button
+// Under selectionAccess while Accessibility is off for Tst; the button
 // beside it opens System Settings.
 func SelectionAccessOff() string { return In(i18n.Locale()).SelectionAccessOff() }
 
 // SelectionAccessOff says "Needs Accessibility, which is off"
 // in the language of msgs.
 //
-// Under selectionAccess while Accessibility is off for Tomoru; the button
+// Under selectionAccess while Accessibility is off for Tst; the button
 // beside it opens System Settings.
 func (msgs Messages) SelectionAccessOff() string {
 	return Catalog.Format(msgs.locale, "selectionAccessOff", nil)
 }
 
-// SelectionDesktopNo says "This desktop doesn't let Tomoru read selected text"
+// SelectionDesktopNo says "This desktop doesn't let Tst read selected text"
 // in the language the app shows.
 //
 // Under selectionAccess, and in the guide, on Linux desktops that don't let
@@ -7975,7 +8037,7 @@ func (msgs Messages) SelectionAccessOff() string {
 // GNOME with user extensions off); there is no button.
 func SelectionDesktopNo() string { return In(i18n.Locale()).SelectionDesktopNo() }
 
-// SelectionDesktopNo says "This desktop doesn't let Tomoru read selected text"
+// SelectionDesktopNo says "This desktop doesn't let Tst read selected text"
 // in the language of msgs.
 //
 // Under selectionAccess, and in the guide, on Linux desktops that don't let
@@ -7985,18 +8047,18 @@ func (msgs Messages) SelectionDesktopNo() string {
 	return Catalog.Format(msgs.locale, "selectionDesktopNo", nil)
 }
 
-// SelectionExtension says "Tomoru reads selected text here through a small GNOME Shell extension"
+// SelectionExtension says "Tst reads selected text here through a small GNOME Shell extension"
 // in the language the app shows.
 //
-// Under selectionAccess, and in the guide, on GNOME before Tomoru's Shell
+// Under selectionAccess, and in the guide, on GNOME before Tst's Shell
 // extension is installed; the button beside it (selectionExtensionInstall)
 // installs it.
 func SelectionExtension() string { return In(i18n.Locale()).SelectionExtension() }
 
-// SelectionExtension says "Tomoru reads selected text here through a small GNOME Shell extension"
+// SelectionExtension says "Tst reads selected text here through a small GNOME Shell extension"
 // in the language of msgs.
 //
-// Under selectionAccess, and in the guide, on GNOME before Tomoru's Shell
+// Under selectionAccess, and in the guide, on GNOME before Tst's Shell
 // extension is installed; the button beside it (selectionExtensionInstall)
 // installs it.
 func (msgs Messages) SelectionExtension() string {
@@ -8007,14 +8069,14 @@ func (msgs Messages) SelectionExtension() string {
 // in the language the app shows.
 //
 // Button beside selectionExtension and extensionName, and the guide's
-// extension step: installs and turns on Tomoru's GNOME Shell extension.
+// extension step: installs and turns on Tst's GNOME Shell extension.
 func ExtensionInstall() string { return In(i18n.Locale()).ExtensionInstall() }
 
 // ExtensionInstall says "Install extension"
 // in the language of msgs.
 //
 // Button beside selectionExtension and extensionName, and the guide's
-// extension step: installs and turns on Tomoru's GNOME Shell extension.
+// extension step: installs and turns on Tst's GNOME Shell extension.
 func (msgs Messages) ExtensionInstall() string {
 	return Catalog.Format(msgs.locale, "extensionInstall", nil)
 }
@@ -8037,59 +8099,59 @@ func (msgs Messages) ExtensionRelogin() string {
 	return Catalog.Format(msgs.locale, "extensionRelogin", nil)
 }
 
-// GuideExtensionTitle says "Add Tomoru's GNOME extension"
+// GuideExtensionTitle says "Add Tst's GNOME extension"
 // in the language the app shows.
 //
 // Title of the first-run guide's step on GNOME under Wayland that installs
-// Tomoru's GNOME Shell extension.
+// Tst's GNOME Shell extension.
 func GuideExtensionTitle() string { return In(i18n.Locale()).GuideExtensionTitle() }
 
-// GuideExtensionTitle says "Add Tomoru's GNOME extension"
+// GuideExtensionTitle says "Add Tst's GNOME extension"
 // in the language of msgs.
 //
 // Title of the first-run guide's step on GNOME under Wayland that installs
-// Tomoru's GNOME Shell extension.
+// Tst's GNOME Shell extension.
 func (msgs Messages) GuideExtensionTitle() string {
 	return Catalog.Format(msgs.locale, "guideExtensionTitle", nil)
 }
 
-// GuideExtensionIntro says "GNOME doesn't tell apps where the pointer is over other windows. A small GNOME Shell extension tells Tomoru, so point…"
+// GuideExtensionIntro says "GNOME doesn't tell apps where the pointer is over other windows. A small GNOME Shell extension tells Tst, so pointing…"
 // in the language the app shows.
 //
-// Under guideExtensionTitle: why Tomoru needs its GNOME Shell extension.
+// Under guideExtensionTitle: why Tst needs its GNOME Shell extension.
 func GuideExtensionIntro() string { return In(i18n.Locale()).GuideExtensionIntro() }
 
-// GuideExtensionIntro says "GNOME doesn't tell apps where the pointer is over other windows. A small GNOME Shell extension tells Tomoru, so point…"
+// GuideExtensionIntro says "GNOME doesn't tell apps where the pointer is over other windows. A small GNOME Shell extension tells Tst, so pointing…"
 // in the language of msgs.
 //
-// Under guideExtensionTitle: why Tomoru needs its GNOME Shell extension.
+// Under guideExtensionTitle: why Tst needs its GNOME Shell extension.
 func (msgs Messages) GuideExtensionIntro() string {
 	return Catalog.Format(msgs.locale, "guideExtensionIntro", nil)
 }
 
-// ExtensionName says "Tomoru's GNOME extension"
+// ExtensionName says "Tst's GNOME extension"
 // in the language the app shows.
 //
-// Name of Tomoru's GNOME Shell extension, in the guide's step and in
-// Subtitle style on GNOME before it works.
+// Name of Tst's GNOME Shell extension, in the guide's step and in Subtitle
+// style on GNOME before it works.
 func ExtensionName() string { return In(i18n.Locale()).ExtensionName() }
 
-// ExtensionName says "Tomoru's GNOME extension"
+// ExtensionName says "Tst's GNOME extension"
 // in the language of msgs.
 //
-// Name of Tomoru's GNOME Shell extension, in the guide's step and in
-// Subtitle style on GNOME before it works.
+// Name of Tst's GNOME Shell extension, in the guide's step and in Subtitle
+// style on GNOME before it works.
 func (msgs Messages) ExtensionName() string {
 	return Catalog.Format(msgs.locale, "extensionName", nil)
 }
 
-// ExtensionWhat says "Tells Tomoru where the pointer is and what text you select, only while Tomoru asks"
+// ExtensionWhat says "Tells Tst where the pointer is and what text you select, only while Tst asks"
 // in the language the app shows.
 //
 // Under extensionName: what the extension does.
 func ExtensionWhat() string { return In(i18n.Locale()).ExtensionWhat() }
 
-// ExtensionWhat says "Tells Tomoru where the pointer is and what text you select, only while Tomoru asks"
+// ExtensionWhat says "Tells Tst where the pointer is and what text you select, only while Tst asks"
 // in the language of msgs.
 //
 // Under extensionName: what the extension does.
@@ -8435,13 +8497,13 @@ func (msgs Messages) SpeakersNoGPU() string {
 	return Catalog.Format(msgs.locale, "speakersNoGPU", nil)
 }
 
-// SpeakersApple says "Apple Speech doesn't pass audio to Tomoru. Choose another speech engine to use this."
+// SpeakersApple says "Apple Speech doesn't pass audio to Tst. Choose another speech engine to use this."
 // in the language the app shows.
 //
 // Why speaker names are unavailable with Apple's recognition.
 func SpeakersApple() string { return In(i18n.Locale()).SpeakersApple() }
 
-// SpeakersApple says "Apple Speech doesn't pass audio to Tomoru. Choose another speech engine to use this."
+// SpeakersApple says "Apple Speech doesn't pass audio to Tst. Choose another speech engine to use this."
 // in the language of msgs.
 //
 // Why speaker names are unavailable with Apple's recognition.
