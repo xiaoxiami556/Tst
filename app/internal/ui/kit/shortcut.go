@@ -3,6 +3,8 @@ package kit
 import (
 	"runtime"
 	"strings"
+	"sync/atomic"
+	"time"
 
 	"github.com/egoist/mygo/ui"
 
@@ -162,4 +164,24 @@ func MouseAccelerator(m ui.Modifiers, button int) (string, bool) {
 		return "", false
 	}
 	return strings.Join(parts, "+"), true
+}
+
+// While a shortcut field is recording, global mouse shortcuts are
+// paused so the click being recorded cannot also fire its old (or
+// just-registered) action. The pause outlasts recording briefly so
+// the tail of the recording click cannot trigger the new shortcut.
+var (
+	shortcutRecording  atomic.Int32
+	mouseSuppressUntil atomic.Int64
+)
+
+func MouseShortcutsPaused() bool {
+	return shortcutRecording.Load() > 0 || time.Now().UnixMilli() < mouseSuppressUntil.Load()
+}
+
+func recordingStarted() { shortcutRecording.Add(1) }
+
+func recordingStopped() {
+	shortcutRecording.Add(-1)
+	mouseSuppressUntil.Store(time.Now().Add(400 * time.Millisecond).UnixMilli())
 }

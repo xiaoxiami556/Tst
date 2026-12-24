@@ -117,3 +117,29 @@ func TestMouseAccelerator(t *testing.T) {
 		t.Errorf("mouse shortcut text: %q", got)
 	}
 }
+
+// Recording a shortcut pauses global mouse shortcuts, and the pause
+// outlasts recording so the recording click cannot fire the shortcut
+// it just registered.
+func TestMouseShortcutsPausedWhileRecording(t *testing.T) {
+	shortcutRecording.Store(0)
+	mouseSuppressUntil.Store(0)
+	if MouseShortcutsPaused() {
+		t.Fatal("paused before recording")
+	}
+	r := &ShortcutRecorder{}
+	r.setRecording(true)
+	r.setRecording(true) // idempotent
+	if !MouseShortcutsPaused() {
+		t.Fatal("not paused while recording")
+	}
+	r.setRecording(false)
+	r.setRecording(false)
+	if !MouseShortcutsPaused() {
+		t.Fatal("pause did not outlast recording")
+	}
+	mouseSuppressUntil.Store(0)
+	if MouseShortcutsPaused() {
+		t.Fatal("still paused after the grace period")
+	}
+}

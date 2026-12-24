@@ -7,7 +7,9 @@ import (
 	"runtime"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
+	"time"
 	"unsafe"
 
 	"github.com/egoist/mygo"
@@ -17,22 +19,28 @@ import (
 
 // Mouse-button shortcuts (Alt+MouseRight and the like) are watched with
 // a low-level mouse hook in this process. A click whose modifiers match
-// a registered shortcut is swallowed and runs its action on the main
-// thread; every other click passes through untouched, and nothing
-// fires while a region selection is in progress.
+// a registered shortcut is swallowed (press and release) and its action
+// is posted to the main thread; every other click passes through
+// untouched, and nothing fires while a region selection is in progress
+// or a shortcut field is recording.
+//
+// The hook callback must never block: Windows calls it on the input
+// path, and a slow callback freezes the mouse and gets the hook
+// removed. So it only reads a lock-free snapshot and hands the action
+// to a goroutine; RunOnMain itself waits, so it is never called here.
 
 var mouseSelecting func() bool
 
 var (
-	mouseMu      sync.Mutex
-	mouseActions = map[string]func(){}
-	mouseHook    uintptr
-	mouseReady   = make(chan error, 1)
+	mouseInstallMu  sync.Mutex
+	mouseInstalling chan error // non-nil while the hook thread starts
+	mouseHook       atomic.Uintptr
 )
 
 var (
 	user32           = syscall.NewLazyDLL("user32.dll")
 	procSetHook      = user32.NewProc("SetWindowsHookExW")
+	procUnhook       = user32.NewProc("UnhookWindowsHookEx")
 	procCallNextHook = user32.NewProc("CallNextHookEx")
 	procGetMessage   = user32.NewProc("GetMessageW")
 	procAsyncKey     = user32.NewProc("GetAsyncKeyState")
@@ -41,7 +49,9 @@ var (
 const (
 	whMouseLL     = 14
 	wmMButtonDown = 0x0207
+	wmMButtonUp   = 0x0208
 	wmRButtonDown = 0x0204
+	wmRButtonUp   = 0x0205
 	vkShift       = 0x10
 	vkControl     = 0x11
 	vkMenu        = 0x12
@@ -50,65 +60,107 @@ const (
 )
 
 func registerMouse(acc string, fn func()) error {
-	mouseMu.Lock()
-	defer mouseMu.Unlock()
-	if _, taken := mouseActions[acc]; taken {
+	if mouseReg.has(acc) {
 		return errors.New("mouse shortcut already registered")
 	}
-	if mouseHook == 0 {
-		go mouseLoop()
-		if err := <-mouseReady; err != nil {
-			return err
-		}
+	if err := ensureMouseHook(); err != nil {
+		return err
 	}
-	mouseActions[acc] = fn
+	mouseReg.set(acc, fn)
 	return nil
 }
 
 func unregisterMouse(acc string) {
-	mouseMu.Lock()
-	delete(mouseActions, acc)
-	mouseMu.Unlock()
+	mouseReg.unset(acc)
 }
 
-func mouseLoop() {
+// ensureMouseHook starts the hook thread once. It never waits while
+// holding a lock the hook thread needs (that deadlocked the UI on
+// first registration), and it gives up rather than freeze the app if
+// the hook cannot be installed.
+func ensureMouseHook() error {
+	if mouseHook.Load() != 0 {
+		return nil
+	}
+	mouseInstallMu.Lock()
+	if mouseHook.Load() != 0 {
+		mouseInstallMu.Unlock()
+		return nil
+	}
+	ready := mouseInstalling
+	if ready == nil {
+		ready = make(chan error, 1)
+		mouseInstalling = ready
+		go mouseLoop(ready)
+	}
+	mouseInstallMu.Unlock()
+	select {
+	case err := <-ready:
+		if err != nil {
+			mouseInstallMu.Lock()
+			if mouseInstalling == ready {
+				mouseInstalling = nil
+			}
+			mouseInstallMu.Unlock()
+		}
+		return err
+	case <-time.After(5 * time.Second):
+		return errors.New("mouse hook did not start")
+	}
+}
+
+func mouseLoop(ready chan<- error) {
 	runtime.LockOSThread()
+	defer runtime.UnlockOSThread()
 	cb := syscall.NewCallback(mouseProc)
 	hook, _, err := procSetHook.Call(whMouseLL, cb, 0, 0)
 	if hook == 0 {
-		mouseReady <- err
+		ready <- err
 		return
 	}
-	mouseMu.Lock()
-	mouseHook = hook
-	mouseMu.Unlock()
-	mouseReady <- nil
+	mouseHook.Store(hook)
+	ready <- nil
 	var msg [48]byte
 	for {
 		r, _, _ := procGetMessage.Call(uintptr(unsafe.Pointer(&msg[0])), 0, 0, 0)
 		if int32(r) <= 0 {
-			return
+			break
 		}
 	}
+	// The hook is gone with its thread; let the next registration
+	// install a fresh one instead of trusting a dead handle.
+	procUnhook.Call(hook)
+	mouseHook.CompareAndSwap(hook, 0)
+	mouseInstallMu.Lock()
+	mouseInstalling = nil
+	mouseInstallMu.Unlock()
 }
 
 func mouseProc(code int32, wParam, lParam uintptr) uintptr {
-	if code >= 0 && (wParam == wmMButtonDown || wParam == wmRButtonDown) {
-		if mouseSelecting == nil || !mouseSelecting() {
-			button := kit.MouseMiddle
-			if wParam == wmRButtonDown {
-				button = kit.MouseRight
+	if code >= 0 {
+		switch wParam {
+		case wmRButtonDown, wmMButtonDown:
+			button := kit.MouseRight
+			if wParam == wmMButtonDown {
+				button = kit.MouseMiddle
 			}
-			mouseMu.Lock()
-			fn := mouseActions[mouseCombo(button)]
-			mouseMu.Unlock()
-			if fn != nil {
-				mygo.RunOnMain(fn)
-				return 1 // swallow the click
+			if !kit.MouseShortcutsPaused() && (mouseSelecting == nil || !mouseSelecting()) {
+				if fn := mouseReg.down(mouseCombo(button), button); fn != nil {
+					go mygo.RunOnMain(fn)
+					return 1 // swallow the press; its release follows
+				}
+			}
+		case wmRButtonUp, wmMButtonUp:
+			button := kit.MouseRight
+			if wParam == wmMButtonUp {
+				button = kit.MouseMiddle
+			}
+			if mouseReg.up(button) {
+				return 1 // pair with the swallowed press
 			}
 		}
 	}
-	r, _, _ := procCallNextHook.Call(mouseHook, uintptr(code), wParam, lParam)
+	r, _, _ := procCallNextHook.Call(0, uintptr(code), wParam, lParam)
 	return r
 }
 

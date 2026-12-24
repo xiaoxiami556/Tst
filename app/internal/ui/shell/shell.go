@@ -26,12 +26,14 @@ type Shell struct {
 	emailShortcut string
 	ocrShortcut   string
 
-	panel    *mygo.Window
-	image    *mygo.Window
-	pins     []*pin
-	settings *mygo.Window
-	pages    *settings.Settings
-	guide    *mygo.Window
+	panel            *mygo.Window
+	panelClosedAt    time.Time
+	trayMenuClosedAt time.Time
+	image            *mygo.Window
+	pins             []*pin
+	settings         *mygo.Window
+	pages            *settings.Settings
+	guide            *mygo.Window
 
 	pick    *picker
 	lookup  *mygo.Window

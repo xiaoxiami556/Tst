@@ -12,4 +12,4 @@ func registerMouse(string, func()) error {
 	return errors.New("mouse shortcuts need Windows")
 }
 
-func unregisterMouse(string) {}
+func unregisterMouse(acc string) { mouseReg.unset(acc) }

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.1.8
+
+### Fixed
+
+- Recording a mouse-button shortcut (such as Ctrl+mouse right or
+  Win+mouse right) no longer freezes the app. The first registration
+  deadlocked installing the mouse hook; the hook now installs without
+  blocking the UI, its callback only posts the action instead of
+  waiting for it, recording pauses global mouse shortcuts so the
+  recording click cannot fire an action, and a matched press and its
+  release are swallowed as a pair.
+- The tray panel and menu close again: clicking the tray icon while
+  they are open no longer reopens them with the same click that
+  dismissed them, and the panel closes when it loses focus.
+
 ## 0.1.7
 
 ### Changed

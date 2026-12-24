@@ -23,6 +23,12 @@ func (s *Shell) togglePanel() {
 		s.panel.Close()
 		return
 	}
+	// The press that dismissed the panel (it closes on outside
+	// presses) is the same click whose release reaches the tray:
+	// don't let it reopen what it just closed.
+	if time.Since(s.panelClosedAt) < 350*time.Millisecond {
+		return
+	}
 	s.OpenPanel()
 }
 
@@ -38,6 +44,12 @@ func (s *Shell) OpenPanel() {
 	p.OnClosed(func() {
 		if s.panel == p {
 			s.panel = nil
+			s.panelClosedAt = time.Now()
+		}
+	})
+	p.OnBlur(func() {
+		if s.panel == p {
+			p.Close()
 		}
 	})
 	p.OnResize(func() { _, s.panelHeight = p.ContentSize() })

@@ -3,6 +3,7 @@ package shell
 import (
 	"runtime"
 	"slices"
+	"time"
 
 	"github.com/egoist/mygo"
 
@@ -44,10 +45,16 @@ func (s *Shell) trayMenu() *mygo.Menu {
 }
 
 func (s *Shell) openTrayMenu() {
+	// Same dismissal race as the panel: the right-click that closed
+	// the menu must not reopen it on release.
+	if time.Since(s.trayMenuClosedAt) < 350*time.Millisecond {
+		return
+	}
 	s.ClosePanel()
 	s.tray.SetMenu(s.trayMenu())
 	s.tray.PopUpMenu()
 	s.tray.SetMenu(nil)
+	s.trayMenuClosedAt = time.Now()
 }
 
 func (s *Shell) setTrayMenu() {

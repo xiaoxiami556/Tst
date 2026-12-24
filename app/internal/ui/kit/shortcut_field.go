@@ -13,6 +13,20 @@ type ShortcutRecorder struct {
 	err       string
 }
 
+// setRecording keeps the global mouse-shortcut pause in step with
+// this field, however recording ends.
+func (r *ShortcutRecorder) setRecording(on bool) {
+	if r.recording == on {
+		return
+	}
+	r.recording = on
+	if on {
+		recordingStarted()
+	} else {
+		recordingStopped()
+	}
+}
+
 func ShortcutField(c *ui.Context, acc string, others []string, label string, register func(string) error, changed func(string), r *ShortcutRecorder) {
 	t := c.Theme()
 	ui.Column(c).Grow(1).Gap(Space(1)).Children(func() {
@@ -43,7 +57,8 @@ func ShortcutField(c *ui.Context, acc string, others []string, label string, reg
 						r.err = locales.ShortcutMouseNeedsModifier()
 						return true
 					}
-					r.recording, r.err = false, ""
+					r.setRecording(false)
+					r.err = ""
 					switch {
 					case slices.Contains(others, keys):
 						r.err = locales.ShortcutDuplicate(ShortcutText(keys))
@@ -64,7 +79,8 @@ func ShortcutField(c *ui.Context, acc string, others []string, label string, reg
 			}
 			switch {
 			case key == ui.KeyEscape && ev.Mods == 0:
-				r.recording, r.err = false, ""
+				r.setRecording(false)
+				r.err = ""
 			case key == ui.KeyTab && ev.Mods&^ui.Shift == 0:
 				return false
 			case !ShortcutKey(key):
@@ -77,7 +93,8 @@ func ShortcutField(c *ui.Context, acc string, others []string, label string, reg
 					}
 					return true
 				}
-				r.recording, r.err = false, ""
+				r.setRecording(false)
+				r.err = ""
 				// The same keys again still register: if registering them
 				// failed before (taken then, free now), re-recording them
 				// is how the user recovers, and registering is idempotent.
@@ -94,11 +111,12 @@ func ShortcutField(c *ui.Context, acc string, others []string, label string, reg
 		})
 		switch {
 		case b.Clicked():
-			r.recording, r.wantFocus, r.err = !r.recording, !r.recording, ""
+			r.setRecording(!r.recording)
+			r.wantFocus, r.err = r.recording, ""
 		case r.recording && r.wantFocus:
 			r.wantFocus = false
 		case r.recording && !b.Focused():
-			r.recording = false
+			r.setRecording(false)
 		}
 		if r.recording && r.wantFocus {
 			b.Focus()
