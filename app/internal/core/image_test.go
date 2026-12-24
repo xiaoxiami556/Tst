@@ -146,7 +146,7 @@ func TestSelectImage(t *testing.T) {
 	at := image.Rect(100, 200, 400, 260)
 	c.ImageService.selectPicture = func(context.Context) ([]byte, image.Rectangle, error) { return pic, at, err }
 	shown := 0
-	c.SelectImage(func() { shown++ })
+	c.SelectImageMode(func() { shown++ }, ImageTranslate)
 	f.flush(t, 1)
 	if shown != 0 || c.Image.PNG != nil {
 		t.Errorf("cancelled: shown %d, %+v", shown, c.Image)
@@ -155,7 +155,7 @@ func TestSelectImage(t *testing.T) {
 	var b bytes.Buffer
 	png.Encode(&b, image.NewRGBA(image.Rect(0, 0, 4, 4)))
 	pic, err = b.Bytes(), nil
-	c.SelectImage(func() { shown++ })
+	c.SelectImageMode(func() { shown++ }, ImageTranslate)
 	f.flush(t, 1)
 	if shown != 1 || !c.Image.Running || c.Image.Area != at {
 		t.Fatalf("selected: shown %d, %+v", shown, c.Image)
@@ -167,7 +167,7 @@ func TestSelectImage(t *testing.T) {
 
 	pic, err = nil, errors.New("capture: exit status 1: could not create image from rect")
 	f.answers["screen-access"] = []engine.Event{{Type: "access", State: "denied"}}
-	c.SelectImage(func() { shown++ })
+	c.SelectImageMode(func() { shown++ }, ImageTranslate)
 	f.flush(t, 1)
 	f.flush(t, 1)
 	if shown != 1 || c.Screen != "denied" || c.CanSelect() {
@@ -281,8 +281,8 @@ func TestSelectImageAgain(t *testing.T) {
 		return b.Bytes(), image.Rect(0, 0, 4, 4), nil
 	}
 	shown := 0
-	c.SelectImage(func() { shown++ })
-	c.SelectImage(func() { shown++ })
+	c.SelectImageMode(func() { shown++ }, ImageTranslate)
+	c.SelectImageMode(func() { shown++ }, ImageTranslate)
 	f.flush(t, 1)
 	f.flush(t, 1)
 	if calls.Load() != 2 || shown != 1 || c.Image.PNG == nil {

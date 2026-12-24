@@ -232,7 +232,7 @@ func (s *Shell) SetEmailShortcut(acc string) error {
 }
 
 func (s *Shell) bind(held *string, acc, what string, fn func()) error {
-	mouseSelecting = s.core.Selecting
+	noteMouseSelecting(s.core.Selecting)
 	opts := mygo.GlobalShortcutOptions{Description: what}
 	before := *held
 	unregister := func(a string) {

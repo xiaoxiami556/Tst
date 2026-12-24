@@ -29,13 +29,9 @@ func (c *Core) EmailEngineID() string {
 	return c.InUse(MT)
 }
 
-func (c *Core) ComposeEmail(ctx context.Context, r email.Request) (email.Result, error) {
-	return c.ComposeEmailStream(ctx, r, nil)
-}
-
-// ComposeEmailStream is ComposeEmail reporting the partial reply as it is
-// generated, and logging first-token and total time so slow generations can
-// be diagnosed from tst.log.
+// ComposeEmailStream composes the reply, reporting the partial reply as it
+// is generated and logging first-token and total time so slow generations
+// can be diagnosed from tst.log.
 func (c *Core) ComposeEmailStream(ctx context.Context, r email.Request, onPartial func(email.Result)) (email.Result, error) {
 	if len(r.Terms) == 0 {
 		for _, t := range c.Prefs.EmailTerms {

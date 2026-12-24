@@ -538,8 +538,6 @@ const (
 	prepareWait      = 2 * time.Minute
 )
 
-func (c *Core) SelectImage(shown func()) { c.SelectImageMode(shown, ImageTranslate) }
-
 // SelectImageMode lets the user pick a region and runs mode on it.
 func (c *Core) SelectImageMode(shown func(), mode ImageMode) {
 	c.ImageService.selectImage(func(pic []byte, at image.Rectangle, err error) {

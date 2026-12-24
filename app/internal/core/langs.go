@@ -48,9 +48,6 @@ func (c *Core) CanSwap() bool {
 }
 
 func (c *Core) fitLangs() bool {
-	if c.Prefs.Scene == "email" && c.Prefs.Src == lang.Auto {
-		return false // the email scene auto-detects, whatever the ASR hears
-	}
 	src := fitSrc(c.SourceLangs(), c.Prefs.Src, c.Prefs.Tgt)
 	if src == c.Prefs.Src {
 		return false

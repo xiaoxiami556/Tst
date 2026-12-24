@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.9
+
+### Changed
+
+- Removed dead code left by earlier changes: the email scene's
+  language branch (the scene is gone), the unused non-Windows
+  mouse-shortcut variable, and the non-streaming email and
+  translate-only screenshot wrappers only tests still called.
+- The feedback report now names the rotated log tst.1.log, as it
+  is actually called, instead of tomoru.1.log.
+
 ## 0.1.8
 
 ### Fixed

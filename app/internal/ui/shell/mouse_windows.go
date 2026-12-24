@@ -31,6 +31,8 @@ import (
 
 var mouseSelecting func() bool
 
+func noteMouseSelecting(f func() bool) { mouseSelecting = f }
+
 var (
 	mouseInstallMu  sync.Mutex
 	mouseInstalling chan error // non-nil while the hook thread starts

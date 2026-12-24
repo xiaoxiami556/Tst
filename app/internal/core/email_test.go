@@ -24,7 +24,7 @@ func TestComposeEmailUsesChosenEngine(t *testing.T) {
 	c, _ := newCore(t)
 	f := &fakeEmailEngine{}
 	c.deps.Translator = f
-	got, err := c.ComposeEmail(context.Background(), email.Request{Points: "周五可以", Tone: email.Formal})
+	got, err := c.ComposeEmailStream(context.Background(), email.Request{Points: "周五可以", Tone: email.Formal}, nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -60,7 +60,7 @@ func TestBackTranslateEmailAndPrefsGlossary(t *testing.T) {
 	c.deps.Translator = f
 	c.Prefs.EmailAbout = "sensors"
 	c.AddEmailTerm(prefs.EmailTerm{Src: "传感器", Tgt: "sensor"})
-	if _, err := c.ComposeEmail(context.Background(), email.Request{Points: "周五可以"}); err != nil {
+	if _, err := c.ComposeEmailStream(context.Background(), email.Request{Points: "周五可以"}, nil); err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(f.system, "sensors") || !strings.Contains(f.system, "sensor") {
