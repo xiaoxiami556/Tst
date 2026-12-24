@@ -14,7 +14,7 @@ import (
 	"tomoru/locales"
 )
 
-func emailPage(t *testing.T, compose func(context.Context, email.Request) (email.Result, error)) (*Settings, *ui.Tester) {
+func emailPage(t *testing.T, compose func(context.Context, email.Request, func(email.Result)) (email.Result, error)) (*Settings, *ui.Tester) {
 	t.Helper()
 	s := New(coretest.New(), &coretest.Nav{})
 	s.Tab = shared.PageEmail
@@ -27,7 +27,7 @@ func emailPage(t *testing.T, compose func(context.Context, email.Request) (email
 func TestEmailPage(t *testing.T) {
 	var got email.Request
 	calls := 0
-	s, tt := emailPage(t, func(_ context.Context, r email.Request) (email.Result, error) {
+	s, tt := emailPage(t, func(_ context.Context, r email.Request, onPartial func(email.Result)) (email.Result, error) {
 		calls++
 		got = r
 		return email.Result{Subject: "Delivery on Friday", Body: "Dear team,\n\nThank you."}, nil
@@ -84,7 +84,7 @@ func TestEmailPage(t *testing.T) {
 }
 
 func TestEmailPageError(t *testing.T) {
-	s, tt := emailPage(t, func(context.Context, email.Request) (email.Result, error) {
+	s, tt := emailPage(t, func(context.Context, email.Request, func(email.Result)) (email.Result, error) {
 		return email.Result{}, errors.New("engine busy")
 	})
 	s.email.points = "要点"

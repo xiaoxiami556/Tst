@@ -2225,7 +2225,7 @@
   "@emailOriginal": {
     "description": "Label of the optional original English email box."
   },
-  "emailOriginalHint": "Paste the email you are replying to.",
+  "emailOriginalHint": "Paste the email you are replying to. Reference only — the reply follows your points.",
   "@emailOriginalHint": {
     "description": "Placeholder in the original email box."
   },

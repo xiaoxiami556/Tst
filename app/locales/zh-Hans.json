@@ -441,7 +441,7 @@
   "emailPoints": "中文要点",
   "emailPointsHint": "例如：感谢对方，确认周五交货，请对方开发票。",
   "emailOriginal": "原邮件（可选）",
-  "emailOriginalHint": "粘贴你要回复的邮件。",
+  "emailOriginalHint": "粘贴你要回复的邮件。仅作参考，回复以要点为准。",
   "emailTone": "语气",
   "emailToneFormal": "正式",
   "emailToneFriendly": "友好",

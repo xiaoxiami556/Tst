@@ -441,7 +441,7 @@
   "emailPoints": "요점 (중국어)",
   "emailPointsHint": "예: 감사 인사, 금요일 납품 확인, 청구서 요청.",
   "emailOriginal": "원본 메일 (선택)",
-  "emailOriginalHint": "답장할 메일을 붙여넣으세요.",
+  "emailOriginalHint": "답장할 메일을 붙여넣으세요. 참고용이며 답장은 요점을 따릅니다.",
   "emailTone": "어조",
   "emailToneFormal": "격식",
   "emailToneFriendly": "친근하게",

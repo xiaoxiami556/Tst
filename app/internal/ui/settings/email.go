@@ -30,8 +30,8 @@ type emailEdit struct {
 	cancel                      context.CancelFunc
 
 	// compose and launch/post are seams for tests; nil means the real
-	// Core.ComposeEmail on a goroutine, completing on the main thread.
-	compose func(context.Context, email.Request) (email.Result, error)
+	// Core.ComposeEmailStream on a goroutine, completing on the main thread.
+	compose func(context.Context, email.Request, func(email.Result)) (email.Result, error)
 	launch  func(func())
 	post    func(func())
 }
@@ -81,7 +81,7 @@ func (s *Settings) startEmail() {
 	run, req := d.run, d.request()
 	compose := d.compose
 	if compose == nil {
-		compose = s.core.ComposeEmail
+		compose = s.core.ComposeEmailStream
 	}
 	launch, post := d.launch, d.post
 	if launch == nil {
@@ -91,7 +91,13 @@ func (s *Settings) startEmail() {
 		post = mygo.RunOnMain
 	}
 	launch(func() {
-		res, err := compose(ctx, req)
+		res, err := compose(ctx, req, func(partial email.Result) {
+			post(func() {
+				if d.run == run && d.running {
+					d.result, d.hasResult = partial, true
+				}
+			})
+		})
 		post(func() {
 			if d.run != run {
 				return

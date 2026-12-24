@@ -44,6 +44,60 @@ func TestCompose(t *testing.T) {
 	}
 }
 
+// The points must come before the original and the original must be marked
+// reference-only: with the original first, local translation models rewrote
+// it and ignored the points entirely (reported from real use).
+func TestComposePromptPointsFirst(t *testing.T) {
+	f := &fakeAsker{out: "Dear John,\n\nWe can deliver on Friday."}
+	_, err := Compose(context.Background(), f, Request{
+		Points: "周五可以交货", Original: "Can you deliver this week? Thanks, John", Tone: Formal,
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	points := strings.Index(f.user, "周五可以交货")
+	original := strings.Index(f.user, "Can you deliver")
+	if points < 0 || original < 0 || points > original {
+		t.Errorf("points must precede original in user prompt:\n%s", f.user)
+	}
+	for _, want := range []string{"【我的要点】", "【对方原邮件（仅供参考）】", "不要复制、改写、概括或翻译对方原邮件", "以要点为准"} {
+		if !strings.Contains(f.user, want) {
+			t.Errorf("user prompt missing %q:\n%s", want, f.user)
+		}
+	}
+	for _, want := range []string{"reference only", "never copy, rewrite, summarize or translate it", "every point must appear", "Example:", "Dear John,"} {
+		if !strings.Contains(f.system, want) {
+			t.Errorf("system prompt missing %q:\n%s", want, f.system)
+		}
+	}
+}
+
+type streamAsker struct{ fakeAsker }
+
+func (s *streamAsker) ChatStream(_ context.Context, system, user string, _ int, onDelta func(string)) (string, error) {
+	s.system, s.user = system, user
+	for _, d := range []string{"Subject: Re: Delivery\n\nDear John,\n\n", "We can deliver ", "on Friday."} {
+		onDelta(d)
+	}
+	return "Subject: Re: Delivery\n\nDear John,\n\nWe can deliver on Friday.", nil
+}
+
+func TestComposeStreamPartials(t *testing.T) {
+	var partials []Result
+	got, err := ComposeStream(context.Background(), &streamAsker{},
+		Request{Points: "周五交货", Subject: true},
+		func(r Result) { partials = append(partials, r) })
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(partials) != 3 || partials[0].Subject != "Re: Delivery" || !strings.Contains(partials[1].Body, "deliver") {
+		t.Errorf("partials %+v", partials)
+	}
+	if got.Body != "Dear John,\n\nWe can deliver on Friday." {
+		t.Errorf("result %+v", got)
+	}
+}
+
 func TestComposeValidation(t *testing.T) {
 	if _, err := Compose(context.Background(), &fakeAsker{}, Request{}); !errors.Is(err, ErrNoPoints) {
 		t.Errorf("empty points: %v", err)

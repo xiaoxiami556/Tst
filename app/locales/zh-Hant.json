@@ -441,7 +441,7 @@
   "emailPoints": "中文要點",
   "emailPointsHint": "例如：感謝對方，確認週五交貨，請對方開發票。",
   "emailOriginal": "原郵件（可選）",
-  "emailOriginalHint": "貼上你要回覆的郵件。",
+  "emailOriginalHint": "貼上你要回覆的郵件。僅作參考，回覆以要點為準。",
   "emailTone": "語氣",
   "emailToneFormal": "正式",
   "emailToneFriendly": "友好",

@@ -263,7 +263,13 @@ func (e *Endpoint) disablesThinking() bool {
 }
 
 func (e *Endpoint) Chat(ctx context.Context, system, user string, maxTokens int) (string, error) {
-	out, _, err := e.complete(ctx, e.request([]message{{"system", system}, {"user", user}}, 0, maxTokens), nil, 2*time.Minute, nil)
+	return e.ChatStream(ctx, system, user, maxTokens, nil)
+}
+
+// ChatStream is Chat with each delta reported as it arrives, so a long reply
+// (an email) shows up word by word instead of after the whole generation.
+func (e *Endpoint) ChatStream(ctx context.Context, system, user string, maxTokens int, onDelta func(string)) (string, error) {
+	out, _, err := e.complete(ctx, e.request([]message{{"system", system}, {"user", user}}, 0, maxTokens), nil, 2*time.Minute, onDelta)
 	return out, err
 }
 

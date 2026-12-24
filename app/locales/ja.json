@@ -441,7 +441,7 @@
   "emailPoints": "要点（中国語）",
   "emailPointsHint": "例：感謝し、金曜納品を確認し、請求書をお願いする。",
   "emailOriginal": "元のメール（任意）",
-  "emailOriginalHint": "返信するメールを貼り付け。",
+  "emailOriginalHint": "返信するメールを貼り付け。参考のみで、返信は要点に従います。",
   "emailTone": "トーン",
   "emailToneFormal": "フォーマル",
   "emailToneFriendly": "フレンドリー",

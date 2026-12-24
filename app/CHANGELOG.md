@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.4
+
+### Fixed
+
+- The email assistant now writes the reply from your points, using the
+  original email only as reference (who to greet, what it asks, how formal
+  it is). Before, a local model could copy and tidy up the original email
+  instead and ignore the points completely.
+- The email assistant now shows the reply as it is written, word by word,
+  instead of waiting for the whole email to finish generating.
+
 ## 0.1.3
 
 Picture translation and recognition share the on-device model for real, and

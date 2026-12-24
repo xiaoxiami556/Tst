@@ -6541,13 +6541,13 @@ func (msgs Messages) EmailOriginal() string {
 	return Catalog.Format(msgs.locale, "emailOriginal", nil)
 }
 
-// EmailOriginalHint says "Paste the email you are replying to."
+// EmailOriginalHint says "Paste the email you are replying to. Reference only — the reply follows your points."
 // in the language the app shows.
 //
 // Placeholder in the original email box.
 func EmailOriginalHint() string { return In(i18n.Locale()).EmailOriginalHint() }
 
-// EmailOriginalHint says "Paste the email you are replying to."
+// EmailOriginalHint says "Paste the email you are replying to. Reference only — the reply follows your points."
 // in the language of msgs.
 //
 // Placeholder in the original email box.
