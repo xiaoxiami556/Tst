@@ -15,12 +15,17 @@ const (
 	Concise  Tone = "concise"
 )
 
+type Term struct{ Src, Tgt string }
+
 type Request struct {
 	Points    string
 	Original  string
 	Tone      Tone
 	Subject   bool
 	Signature string
+	// Terms is the email scene's glossary; Context is its About note.
+	Terms   []Term
+	Context string
 }
 
 type Result struct {
@@ -64,13 +69,22 @@ func system(r Request) string {
 	if tone == "" {
 		tone = "formal and professional"
 	}
-	s := fmt.Sprintf("You write English email replies from the user's Chinese points. Tone: %s. "+
+	s := fmt.Sprintf("You write English email replies from the user's points, detecting their language automatically. Tone: %s. "+
 		"Write natural, ready-to-send English. Keep every fact, number, date and name from the points; do not invent commitments, prices or deadlines. "+
 		"If an original email is given, answer what it asks and match its level of formality. Output only the email, no explanation.", tone)
 	if r.Subject {
 		s += " Start with one line exactly like \"Subject: ...\", then a blank line, then the body."
 	} else {
 		s += " Do not include a subject line."
+	}
+	if len(r.Terms) > 0 {
+		s += " Use these exact translations for the given terms:"
+		for _, t := range r.Terms {
+			s += fmt.Sprintf(" %q -> %q;", t.Src, t.Tgt)
+		}
+	}
+	if strings.TrimSpace(r.Context) != "" {
+		s += " Context from the user: " + strings.TrimSpace(r.Context)
 	}
 	if strings.TrimSpace(r.Signature) != "" {
 		s += " End with this signature exactly:\n" + strings.TrimSpace(r.Signature)
@@ -85,7 +99,7 @@ func user(r Request) string {
 		b.WriteString(strings.TrimSpace(r.Original))
 		b.WriteString("\n\n")
 	}
-	b.WriteString("My points (Chinese):\n")
+	b.WriteString("My points:\n")
 	b.WriteString(strings.TrimSpace(r.Points))
 	return b.String()
 }

@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.1.1
+
+Picture translation no longer fails just because the subtitles are using another on-device
+model.
+
+### New
+
+- Translation scenes include a built-in English email scene (auto-detect → English) with
+  the email form inside it; its glossary and About note are used when writing.
+
+### Fixed
+
+- Pictures share the subtitles' model when it can read them. Otherwise, by default, the
+  subtitles pause while the picture is translated with its own local model and resume
+  afterwards; this can be turned off in Settings → Engines → Pictures, where a failed
+  picture then offers to pause the subtitles once and try again.
+
 ## 0.3.1
 
 Meeting mode gets a close button, and pausing keeps the sentence someone was still saying. On

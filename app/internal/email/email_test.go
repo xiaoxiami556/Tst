@@ -53,3 +53,20 @@ func TestComposeValidation(t *testing.T) {
 		t.Errorf("engine error: %v, system %q", err, f.system)
 	}
 }
+
+func TestComposeGlossary(t *testing.T) {
+	f := &fakeAsker{out: "Dear team,\n\nThe Tst translator ships Friday."}
+	_, err := Compose(context.Background(), f, Request{
+		Points: "翻译软件周五发布", Tone: Formal,
+		Terms:   []Term{{Src: "翻译软件", Tgt: "Tst translator"}},
+		Context: "We sell translation software.",
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{`"翻译软件" -> "Tst translator"`, "We sell translation software."} {
+		if !strings.Contains(f.system, want) {
+			t.Errorf("system prompt missing %q: %s", want, f.system)
+		}
+	}
+}

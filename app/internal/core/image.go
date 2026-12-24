@@ -57,16 +57,24 @@ func (c *Core) SetImageEngine(id string) {
 	c.settingsChanged()
 }
 
-// readyLocalVision is the downloaded on-device model pictures should use:
-// the subtitles' engine when it reads pictures, else the best ready one.
+// readyLocalVision is the downloaded on-device model pictures should use.
+// The subtitles' own model comes first when it reads pictures, so the two
+// share one running model instead of conflicting; then the default picture
+// model, then the best ready one.
 func (c *Core) readyLocalVision() (string, bool) {
+	ready := func(id string) bool {
+		m, ok := models.ByID(id)
+		return ok && !m.ASR && m.Projector != "" && c.ModelStatus(id).State == models.Ready
+	}
+	for _, id := range []string{c.serving(), c.Active(MT), c.Prefs.MT, c.Prefs.ImageMT} {
+		if ready(id) {
+			return id, true
+		}
+	}
 	best, score := "", -1
 	for _, m := range models.All {
 		if m.ASR || m.Projector == "" || c.ModelStatus(m.ID).State != models.Ready {
 			continue
-		}
-		if m.ID == c.Prefs.MT || m.ID == c.Prefs.ImageMT {
-			return m.ID, true
 		}
 		if mtQuality[m.ID] > score {
 			best, score = m.ID, mtQuality[m.ID]
@@ -116,7 +124,10 @@ type ImageView struct {
 	Running bool
 	Err     error
 	Via     string
-	run     int
+	// Switched says the subtitles were paused so this picture could use a
+	// different on-device model; they resume when it finishes.
+	Switched bool
+	run      int
 }
 
 func (v ImageView) ID() int { return v.run }
@@ -135,11 +146,42 @@ type ImageService struct {
 }
 
 type imageRoute struct {
-	via  string
-	open func(context.Context) (*translate.Endpoint, error)
+	via      string
+	open     func(context.Context) (*translate.Endpoint, error)
+	done     func()
+	switched bool
 }
 
-func (c *Core) TranslateImage(pic []byte) {
+// imageSwitch tracks subtitles paused for a picture translation, so they
+// can resume afterwards whatever the outcome.
+type imageSwitch struct{ restore bool }
+
+func (c *Core) TranslateImage(pic []byte) { c.translateImage(pic, false) }
+
+// RetryImageSwitchingSubtitles retries the current picture, pausing the
+// subtitles for this once even when automatic switching is off.
+func (c *Core) RetryImageSwitchingSubtitles() {
+	if pic := c.Image.PNG; pic != nil {
+		at := c.Image.Area
+		c.translateImage(pic, true)
+		c.Image.Area = at
+	}
+}
+
+// ImageSwitchAvailable reports whether pausing the subtitles would let the
+// current picture use its on-device model.
+func (c *Core) ImageSwitchAvailable() bool {
+	serving := c.serving()
+	return serving != "" && serving != c.Image.Via
+}
+
+func (c *Core) emailModelBusy(id string) bool {
+	c.emailMu.Lock()
+	defer c.emailMu.Unlock()
+	return c.emailModel != "" && c.emailModel != id
+}
+
+func (c *Core) translateImage(pic []byte, forceSwitch bool) {
 	tgt := c.ImageTgt()
 	var terms []translate.Term
 	if tgt == c.Prefs.Tgt {
@@ -147,18 +189,68 @@ func (c *Core) TranslateImage(pic []byte) {
 			terms = append(terms, translate.Term{Src: t.Src, Tgt: t.Tgt})
 		}
 	}
+	restore := c.imageSwitch != nil && c.imageSwitch.restore
 	var r imageRoute
 	if e := c.ImageService.endpoint; e != nil {
 		r.via, r.open = c.Prefs.ImageMT, func(context.Context) (*translate.Endpoint, error) { return e, nil }
 	} else if id, err := c.ImageEngineID(); err != nil {
 		r.via, r.open = id, func(context.Context) (*translate.Endpoint, error) { return nil, err }
+	} else if _, local := models.ByID(id); local && c.emailModelBusy(id) {
+		// An email is being written with another on-device model; switching
+		// the server would break it, and the picture must not go to the cloud.
+		r.via, r.open = id, func(context.Context) (*translate.Endpoint, error) { return nil, ErrModelBusy }
 	} else {
-		r.open, r.via = c.EngineService.imageEndpoint(id, cmp.Or(c.serving(), c.lookupTranslating()), c.Prefs.Endpoints)
-		if _, local := models.ByID(r.via); local && (c.serving() == "" || c.serving() == r.via) {
-			c.yieldServer("")
+		serving, lookup := c.serving(), c.lookupTranslating()
+		conflict := local && (serving != "" && serving != id || lookup != "" && lookup != id)
+		switch {
+		case conflict && (forceSwitch || c.Prefs.ImageSwitchesModel()):
+			// Pause the subtitles (letting the last sentence finish), close a
+			// lookup using the other model, and resume afterwards.
+			if lookup != "" && lookup != id {
+				c.CloseLookup()
+			}
+			c.yieldServer(id)
+			restore = restore || c.Running
+			c.Stop()
+			ended := c.SessionController.waitEnded()
+			r.open, r.via = c.EngineService.imageEndpoint(id, "", c.Prefs.Endpoints)
+			open := r.open
+			r.open = func(ctx context.Context) (*translate.Endpoint, error) {
+				select {
+				case <-ended:
+				case <-ctx.Done():
+					return nil, ctx.Err()
+				}
+				return open(ctx)
+			}
+			r.switched = true
+		case conflict:
+			r.open, r.via = c.EngineService.imageEndpoint(id, cmp.Or(serving, lookup), c.Prefs.Endpoints)
+		default:
+			r.open, r.via = c.EngineService.imageEndpoint(id, cmp.Or(serving, lookup), c.Prefs.Endpoints)
+			if local {
+				c.yieldServer(id)
+			}
 		}
 	}
+	if restore || r.switched {
+		state := &imageSwitch{restore: restore}
+		c.imageSwitch = state
+		r.done = func() { c.finishImageSwitch(state) }
+	} else {
+		c.imageSwitch = nil
+	}
 	c.ImageService.translate(pic, tgt, terms, r)
+}
+
+func (c *Core) finishImageSwitch(state *imageSwitch) {
+	if c.imageSwitch != state {
+		return // a newer picture took over the pause
+	}
+	c.imageSwitch = nil
+	if state.restore && !c.Running && !c.closed {
+		c.Start()
+	}
 }
 
 func (c *Core) releaseServer() {
@@ -206,7 +298,7 @@ func (s *ImageService) translate(pic []byte, tgt string, terms []translate.Term,
 	s.stopImage()
 	run := s.Image.run + 1
 	pic = append([]byte(nil), pic...)
-	s.Image = ImageView{PNG: pic, Running: pic != nil, Via: r.via, run: run}
+	s.Image = ImageView{PNG: pic, Running: pic != nil, Via: r.via, Switched: r.switched, run: run}
 	defer s.changed()
 	if pic == nil {
 		return
@@ -215,6 +307,9 @@ func (s *ImageService) translate(pic []byte, tgt string, terms []translate.Term,
 	s.imageCancel = cancel
 	s.work.Go(func() {
 		defer cancel()
+		if r.done != nil {
+			defer s.work.Post(r.done)
+		}
 		stream := func(text string) {
 			s.work.Post(func() {
 				if s.Image.run == run && s.Image.Running && ctx.Err() == nil {

@@ -148,6 +148,8 @@ func TestImageEngineOnly(t *testing.T) {
 		t.Errorf("the API failed: %+v; the cloud asked %d times more", c.Image, cloudAsked.Load()-asked)
 	}
 
+	off := false
+	c.Prefs.ImageAutoSwitch = &off
 	c.Start()
 	f.flush(t, 1)
 	c.SetImageEngine("local-2b")
@@ -373,5 +375,115 @@ func TestImageLocalFirst(t *testing.T) {
 	c.SetImageEngine("local-9b")
 	if im := translatePicture(t, c, f); im.Via != "local-9b" {
 		t.Errorf("local chosen: %+v", im)
+	}
+}
+
+func TestImageSharesSubtitleModel(t *testing.T) {
+	local := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{\"content\":\"本地\"}}]}\n\n")
+	}))
+	defer local.Close()
+	c, f, m, srv, _ := engineCore(t)
+	c.Prefs.Onboarded = true
+	srv.url = local.URL
+	m.ready["local-2b"], m.ready["local-9b"] = true, true
+	c.SetEngine("local-9b")
+	c.Prefs.ImageMT, c.Prefs.ImageMTChosen = "local-2b", false
+	c.Start()
+	f.flush(t, 1)
+	if im := translatePicture(t, c, f); im.Via != "local-9b" || im.Err != nil || im.Switched {
+		t.Errorf("shared model: %+v", im)
+	}
+	if !c.Running {
+		t.Error("subtitles stopped for a shared model")
+	}
+	for _, path := range srv.ensured {
+		if path != m.Path("local-9b") {
+			t.Errorf("ensured %q, want only the subtitles' model", srv.ensured)
+		}
+	}
+}
+
+func TestImageAutoSwitchRestoresSubtitles(t *testing.T) {
+	local := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{\"content\":\"本地\"}}]}\n\n")
+	}))
+	defer local.Close()
+	c, f, m, srv, _ := engineCore(t)
+	c.Prefs.Onboarded = true
+	srv.url = local.URL
+	m.ready["hy-mt3-1.8b"], m.ready["local-2b"] = true, true
+	c.SetEngine("hy-mt3-1.8b")
+	c.SetImageEngine("local-2b") // explicit choice beats sharing
+	c.Start()
+	f.flush(t, 1)
+	sessions := len(f.sessions)
+	im := translatePicture(t, c, f)
+	f.until(t, func() bool { return c.Running && len(f.sessions) > sessions })
+	if im.Via != "local-2b" || im.Err != nil || !im.Switched {
+		t.Errorf("switched picture: %+v", im)
+	}
+	if !c.Running || len(f.sessions) <= sessions {
+		t.Errorf("subtitles not restored: running %v, sessions %d -> %d", c.Running, sessions, len(f.sessions))
+	}
+	if c.Prefs.MT != "hy-mt3-1.8b" || c.Prefs.ImageMT != "local-2b" {
+		t.Errorf("choices changed: MT %q, image %q", c.Prefs.MT, c.Prefs.ImageMT)
+	}
+}
+
+func TestImageAutoSwitchRestoresOnError(t *testing.T) {
+	broken := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		http.Error(w, "boom", http.StatusInternalServerError)
+	}))
+	defer broken.Close()
+	c, f, m, srv, _ := engineCore(t)
+	c.Prefs.Onboarded = true
+	srv.url = broken.URL
+	m.ready["hy-mt3-1.8b"], m.ready["local-2b"] = true, true
+	c.SetEngine("hy-mt3-1.8b")
+	c.SetImageEngine("local-2b")
+	c.Start()
+	f.flush(t, 1)
+	im := translatePicture(t, c, f)
+	f.until(t, func() bool { return c.Running })
+	if im.Err == nil || !im.Switched {
+		t.Errorf("failed picture: %+v", im)
+	}
+	if !c.Running {
+		t.Error("subtitles not restored after the picture failed")
+	}
+}
+
+func TestImageForceSwitchOnce(t *testing.T) {
+	local := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{\"content\":\"本地\"}}]}\n\n")
+	}))
+	defer local.Close()
+	c, f, m, srv, _ := engineCore(t)
+	c.Prefs.Onboarded = true
+	off := false
+	c.Prefs.ImageAutoSwitch = &off
+	srv.url = local.URL
+	m.ready["hy-mt3-1.8b"], m.ready["local-2b"] = true, true
+	c.SetEngine("hy-mt3-1.8b")
+	c.SetImageEngine("local-2b")
+	c.Start()
+	f.flush(t, 1)
+	if im := translatePicture(t, c, f); !errors.Is(im.Err, ErrModelBusy) || !c.Running || !c.ImageSwitchAvailable() {
+		t.Fatalf("switch off: %+v, running %v", im, c.Running)
+	}
+	c.RetryImageSwitchingSubtitles()
+	for deadline := time.Now().Add(2 * time.Second); c.Image.Running; {
+		if time.Now().After(deadline) {
+			t.Fatalf("still translating: %+v", c.Image)
+		}
+		f.flush(t, 1)
+	}
+	f.until(t, func() bool { return c.Running })
+	if c.Image.Err != nil || !c.Image.Switched {
+		t.Errorf("forced switch: %+v", c.Image)
+	}
+	if c.Prefs.ImageSwitchesModel() {
+		t.Error("the one-off switch turned the setting on")
 	}
 }

@@ -65,7 +65,7 @@ func TestGlossary(t *testing.T) {
 	if _, terms := apply("クラウド"); terms[0].Tgt != "克劳德·斯特莱夫" {
 		t.Errorf("edited: %v", terms)
 	}
-	if ss, err := scene.Load(c.deps.ScenesPath); err != nil || len(ss) != 2 || ss[1].Terms[0].Tgt != "克劳德·斯特莱夫" {
+	if ss, err := scene.Load(c.deps.ScenesPath); err != nil || len(ss) != 3 || ss[2].Terms[0].Tgt != "克劳德·斯特莱夫" {
 		t.Errorf("kept %+v %v", ss, err)
 	}
 
@@ -112,14 +112,14 @@ func TestDeleteScene(t *testing.T) {
 	id := c.AddScene("FF7")
 	c.SetScene(id)
 	undo := c.DeleteScene(id)
-	if c.Prefs.Scene != "" || len(c.Scenes) != 1 {
+	if c.Prefs.Scene != "" || len(c.Scenes) != 2 {
 		t.Fatalf("in use %q, %d scenes", c.Prefs.Scene, len(c.Scenes))
 	}
-	if c.DeleteScene(""); len(c.Scenes) != 1 {
+	if c.DeleteScene(""); len(c.Scenes) != 2 {
 		t.Error("deleted the general scene")
 	}
 	undo()
-	if c.Prefs.Scene != id || len(c.Scenes) != 2 {
+	if c.Prefs.Scene != id || len(c.Scenes) != 3 {
 		t.Errorf("undone: in use %q, %d scenes", c.Prefs.Scene, len(c.Scenes))
 	}
 }
@@ -129,7 +129,7 @@ func TestLoadScenes(t *testing.T) {
 	c.deps.ScenesPath = ""
 	c.Prefs.Scene = "gone"
 	c.loadScenes()
-	if c.Prefs.Scene != "" || len(c.Scenes) != 1 || c.Scene().ID != "" {
+	if c.Prefs.Scene != "" || len(c.Scenes) != 2 || c.Scene().ID != "" {
 		t.Errorf("in use %q, %+v", c.Prefs.Scene, c.Scenes)
 	}
 }
@@ -145,5 +145,32 @@ func TestSceneLangsWhereTheyLive(t *testing.T) {
 	c.SetSceneTgt(id, "en")
 	if src, tgt := c.SceneLangs(id); src != "ja" || tgt != "en" || c.Prefs.Src != "ja" || c.Prefs.Tgt != "en" {
 		t.Errorf("in use: %s→%s, prefs %s→%s", src, tgt, c.Prefs.Src, c.Prefs.Tgt)
+	}
+}
+
+func TestEmailSceneSeeded(t *testing.T) {
+	c, _ := scenesCore(t)
+	sc, ok := c.SceneByID(scene.EmailID)
+	if !ok || sc.Src != "auto" || sc.Tgt != "en" {
+		t.Fatalf("email scene %+v, ok %v", sc, ok)
+	}
+	c.loadScenes()
+	c.loadScenes()
+	n := 0
+	for _, s := range c.SceneList() {
+		if s.IsEmail() {
+			n++
+		}
+	}
+	if n != 1 {
+		t.Errorf("%d email scenes after reloading", n)
+	}
+	c.DeleteScene(scene.EmailID)
+	if _, ok := c.SceneByID(scene.EmailID); !ok {
+		t.Error("the built-in email scene was deleted")
+	}
+	c.SetScene(scene.EmailID)
+	if c.Prefs.Src != "auto" || c.Prefs.Tgt != "en" {
+		t.Errorf("email scene languages %s→%s", c.Prefs.Src, c.Prefs.Tgt)
 	}
 }

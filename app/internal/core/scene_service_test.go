@@ -32,7 +32,7 @@ func TestSceneServiceDetachedEditsAndImmediateGlossary(t *testing.T) {
 	draft.Terms[0].Tgt = "detached mutation"
 	draft.Terms[0].Heard[0] = "detached mutation"
 	list := s.SceneList()
-	list[1].Terms[0].Tgt = "list mutation"
+	list[2].Terms[0].Tgt = "list mutation"
 	if src, terms := s.applyTerms("クラウト"); src != "クラウド" || len(terms) != 1 || terms[0].Tgt != "克劳德" {
 		t.Fatalf("live glossary aliased a draft: %q %+v", src, terms)
 	}
@@ -79,8 +79,8 @@ func TestSceneServiceFailedSaveCanRetryUnchangedData(t *testing.T) {
 	if err != nil || !bytes.Equal(stored, expected) {
 		t.Fatalf("retry did not save current records: %+v %v", loaded, err)
 	}
-	s.Scenes[1].Terms[0].Heard[0] = "later edit"
-	if s.savedScenes[1].Terms[0].Heard[0] != "heard" {
+	s.Scenes[2].Terms[0].Heard[0] = "later edit"
+	if s.savedScenes[2].Terms[0].Heard[0] != "heard" {
 		t.Error("saved snapshot shares nested slices with mutable state")
 	}
 }
@@ -124,7 +124,7 @@ func TestSceneServiceLoadPropagatesReadErrors(t *testing.T) {
 	if err == nil {
 		t.Fatal("directory read error hidden as missing settings")
 	}
-	if selected != "" || len(s.Scenes) != 1 {
+	if selected != "" || len(s.Scenes) != 2 {
 		t.Fatalf("invalid fallback scene: %q %+v", selected, s.Scenes)
 	}
 	if text, terms := s.applyTerms("original"); text != "original" || len(terms) != 0 {

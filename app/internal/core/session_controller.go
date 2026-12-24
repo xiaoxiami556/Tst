@@ -37,6 +37,7 @@ type SessionController struct {
 	idle         *time.Timer
 	session      Session
 	ending       *ending
+	endedWaiters []chan struct{}
 	prepare      context.CancelFunc
 	reports      *sessionReports
 	run          int
@@ -156,8 +157,28 @@ func (s *SessionController) ended(e *ending) {
 	}
 	s.ending = nil
 	s.close(e)
+	s.notifyEnded()
 	s.onEnded()
 	s.changed()
+}
+
+// waitEnded returns a channel closed once a paused session has finished
+// its last sentence and released its model.
+func (s *SessionController) waitEnded() <-chan struct{} {
+	done := make(chan struct{})
+	if s.ending == nil {
+		close(done)
+		return done
+	}
+	s.endedWaiters = append(s.endedWaiters, done)
+	return done
+}
+
+func (s *SessionController) notifyEnded() {
+	for _, done := range s.endedWaiters {
+		close(done)
+	}
+	s.endedWaiters = nil
 }
 
 func (s *SessionController) close(e *ending) {
@@ -175,6 +196,7 @@ func (s *SessionController) endNow() {
 	s.ending = nil
 	e.session.Close()
 	s.close(e)
+	s.notifyEnded()
 }
 
 func (s *SessionController) stop() {

@@ -6037,6 +6037,66 @@ func (msgs Messages) ImageUseCloud() string {
 	return Catalog.Format(msgs.locale, "imageUseCloud", nil)
 }
 
+// ImageAutoSwitch says "Pause subtitles for pictures"
+// in the language the app shows.
+//
+// Settings, picture translation: switch label.
+func ImageAutoSwitch() string { return In(i18n.Locale()).ImageAutoSwitch() }
+
+// ImageAutoSwitch says "Pause subtitles for pictures"
+// in the language of msgs.
+//
+// Settings, picture translation: switch label.
+func (msgs Messages) ImageAutoSwitch() string {
+	return Catalog.Format(msgs.locale, "imageAutoSwitch", nil)
+}
+
+// ImageAutoSwitchDesc says "When a picture needs a different on-device model, pause the subtitles, translate it, then resume."
+// in the language the app shows.
+//
+// Settings, picture translation: what the switch does.
+func ImageAutoSwitchDesc() string { return In(i18n.Locale()).ImageAutoSwitchDesc() }
+
+// ImageAutoSwitchDesc says "When a picture needs a different on-device model, pause the subtitles, translate it, then resume."
+// in the language of msgs.
+//
+// Settings, picture translation: what the switch does.
+func (msgs Messages) ImageAutoSwitchDesc() string {
+	return Catalog.Format(msgs.locale, "imageAutoSwitchDesc", nil)
+}
+
+// ImagePauseRetry says "Pause subtitles and try again"
+// in the language the app shows.
+//
+// Picture card button: pause the subtitles once and translate the picture
+// again.
+func ImagePauseRetry() string { return In(i18n.Locale()).ImagePauseRetry() }
+
+// ImagePauseRetry says "Pause subtitles and try again"
+// in the language of msgs.
+//
+// Picture card button: pause the subtitles once and translate the picture
+// again.
+func (msgs Messages) ImagePauseRetry() string {
+	return Catalog.Format(msgs.locale, "imagePauseRetry", nil)
+}
+
+// ImageSwitching says "Subtitles paused; switching the on-device model…"
+// in the language the app shows.
+//
+// Picture card while the subtitles are paused to switch the on-device
+// model.
+func ImageSwitching() string { return In(i18n.Locale()).ImageSwitching() }
+
+// ImageSwitching says "Subtitles paused; switching the on-device model…"
+// in the language of msgs.
+//
+// Picture card while the subtitles are paused to switch the on-device
+// model.
+func (msgs Messages) ImageSwitching() string {
+	return Catalog.Format(msgs.locale, "imageSwitching", nil)
+}
+
 // ImageLocalFirstNote says "A downloaded local model is used first; the cloud only when you pick it."
 // in the language the app shows.
 //
@@ -6171,6 +6231,34 @@ func TabEmail() string { return In(i18n.Locale()).TabEmail() }
 // The email assistant page in the sidebar, and its tray menu entry.
 func (msgs Messages) TabEmail() string {
 	return Catalog.Format(msgs.locale, "tabEmail", nil)
+}
+
+// EmailSceneName says "English email"
+// in the language the app shows.
+//
+// Name of the built-in English-email translation scene.
+func EmailSceneName() string { return In(i18n.Locale()).EmailSceneName() }
+
+// EmailSceneName says "English email"
+// in the language of msgs.
+//
+// Name of the built-in English-email translation scene.
+func (msgs Messages) EmailSceneName() string {
+	return Catalog.Format(msgs.locale, "emailSceneName", nil)
+}
+
+// EmailSceneAbout says "Write English email replies from points in any language (auto-detected), using this scene's glossary."
+// in the language the app shows.
+//
+// Hint in the English-email scene detail.
+func EmailSceneAbout() string { return In(i18n.Locale()).EmailSceneAbout() }
+
+// EmailSceneAbout says "Write English email replies from points in any language (auto-detected), using this scene's glossary."
+// in the language of msgs.
+//
+// Hint in the English-email scene detail.
+func (msgs Messages) EmailSceneAbout() string {
+	return Catalog.Format(msgs.locale, "emailSceneAbout", nil)
 }
 
 // EmailShortcut says "Email assistant"

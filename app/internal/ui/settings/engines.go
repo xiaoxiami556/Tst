@@ -135,7 +135,13 @@ func (s *Settings) pictures(c *ui.Context) {
 				}).Grow(1).Shrink(1).MinWidth(0).Label(locales.Engine())
 			})
 		})
-		kit.SettingRow(c, 1, locales.ImageShortcutRow(), "", func() {
+		kit.SettingRow(c, 1, locales.ImageAutoSwitch(), locales.ImageAutoSwitchDesc(), func() {
+			on := k.Preferences().ImageSwitchesModel()
+			if kit.Switch(c, &on, locales.ImageAutoSwitch()).Changed() {
+				k.UpdatePrefs(func(p *prefs.Prefs) { p.ImageAutoSwitch = &on })
+			}
+		})
+		kit.SettingRow(c, 2, locales.ImageShortcutRow(), "", func() {
 			kit.Control(c, func() {
 				shared.ShortcutField(c, k, s.nav, core.PictureShortcut, locales.ImageShortcut(), &s.imageKeys)
 			})

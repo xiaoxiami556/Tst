@@ -764,7 +764,7 @@ func TestScenes(t *testing.T) {
 	s := New(k, &coretest.Nav{})
 	s.Tab = "scenes"
 	tt := ui.NewTester(s.View, Width, 1200)
-	for _, want := range []string{locales.TabScenes(), locales.SceneGeneral(), locales.SceneInUse(), locales.NoScenes(), locales.NoTermsYet()} {
+	for _, want := range []string{locales.TabScenes(), locales.SceneGeneral(), locales.EmailSceneName(), locales.SceneInUse(), locales.NoTermsYet()} {
 		if !tt.HasText(want) {
 			t.Errorf("no %q in %q", want, tt.Texts())
 		}
@@ -773,10 +773,10 @@ func TestScenes(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if len(k.Scenes) != 2 || !tt.HasText(locales.UseScene()) || !tt.HasText(locales.SceneAbout()) || tt.HasText(locales.NoScenes()) {
+	if len(k.Scenes) != 3 || !tt.HasText(locales.UseScene()) || !tt.HasText(locales.SceneAbout()) || tt.HasText(locales.NoScenes()) {
 		t.Fatalf("%d scenes, texts %q", len(k.Scenes), tt.Texts())
 	}
-	id := k.Scenes[1].ID
+	id := k.Scenes[2].ID
 
 	if err := tt.Click(locales.NewTerm()); err != nil {
 		t.Fatal(err)
@@ -790,7 +790,7 @@ func TestScenes(t *testing.T) {
 	}
 	tt.Key(0, ui.KeyEnter)
 	tt.Frame()
-	if terms := k.Scenes[1].Terms; len(terms) != 1 || terms[0].Tgt != "克劳德" || !slices.Equal(terms[0].Heard, []string{"クラウト", "グラウド"}) {
+	if terms := k.Scenes[2].Terms; len(terms) != 1 || terms[0].Tgt != "克劳德" || !slices.Equal(terms[0].Heard, []string{"クラウト", "グラウド"}) {
 		t.Fatalf("terms %+v", terms)
 	}
 	r, ok := tt.Find(locales.TermHeard())
@@ -807,7 +807,7 @@ func TestScenes(t *testing.T) {
 	tt.Frame()
 	tt.Type("黒ウド")
 	tt.Frame()
-	if heard := k.Scenes[1].Terms[0].Heard; !slices.Equal(heard, []string{"クラウト", "グラウド", "黒ウド"}) {
+	if heard := k.Scenes[2].Terms[0].Heard; !slices.Equal(heard, []string{"クラウト", "グラウド", "黒ウド"}) {
 		t.Errorf("heard %q", heard)
 	}
 
@@ -823,15 +823,15 @@ func TestScenes(t *testing.T) {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if len(k.Scenes[1].Terms) != 0 || !tt.HasText(locales.DeletedItem("クラウド")) {
-		t.Fatalf("terms %+v, texts %q", k.Scenes[1].Terms, tt.Texts())
+	if len(k.Scenes[2].Terms) != 0 || !tt.HasText(locales.DeletedItem("クラウド")) {
+		t.Fatalf("terms %+v, texts %q", k.Scenes[2].Terms, tt.Texts())
 	}
-	name := shared.SceneName(k.Scenes[1])
+	name := shared.SceneName(k.Scenes[2])
 	if err := tt.Click(locales.DeleteScene()); err != nil {
 		t.Fatal(err)
 	}
 	tt.Frame()
-	if len(k.Scenes) != 1 || k.Prefs.Scene != "" || !tt.HasText(locales.SceneGeneral()) || !tt.HasText(locales.DeletedItem(name)) {
+	if len(k.Scenes) != 2 || k.Prefs.Scene != "" || !tt.HasText(locales.SceneGeneral()) || !tt.HasText(locales.DeletedItem(name)) {
 		t.Errorf("%d scenes, in use %q, texts %q", len(k.Scenes), k.Prefs.Scene, tt.Texts())
 	}
 }

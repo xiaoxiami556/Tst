@@ -180,6 +180,9 @@ func (d *Card) translation(c *ui.Context) {
 		})
 	case im.Running:
 		shared.Translating(c)
+		if im.Switched {
+			kit.Caption(c, locales.ImageSwitching())
+		}
 	}
 	if im.Err == nil {
 		return
@@ -222,7 +225,11 @@ func (d *Card) translation(c *ui.Context) {
 			}
 			kit.Caption(c, why).MaxLines(2)
 		})
-		if kit.Button(c, kit.Plain, kit.Small, assets.Reset, locales.Retry()).Clicked() {
+		if errors.Is(im.Err, core.ErrModelBusy) && k.ImageSwitchAvailable() {
+			if kit.Button(c, kit.Primary, kit.Small, assets.Picture, locales.ImagePauseRetry()).Clicked() {
+				k.RetryImageSwitchingSubtitles()
+			}
+		} else if kit.Button(c, kit.Plain, kit.Small, assets.Reset, locales.Retry()).Clicked() {
 			k.TranslateImage(im.PNG)
 		}
 	})

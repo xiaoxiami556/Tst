@@ -48,7 +48,7 @@ func (d *emailEdit) request() email.Request {
 // emailDestination says where the points and original go: the engine chosen
 // for translation (Prefs.MT), never a silent fallback.
 func emailDestination(k *core.Core) (text string, local, ok bool) {
-	e, found := k.Engine(core.MT, k.InUse(core.MT))
+	e, found := k.Engine(core.MT, k.EmailEngineID())
 	if !found {
 		return locales.EmailNoEngine(), false, false
 	}
@@ -119,12 +119,8 @@ func (s *Settings) cancelEmail() {
 }
 
 func (s *Settings) emailPage(c *ui.Context) {
-	k, d := s.core, &s.email
+	k := s.core
 	p := kit.Colors(c)
-	dest, local, engineOK := emailDestination(k)
-	label := func(s string) {
-		ui.Text(c, s).FontSize(kit.TextBody).FontWeight(kit.WeightBold).TextColor(p.Ink)
-	}
 	ui.Column(c).Gap(kit.Space(4)).Children(func() {
 		ui.Row(c).Gap(kit.Space(4)).AlignItems(ui.Start).Children(func() {
 			ui.Column(c).Gap(kit.Space(1)).Grow(1).MinWidth(0).Children(func() {
@@ -136,6 +132,20 @@ func (s *Settings) emailPage(c *ui.Context) {
 				shared.ShortcutField(c, k, s.nav, core.EmailShortcut, locales.EmailShortcut(), &s.emailKeys)
 			})
 		})
+		s.emailForm(c)
+	})
+}
+
+// emailForm is the compose form, shown on the Email page and inside the
+// English-email scene.
+func (s *Settings) emailForm(c *ui.Context) {
+	k, d := s.core, &s.email
+	p := kit.Colors(c)
+	dest, local, engineOK := emailDestination(k)
+	label := func(s string) {
+		ui.Text(c, s).FontSize(kit.TextBody).FontWeight(kit.WeightBold).TextColor(p.Ink)
+	}
+	ui.Column(c).Gap(kit.Space(4)).Children(func() {
 		kit.Card(c).Children(func() {
 			icon, ok := assets.Cloud, false
 			if local {

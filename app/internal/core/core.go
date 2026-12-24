@@ -5,6 +5,7 @@ import (
 	"errors"
 	"image"
 	"log"
+	"sync"
 	"time"
 
 	"tomoru/internal/engine"
@@ -150,6 +151,9 @@ type Core struct {
 	speakersErr error
 	diarizer    models.State
 	claim       *serverClaim
+	imageSwitch *imageSwitch
+	emailMu     sync.Mutex
+	emailModel  string
 	ledger      usage.Ledger
 }
 

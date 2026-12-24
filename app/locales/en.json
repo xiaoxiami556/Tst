@@ -2070,6 +2070,22 @@
     }
   },
   "imageUseCloud": "Use cloud",
+  "imageAutoSwitch": "Pause subtitles for pictures",
+  "@imageAutoSwitch": {
+    "description": "Settings, picture translation: switch label."
+  },
+  "imageAutoSwitchDesc": "When a picture needs a different on-device model, pause the subtitles, translate it, then resume.",
+  "@imageAutoSwitchDesc": {
+    "description": "Settings, picture translation: what the switch does."
+  },
+  "imagePauseRetry": "Pause subtitles and try again",
+  "@imagePauseRetry": {
+    "description": "Picture card button: pause the subtitles once and translate the picture again."
+  },
+  "imageSwitching": "Subtitles paused; switching the on-device model…",
+  "@imageSwitching": {
+    "description": "Picture card while the subtitles are paused to switch the on-device model."
+  },
   "@imageUseCloud": {
     "description": "Picture card button explicitly choosing cloud picture translation."
   },
@@ -2118,6 +2134,14 @@
     "description": "Settings, General: the shortcut that translates the picture on the clipboard."
   },
   "tabEmail": "Email",
+  "emailSceneName": "English email",
+  "@emailSceneName": {
+    "description": "Name of the built-in English-email translation scene."
+  },
+  "emailSceneAbout": "Write English email replies from points in any language (auto-detected), using this scene's glossary.",
+  "@emailSceneAbout": {
+    "description": "Hint in the English-email scene detail."
+  },
   "@tabEmail": {
     "description": "The email assistant page in the sidebar, and its tray menu entry."
   },

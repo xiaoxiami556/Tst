@@ -178,3 +178,18 @@ func TestEmailShortcut(t *testing.T) {
 		}
 	}
 }
+
+func TestImageAutoSwitchDefault(t *testing.T) {
+	if !Default("zh-Hans").ImageSwitchesModel() {
+		t.Error("new preferences: automatic switching off")
+	}
+	var old Prefs // saved before the setting existed
+	if !old.ImageSwitchesModel() {
+		t.Error("old preferences: automatic switching off")
+	}
+	off := false
+	old.ImageAutoSwitch = &off
+	if old.ImageSwitchesModel() || old.Clone().ImageSwitchesModel() {
+		t.Error("explicit off not kept")
+	}
+}

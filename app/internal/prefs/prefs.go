@@ -134,6 +134,7 @@ type Prefs struct {
 	Endpoints          []Endpoint
 	ImageMT            string
 	ImageMTChosen      bool
+	ImageAutoSwitch    *bool `json:",omitempty"`
 	ModelsDir          string
 	UILang             string
 	Appearance         Appearance
@@ -240,7 +241,16 @@ func (p *Prefs) Endpoint(id string) (*Endpoint, bool) {
 	return nil, false
 }
 
+// ImageSwitchesModel reports whether picture translation may pause the
+// subtitles to switch the on-device model. It defaults to on, including
+// for preferences saved before the setting existed.
+func (p Prefs) ImageSwitchesModel() bool { return p.ImageAutoSwitch == nil || *p.ImageAutoSwitch }
+
 func (p Prefs) Clone() Prefs {
+	if p.ImageAutoSwitch != nil {
+		on := *p.ImageAutoSwitch
+		p.ImageAutoSwitch = &on
+	}
 	p.Endpoints = slices.Clone(p.Endpoints)
 	p.ASRAPIs, p.MTAPIs = slices.Clone(p.ASRAPIs), slices.Clone(p.MTAPIs)
 	return p

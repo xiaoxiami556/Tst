@@ -50,7 +50,7 @@ func (c *Core) AddScene(name string) string {
 }
 
 func (c *Core) DeleteScene(id string) func() {
-	if c.sceneIndex(id) <= 0 {
+	if c.sceneIndex(id) <= 0 || id == scene.EmailID {
 		return func() {}
 	}
 	inUse := c.Prefs.Scene == id
@@ -222,4 +222,10 @@ func (c *Core) SetSceneEngine(id string, k Kind, engine string) {
 	c.settingsChanged()
 }
 
-func (c *Core) SceneSourceLangs(id string) []string { return c.spoken(c.SceneActive(id, ASR)) }
+func (c *Core) SceneSourceLangs(id string) []string {
+	langs := c.spoken(c.SceneActive(id, ASR))
+	if id == scene.EmailID && !slices.Contains(langs, "auto") {
+		langs = append([]string{"auto"}, langs...)
+	}
+	return langs
+}

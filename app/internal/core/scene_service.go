@@ -33,6 +33,10 @@ func (s *SceneService) load(path, selected string) (string, error) {
 		selected = ""
 	}
 	s.savedScenes = scene.Clone(s.Scenes)
+	if s.sceneIndex(scene.EmailID) < 0 {
+		s.Scenes = slices.Insert(s.Scenes, min(1, len(s.Scenes)),
+			scene.Scene{ID: scene.EmailID, Src: "auto", Tgt: "en"})
+	}
 	s.activate(selected)
 	return selected, err
 }
@@ -78,7 +82,9 @@ func (s *SceneService) save(path string) error {
 
 func (s *SceneService) selectScene(from, to, src, tgt string) (string, string) {
 	current, next := s.current(from), s.current(to)
-	current.Src, current.Tgt = src, tgt
+	if from != scene.EmailID {
+		current.Src, current.Tgt = src, tgt
+	}
 	if next.Src != "" && next.Tgt != "" && next.Src != next.Tgt {
 		src, tgt = next.Src, next.Tgt
 	} else {
@@ -108,7 +114,7 @@ func (s *SceneService) addScene(name, src, tgt string) string {
 
 func (s *SceneService) deleteScene(id string) (func() bool, bool) {
 	i := s.sceneIndex(id)
-	if i <= 0 {
+	if i <= 0 || id == scene.EmailID {
 		return func() bool { return false }, false
 	}
 	snapshot := scene.Clone(s.Scenes[i : i+1])[0]

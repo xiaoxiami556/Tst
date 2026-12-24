@@ -29,11 +29,18 @@ func (c *Core) Start() {
 	if c.closed || c.work.ctx.Err() != nil {
 		return
 	}
+	if c.imageSwitch != nil {
+		// Starting the subtitles by hand while they are paused for a picture
+		// wins: cancel the picture instead of fighting over the model.
+		c.imageSwitch = nil
+		c.ImageService.stopImage()
+	}
 	run := c.Transcript.begin()
 	c.stop()
 	c.EngineService.forgetKeys()
 	c.fitLangs()
 	p := c.effective()
+	p.Src = fitSrc(c.spoken(p.ASR), p.Src, p.Tgt)
 	c.runSince, c.runEngines = c.now(), engines(p)
 	c.speakers = p.Speakers && c.speakerModel()
 	bin, err := c.deps.EnginePath()
