@@ -10,6 +10,7 @@ type Nav interface {
 	ShowGuide()
 	FinishGuide()
 	TranslateImage()
+	RecognizeImage()
 	GuideAccessibility()
 	StartAdjust()
 	SetLocked(locked bool)
@@ -17,6 +18,7 @@ type Nav interface {
 	SetShortcut(acc string) error
 	SetImageShortcut(acc string) error
 	SetEmailShortcut(acc string) error
+	SetOCRShortcut(acc string) error
 	Focus()
 	SetAppearance(appearance prefs.Appearance)
 }

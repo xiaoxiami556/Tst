@@ -31,16 +31,25 @@ type Server struct {
 	mu   sync.Mutex
 	cur  *process
 	logs io.Writer
+	// noVision holds models whose projector made the server exit while
+	// starting for a text-only request: the text retry runs without it,
+	// and a later picture request fails instead of restarting the server
+	// (and killing the text requests it is serving) to try again.
+	noVision map[string]bool
 }
 
 type process struct {
 	cmd    *exec.Cmd
 	model  string
 	vision string
-	port   int
-	url    string
-	done   chan struct{}
-	killed atomic.Bool
+	// warmPicture says the request that started this process reads
+	// pictures, so warming sends one; a text-only start warms with text
+	// even though the projector is loaded for later picture requests.
+	warmPicture bool
+	port        int
+	url         string
+	done        chan struct{}
+	killed      atomic.Bool
 
 	warming sync.Once
 	warmed  chan struct{}
@@ -74,18 +83,34 @@ func (s *Server) EnsureProjector(ctx context.Context, path string) (string, erro
 	return s.ensure(ctx, path, true)
 }
 
+var errNoVision = errors.New("models: the vision projector could not be loaded")
+
 func (s *Server) ensure(ctx context.Context, path string, sees bool) (string, error) {
+	return s.ensureVision(ctx, path, sees, true)
+}
+
+// ensureVision serves path, loading its vision projector whenever it has
+// one, even for a text-only request: subtitles, email and pictures then
+// share the one running model, instead of a picture request restarting
+// the server (killing the text requests in flight) to add the projector.
+// withVision is false only for the text retry after the projector made
+// the server exit while starting, so text keeps working without it.
+func (s *Server) ensureVision(ctx context.Context, path string, sees, withVision bool) (string, error) {
 	if err := ctx.Err(); err != nil {
 		return "", err
 	}
 	var vision string
-	if sees && s.projectorOf != nil {
+	if withVision && s.projectorOf != nil {
 		vision = s.projectorOf(path)
 	}
 	s.mu.Lock()
 	if err := ctx.Err(); err != nil {
 		s.mu.Unlock()
 		return "", err
+	}
+	if sees && vision != "" && s.noVision[path] {
+		s.mu.Unlock()
+		return "", errNoVision
 	}
 	p, port := s.cur, 0
 	same := p != nil && p.model == path && !p.exited()
@@ -99,7 +124,7 @@ func (s *Server) ensure(ctx context.Context, path string, sees bool) (string, er
 			return "", err
 		}
 		var err error
-		if p, err = s.start(path, vision, port); err != nil {
+		if p, err = s.start(path, vision, sees, port); err != nil {
 			s.mu.Unlock()
 			return "", err
 		}
@@ -107,13 +132,23 @@ func (s *Server) ensure(ctx context.Context, path string, sees bool) (string, er
 	}
 	s.mu.Unlock()
 	if err := p.wait(ctx); err != nil {
-		if port != 0 && ctx.Err() == nil {
+		if ctx.Err() == nil && (port != 0 || !sees && vision != "" && p.exited()) {
+			// A reused port another server answers on, or the projector
+			// took the server down while starting for a text request:
+			// start over, the second time without the projector.
+			retryVision := withVision && (sees || vision == "" || !p.exited())
 			s.mu.Lock()
+			if !retryVision {
+				if s.noVision == nil {
+					s.noVision = map[string]bool{}
+				}
+				s.noVision[path] = true
+			}
 			if s.cur == p {
 				s.stopLocked()
 			}
 			s.mu.Unlock()
-			return s.ensure(ctx, path, sees)
+			return s.ensureVision(ctx, path, sees, retryVision)
 		}
 		return "", err
 	}
@@ -149,7 +184,7 @@ func (s *Server) stopLocked() {
 	}
 }
 
-func (s *Server) start(path, vision string, port int) (*process, error) {
+func (s *Server) start(path, vision string, warmPicture bool, port int) (*process, error) {
 	if port == 0 {
 		var err error
 		if port, err = freePort(); err != nil {
@@ -168,7 +203,7 @@ func (s *Server) start(path, vision string, port int) (*process, error) {
 	if err := cmd.Start(); err != nil {
 		return nil, err
 	}
-	p := &process{cmd: cmd, model: path, vision: vision, port: port, url: fmt.Sprintf("http://127.0.0.1:%d", port),
+	p := &process{cmd: cmd, model: path, vision: vision, warmPicture: warmPicture && vision != "", port: port, url: fmt.Sprintf("http://127.0.0.1:%d", port),
 		done: make(chan struct{}), warmed: make(chan struct{})}
 	go p.reap(s.logs)
 	return p, nil
@@ -249,7 +284,7 @@ func (p *process) warm(warm func(ctx context.Context, url string, picture bool) 
 		case <-ctx.Done():
 		}
 	}()
-	return warm(ctx, p.url, p.vision != "")
+	return warm(ctx, p.url, p.warmPicture)
 }
 
 func warmChat(ctx context.Context, url string, picture bool) error {

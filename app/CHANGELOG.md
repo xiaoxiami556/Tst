@@ -1,5 +1,45 @@
 # Changelog
 
+## 0.1.3
+
+Picture translation and recognition share the on-device model for real, and
+several ways they could strand the subtitles or the card are fixed. This
+supersedes 0.1.2.
+
+### Fixed
+
+- A vision-capable model now starts with its picture projector even for
+  subtitles and email, so translating or recognizing a picture with the same
+  model no longer restarts it and drops the request in flight. If the
+  projector cannot load, subtitles keep working without it and pictures
+  report the failure instead of restarting the model.
+- Pressing the picture or recognize shortcut with nothing to capture (an
+  empty clipboard) no longer leaves the subtitles paused.
+- Starting the subtitles by hand while they are paused for a picture clears
+  the picture card instead of leaving it running forever.
+- Switching the picture card between translate and recognize while one is
+  running starts the other; an error stays under its own mode.
+- A stale picture-engine choice now reports an error instead of quietly
+  sending the picture to the cloud.
+- Recognized text with repeated lines (logs, tables) is no longer cut short,
+  and a picture reply cut off at the length limit ends with "…".
+- Re-recording a shortcut's current keys registers them again, so a shortcut
+  that failed to register before can recover once the keys are free.
+
+## 0.1.2
+
+Screenshots can now be recognized, copied, saved and pinned, not just translated.
+
+### New
+
+- The picture card has a screenshot toolbar: translate, recognize the text verbatim
+  (line breaks kept, copyable, and translatable from there), copy the picture, save it
+  as a PNG, or pin it as an always-on-top floating window that can be dragged, resized
+  and made translucent. Several pins can stay up at once.
+- `Alt+Shift+O` (configurable in Settings → General, also in the tray menu) selects a
+  region and recognizes its text. Recognition uses the same engine choice as picture
+  translation: a downloaded local vision model first, the cloud only when picked.
+
 ## 0.1.1
 
 Picture translation no longer fails just because the subtitles are using another on-device

@@ -72,6 +72,7 @@ type Nav struct {
 	Shortcut string
 	Image    string
 	Email    string
+	OCR      string
 }
 
 func (n *Nav) OpenPanel() { n.Went = append(n.Went, "panel") }
@@ -84,6 +85,7 @@ func (n *Nav) ShowGuide()                       { n.Went = append(n.Went, "guide
 func (n *Nav) FinishGuide()                     { n.Went = append(n.Went, "finish") }
 func (n *Nav) StartAdjust()                     { n.Went = append(n.Went, "adjust") }
 func (n *Nav) TranslateImage()                  { n.Went = append(n.Went, "image") }
+func (n *Nav) RecognizeImage()                  { n.Went = append(n.Went, "ocr") }
 func (n *Nav) GuideAccessibility()              { n.Went = append(n.Went, "accessibility") }
 func (n *Nav) SetLocked(bool)                   { n.Went = append(n.Went, "lock") }
 func (n *Nav) SetHideFromCapture(bool)          { n.Went = append(n.Went, "capture") }
@@ -111,6 +113,14 @@ func (n *Nav) SetEmailShortcut(acc string) error {
 		return errors.New("taken")
 	}
 	n.Email = acc
+	return nil
+}
+
+func (n *Nav) SetOCRShortcut(acc string) error {
+	if acc == Taken {
+		return errors.New("taken")
+	}
+	n.OCR = acc
 	return nil
 }
 

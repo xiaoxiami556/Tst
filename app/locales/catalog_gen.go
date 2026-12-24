@@ -6175,6 +6175,216 @@ func (msgs Messages) ImageZoomIn() string {
 	return Catalog.Format(msgs.locale, "imageZoomIn", nil)
 }
 
+// ImageTranslateAction says "Translate"
+// in the language the app shows.
+//
+// Picture card / screenshot text recognition.
+func ImageTranslateAction() string { return In(i18n.Locale()).ImageTranslateAction() }
+
+// ImageTranslateAction says "Translate"
+// in the language of msgs.
+//
+// Picture card / screenshot text recognition.
+func (msgs Messages) ImageTranslateAction() string {
+	return Catalog.Format(msgs.locale, "imageTranslateAction", nil)
+}
+
+// ImageRecognize says "Recognize text"
+// in the language the app shows.
+//
+// Picture card / screenshot text recognition.
+func ImageRecognize() string { return In(i18n.Locale()).ImageRecognize() }
+
+// ImageRecognize says "Recognize text"
+// in the language of msgs.
+//
+// Picture card / screenshot text recognition.
+func (msgs Messages) ImageRecognize() string {
+	return Catalog.Format(msgs.locale, "imageRecognize", nil)
+}
+
+// ImageRecognizing says "Recognizing…"
+// in the language the app shows.
+//
+// Picture card / screenshot text recognition.
+func ImageRecognizing() string { return In(i18n.Locale()).ImageRecognizing() }
+
+// ImageRecognizing says "Recognizing…"
+// in the language of msgs.
+//
+// Picture card / screenshot text recognition.
+func (msgs Messages) ImageRecognizing() string {
+	return Catalog.Format(msgs.locale, "imageRecognizing", nil)
+}
+
+// ImageOCRFailed says "Couldn't recognize text in this picture. Try again in a moment."
+// in the language the app shows.
+//
+// Picture card / screenshot text recognition.
+func ImageOCRFailed() string { return In(i18n.Locale()).ImageOCRFailed() }
+
+// ImageOCRFailed says "Couldn't recognize text in this picture. Try again in a moment."
+// in the language of msgs.
+//
+// Picture card / screenshot text recognition.
+func (msgs Messages) ImageOCRFailed() string {
+	return Catalog.Format(msgs.locale, "imageOCRFailed", nil)
+}
+
+// ImageOCRNoText says "No text came back: the picture may have none."
+// in the language the app shows.
+//
+// Picture card / screenshot text recognition.
+func ImageOCRNoText() string { return In(i18n.Locale()).ImageOCRNoText() }
+
+// ImageOCRNoText says "No text came back: the picture may have none."
+// in the language of msgs.
+//
+// Picture card / screenshot text recognition.
+func (msgs Messages) ImageOCRNoText() string {
+	return Catalog.Format(msgs.locale, "imageOCRNoText", nil)
+}
+
+// ImageCopyPicture says "Copy picture"
+// in the language the app shows.
+//
+// Picture card / screenshot text recognition.
+func ImageCopyPicture() string { return In(i18n.Locale()).ImageCopyPicture() }
+
+// ImageCopyPicture says "Copy picture"
+// in the language of msgs.
+//
+// Picture card / screenshot text recognition.
+func (msgs Messages) ImageCopyPicture() string {
+	return Catalog.Format(msgs.locale, "imageCopyPicture", nil)
+}
+
+// ImageCopiedPicture says "Picture copied"
+// in the language the app shows.
+//
+// Picture card / screenshot text recognition.
+func ImageCopiedPicture() string { return In(i18n.Locale()).ImageCopiedPicture() }
+
+// ImageCopiedPicture says "Picture copied"
+// in the language of msgs.
+//
+// Picture card / screenshot text recognition.
+func (msgs Messages) ImageCopiedPicture() string {
+	return Catalog.Format(msgs.locale, "imageCopiedPicture", nil)
+}
+
+// ImageSave says "Save picture"
+// in the language the app shows.
+//
+// Picture card / screenshot text recognition.
+func ImageSave() string { return In(i18n.Locale()).ImageSave() }
+
+// ImageSave says "Save picture"
+// in the language of msgs.
+//
+// Picture card / screenshot text recognition.
+func (msgs Messages) ImageSave() string {
+	return Catalog.Format(msgs.locale, "imageSave", nil)
+}
+
+// ImageSaved says "Saved"
+// in the language the app shows.
+//
+// Picture card / screenshot text recognition.
+func ImageSaved() string { return In(i18n.Locale()).ImageSaved() }
+
+// ImageSaved says "Saved"
+// in the language of msgs.
+//
+// Picture card / screenshot text recognition.
+func (msgs Messages) ImageSaved() string {
+	return Catalog.Format(msgs.locale, "imageSaved", nil)
+}
+
+// ImageSaveFailed says "Couldn't save"
+// in the language the app shows.
+//
+// Picture card / screenshot text recognition.
+func ImageSaveFailed() string { return In(i18n.Locale()).ImageSaveFailed() }
+
+// ImageSaveFailed says "Couldn't save"
+// in the language of msgs.
+//
+// Picture card / screenshot text recognition.
+func (msgs Messages) ImageSaveFailed() string {
+	return Catalog.Format(msgs.locale, "imageSaveFailed", nil)
+}
+
+// ImagePin says "Pin"
+// in the language the app shows.
+//
+// Picture card / screenshot text recognition.
+func ImagePin() string { return In(i18n.Locale()).ImagePin() }
+
+// ImagePin says "Pin"
+// in the language of msgs.
+//
+// Picture card / screenshot text recognition.
+func (msgs Messages) ImagePin() string {
+	return Catalog.Format(msgs.locale, "imagePin", nil)
+}
+
+// ImageTranslateRecognized says "Translate this text"
+// in the language the app shows.
+//
+// Picture card / screenshot text recognition.
+func ImageTranslateRecognized() string { return In(i18n.Locale()).ImageTranslateRecognized() }
+
+// ImageTranslateRecognized says "Translate this text"
+// in the language of msgs.
+//
+// Picture card / screenshot text recognition.
+func (msgs Messages) ImageTranslateRecognized() string {
+	return Catalog.Format(msgs.locale, "imageTranslateRecognized", nil)
+}
+
+// ImageCopyText says "Copy text"
+// in the language the app shows.
+//
+// Picture card / screenshot text recognition.
+func ImageCopyText() string { return In(i18n.Locale()).ImageCopyText() }
+
+// ImageCopyText says "Copy text"
+// in the language of msgs.
+//
+// Picture card / screenshot text recognition.
+func (msgs Messages) ImageCopyText() string {
+	return Catalog.Format(msgs.locale, "imageCopyText", nil)
+}
+
+// OcrShortcut says "Screenshot text recognition"
+// in the language the app shows.
+//
+// Picture card / screenshot text recognition.
+func OcrShortcut() string { return In(i18n.Locale()).OcrShortcut() }
+
+// OcrShortcut says "Screenshot text recognition"
+// in the language of msgs.
+//
+// Picture card / screenshot text recognition.
+func (msgs Messages) OcrShortcut() string {
+	return Catalog.Format(msgs.locale, "ocrShortcut", nil)
+}
+
+// ImageOpacity says "Opacity"
+// in the language the app shows.
+//
+// Picture card / screenshot text recognition.
+func ImageOpacity() string { return In(i18n.Locale()).ImageOpacity() }
+
+// ImageOpacity says "Opacity"
+// in the language of msgs.
+//
+// Picture card / screenshot text recognition.
+func (msgs Messages) ImageOpacity() string {
+	return Catalog.Format(msgs.locale, "imageOpacity", nil)
+}
+
 // Copy says "Copy"
 // in the language the app shows.
 //

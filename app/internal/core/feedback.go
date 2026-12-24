@@ -11,9 +11,9 @@ import (
 	"tomoru/internal/scene"
 )
 
-const Repo = "https://github.com/miuni/Tst"
+const Repo = "https://github.com/xiaoxiami556/Tst"
 
-const Site = "https://github.com/miuni/Tst"
+const Site = "https://github.com/xiaoxiami556/Tst"
 
 func SitePage(lang string) string { return Site }
 
@@ -106,18 +106,18 @@ var problemSteps = []string{
 	"4. Before you show me any line, redact: API keys and tokens (sk-..., Bearer ..., key=...), passwords and user:password@ in addresses, query strings, my user name and home folder (write ~), and names of apps, sites or shows I was watching, unless I say they matter.",
 	"5. Don't open other files of Tst: settings.json, scenes.json, stats.json and history/ hold my settings, names and subtitles. Don't record audio or the screen. If a subtitle line matters, ask me to paste the lines I choose, and show me exactly how they will appear in the issue.",
 	"6. Write steps someone else can follow to see it happen, with what I expected and what happened.",
-	"7. Look for the same issue, open or closed: `gh issue list --repo miuni/Tst --state all --search \"<words>\"` if the GitHub CLI is installed and signed in, else " + Repo + "/issues. If one matches, show it to me and ask whether to add what is new there as a comment instead.",
+	"7. Look for the same issue, open or closed: `gh issue list --repo xiaoxiami556/Tst --state all --search \"<words>\"` if the GitHub CLI is installed and signed in, else " + Repo + "/issues. If one matches, show it to me and ask whether to add what is new there as a comment instead.",
 	"8. Draft the issue, as the repository's bug report form asks: a short title starting with \"[Bug] \", and a body with these parts: Tst version, Platform, OS version and computer, Engines, What happened (with the steps), Logs (the redacted lines, in a code block; leave it out if none bear on it). " + claimStep + " Show me the whole title and body, change what I ask, and send it only once I say yes.",
-	"9. Send it with `gh issue create --repo miuni/Tst --title \"...\" --body-file -`, the body on its standard input, then give me its link. Without the GitHub CLI, give me the title and body to paste at " + Repo + "/issues/new?template=bug_report.yml.",
+	"9. Send it with `gh issue create --repo xiaoxiami556/Tst --title \"...\" --body-file -`, the body on its standard input, then give me its link. Without the GitHub CLI, give me the title and body to paste at " + Repo + "/issues/new?template=bug_report.yml.",
 }
 
 var ideaSteps = []string{
 	"1. Talk with me in the language I write in, and write the issue in it too. Ask only what you still need, a question or two at a time: what I was watching or doing, what got in the way or what I miss, what I'd like Tst to do, and why it matters to me (how often it comes up, what I do instead now). Don't ask me for steps to reproduce it.",
 	"2. Don't read the logs or any file of Tst's: an idea needs none. My setup above is there if it bears on the idea; leave it out if not.",
 	"3. If it turns out something doesn't work as it should, rather than something missing, say so and tell me to report it as a problem instead (Settings > About > Feedback & ideas > Problem). Don't write an idea up as a bug, nor a bug as an idea.",
-	"4. Look for the same idea, open or closed: `gh issue list --repo miuni/Tst --state all --search \"<words>\"` if the GitHub CLI is installed and signed in, else " + Repo + "/issues. If one matches, show it to me and ask whether to add what is new there as a comment instead.",
+	"4. Look for the same idea, open or closed: `gh issue list --repo xiaoxiami556/Tst --state all --search \"<words>\"` if the GitHub CLI is installed and signed in, else " + Repo + "/issues. If one matches, show it to me and ask whether to add what is new there as a comment instead.",
 	"5. Draft the issue, as the repository's idea form asks: a short title starting with \"[Feature] \", and a body with two parts: \"What were you watching, and what got in the way?\" and \"What would help\", in my words, the need before any solution. " + claimStep + " Show me the whole title and body, change what I ask, and send it only once I say yes.",
-	"6. Send it with `gh issue create --repo miuni/Tst --title \"...\" --body-file -`, the body on its standard input, then give me its link. Without the GitHub CLI, give me the title and body to paste at " + Repo + "/issues/new?template=feature_request.yml.",
+	"6. Send it with `gh issue create --repo xiaoxiami556/Tst --title \"...\" --body-file -`, the body on its standard input, then give me its link. Without the GitHub CLI, give me the title and body to paste at " + Repo + "/issues/new?template=feature_request.yml.",
 }
 
 func (c *Core) IssueURL(kind FeedbackKind, what string) string {

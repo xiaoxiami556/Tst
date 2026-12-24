@@ -193,3 +193,24 @@ func TestImageAutoSwitchDefault(t *testing.T) {
 		t.Error("explicit off not kept")
 	}
 }
+
+func TestOCRShortcut(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "settings.json")
+	if p, _ := Load(path, "zh-Hans"); p.OCRShortcut != DefaultOCRShortcut {
+		t.Errorf("default %q", p.OCRShortcut)
+	}
+	// Taken by another shortcut: falls back to a free default.
+	for taken, want := range map[string]string{
+		"Alt+Shift+O": DefaultShortcut,
+		"Alt+Shift+T": DefaultOCRShortcut,
+	} {
+		os.WriteFile(path, []byte(`{"Src": "ja", "Tgt": "zh", "Shortcut": "`+taken+`"}`), 0o644)
+		if p, _ := Load(path, "zh-Hans"); p.OCRShortcut != want {
+			t.Errorf("shortcut %s: ocr's %q, want %q", taken, p.OCRShortcut, want)
+		}
+	}
+	os.WriteFile(path, []byte(`{"Src": "ja", "Tgt": "zh", "OCRShortcut": "Alt+Shift+E"}`), 0o644)
+	if p, _ := Load(path, "zh-Hans"); p.OCRShortcut == p.EmailShortcut {
+		t.Errorf("ocr kept the email shortcut: %q", p.OCRShortcut)
+	}
+}

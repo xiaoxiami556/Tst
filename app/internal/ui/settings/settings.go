@@ -22,6 +22,7 @@ type Settings struct {
 	startStopKeys    shared.ShortcutRecorder
 	imageKeys        shared.ShortcutRecorder
 	emailKeys        shared.ShortcutRecorder
+	ocrKeys          shared.ShortcutRecorder
 	email            emailEdit
 	customColorsOpen bool
 	navWidth         float32

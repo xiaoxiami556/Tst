@@ -51,8 +51,10 @@ func ShortcutField(c *ui.Context, acc string, others []string, label string, reg
 					return true
 				}
 				r.recording, r.err = false, ""
+				// The same keys again still register: if registering them
+				// failed before (taken then, free now), re-recording them
+				// is how the user recovers, and registering is idempotent.
 				switch {
-				case keys == acc:
 				case slices.Contains(others, keys):
 					r.err = locales.ShortcutDuplicate(ShortcutText(keys))
 				case register(keys) != nil:

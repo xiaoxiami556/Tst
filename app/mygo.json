@@ -1,7 +1,7 @@
 {
   "name": "Tst",
   "identifier": "dev.miuni.tst",
-  "version": "0.1.1",
+  "version": "0.1.3",
   "copyright": "Copyright © 2026 Tst contributors. Based on Tomoru. Licensed under GPL-3.0-or-later.",
   "icon": "internal/ui/assets/icon.png",
   "out": "build",

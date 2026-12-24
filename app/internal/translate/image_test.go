@@ -295,3 +295,68 @@ func TestImageStalledKeepsOthers(t *testing.T) {
 		t.Error("a stalled picture closed another request's idle connection")
 	}
 }
+
+func TestRecognizeImage(t *testing.T) {
+	var prompt string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		prompt = string(b)
+		for _, piece := range []string{"HP 120", "\nHP 120", "\nクラウド：行くぞ。"} {
+			fmt.Fprintf(w, "data: {\"choices\":[{\"delta\":{\"content\":%q}}]}\n\n", piece)
+		}
+		fmt.Fprint(w, "data: [DONE]\n\n")
+	}))
+	defer srv.Close()
+	e := &Endpoint{URL: srv.URL, Model: "m", Format: Index, Llama: true}
+	var last string
+	out, err := e.RecognizeImage(context.Background(), picture(t, 1200, 300), func(s string) { last = s })
+	// Verbatim: the repeated line and the original language stay.
+	if want := "HP 120\nHP 120\nクラウド：行くぞ。"; err != nil || out != want || last != want {
+		t.Fatalf("%q %v, streamed %q", out, err, last)
+	}
+	if !strings.Contains(prompt, "逐字抄录") || !strings.Contains(prompt, "不要翻译") {
+		t.Errorf("prompt %s", prompt)
+	}
+	if p := chatOCRPrompt(); !strings.Contains(p, "exactly as written") || !strings.Contains(p, "no translation") {
+		t.Errorf("chat prompt %q", p)
+	}
+	hy := &Endpoint{URL: srv.URL, Model: "m", Format: HyMT}
+	if _, err := hy.RecognizeImage(context.Background(), picture(t, 1200, 300), nil); !errors.Is(err, ErrNoPictures) {
+		t.Errorf("Hy-MT recognized: %v", err)
+	}
+}
+
+// Recognized text may repeat a line three times or more (logs, tables):
+// OCR must not be cut short by translation's looping detection.
+func TestRecognizeRepeatedLines(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		for _, piece := range []string{"ok\n", "ok\n", "ok\n", "ok\n", "done"} {
+			fmt.Fprintf(w, "data: {\"choices\":[{\"delta\":{\"content\":%q}}]}\n\n", piece)
+			w.(http.Flusher).Flush()
+		}
+		fmt.Fprint(w, "data: [DONE]\n\n")
+	}))
+	defer srv.Close()
+	e := &Endpoint{URL: srv.URL, Model: "m", Format: Index, Llama: true}
+	out, err := e.RecognizeImage(context.Background(), picture(t, 1200, 300), nil)
+	if want := "ok\nok\nok\nok\ndone"; err != nil || out != want {
+		t.Errorf("%q %v, want %q", out, err, want)
+	}
+}
+
+// A picture reply cut off at max_tokens ends with an ellipsis, for both
+// translation and OCR, instead of ending silently.
+func TestImageTruncationMarked(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{\"content\":\"第一行\\n第二\"}}]}\n\n")
+		fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{},\"finish_reason\":\"length\"}]}\n\ndata: [DONE]\n\n")
+	}))
+	defer srv.Close()
+	e := &Endpoint{URL: srv.URL, Model: "m", Format: Index, Llama: true}
+	if out, err := e.RecognizeImage(context.Background(), picture(t, 1200, 300), nil); err != nil || out != "第一行\n第二…" {
+		t.Errorf("OCR truncated: %q %v", out, err)
+	}
+	if out, err := e.TranslateImage(context.Background(), picture(t, 1200, 300), "zh", nil, nil); err != nil || out != "第一行\n第二…" {
+		t.Errorf("translation truncated: %q %v", out, err)
+	}
+}

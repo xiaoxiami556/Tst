@@ -39,7 +39,7 @@ func TestFeedbackSaysTheSetupWithoutSecrets(t *testing.T) {
 		"Logs: in /Users/me/Library/Logs/Tst",
 		Repo + "/security/advisories/new",
 		"Read the logs above",
-		"gh issue create --repo miuni/Tst",
+		"gh issue create --repo xiaoxiami556/Tst",
 		"template=bug_report.yml",
 		"don't guess a cause",
 	} {

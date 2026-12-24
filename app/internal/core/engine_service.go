@@ -302,7 +302,9 @@ func (s *EngineService) imageEndpoint(id, serving string, endpoints []prefs.Endp
 	}
 	size, ok := CloudSizeByID(id)
 	if !ok {
-		size, _ = CloudSizeByID("cloud")
+		// An unknown or stale picture engine must never quietly become
+		// the cloud: pictures go only where the user chose.
+		return fail(ErrNoEndpoint), id
 	}
 	return func(context.Context) (*translate.Endpoint, error) {
 		e := s.imageCloud()

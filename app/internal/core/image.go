@@ -1,6 +1,7 @@
 package core
 
 import (
+	"bytes"
 	"cmp"
 	"context"
 	"errors"
@@ -117,12 +118,26 @@ func (c *Core) serving() string {
 	return ""
 }
 
+// ImageMode is what the picture card is showing: its translation or the
+// text recognized in it.
+type ImageMode int
+
+const (
+	ImageTranslate ImageMode = iota
+	ImageOCR
+)
+
 type ImageView struct {
 	PNG     []byte
 	Area    image.Rectangle
+	Mode    ImageMode
 	Text    string
+	OCR     string
 	Running bool
 	Err     error
+	// ErrMode is the mode Err belongs to, so switching the card to the
+	// other mode does not show one mode's failure under the other's label.
+	ErrMode ImageMode
 	Via     string
 	// Switched says the subtitles were paused so this picture could use a
 	// different on-device model; they resume when it finishes.
@@ -150,21 +165,55 @@ type imageRoute struct {
 	open     func(context.Context) (*translate.Endpoint, error)
 	done     func()
 	switched bool
+	// ended closes once subtitles paused for this picture have finished
+	// their last sentence; restoring before then would cut it off.
+	ended <-chan struct{}
 }
 
 // imageSwitch tracks subtitles paused for a picture translation, so they
 // can resume afterwards whatever the outcome.
 type imageSwitch struct{ restore bool }
 
-func (c *Core) TranslateImage(pic []byte) { c.translateImage(pic, false) }
+func (c *Core) TranslateImage(pic []byte) { c.runImage(pic, false, ImageTranslate) }
+
+// RecognizeImage reads the text in the picture verbatim, through the same
+// engine choice as picture translation: a downloaded local vision model
+// first, the cloud only when the user picked it.
+func (c *Core) RecognizeImage(pic []byte) { c.runImage(pic, false, ImageOCR) }
+
+// TranslateRecognized translates the recognized text into the picture
+// card's target language, on the same engine.
+func (c *Core) TranslateRecognized() {
+	if c.Image.OCR != "" && c.Image.PNG != nil {
+		c.runImageText(c.Image.PNG, c.Image.OCR)
+	}
+}
+
+// SwitchImageMode shows the picture card's other mode. When that mode
+// has no result yet it runs now, cancelling a run of the mode being left
+// instead of letting it finish under the new mode's label; with a result
+// already there it only switches the view.
+func (c *Core) SwitchImageMode(mode ImageMode) {
+	if mode == c.Image.Mode || c.Image.PNG == nil {
+		return
+	}
+	shown := c.Image.Text
+	if mode == ImageOCR {
+		shown = c.Image.OCR
+	}
+	if shown == "" {
+		c.runImage(c.Image.PNG, false, mode)
+		return
+	}
+	c.Image.Mode = mode
+	c.changed()
+}
 
 // RetryImageSwitchingSubtitles retries the current picture, pausing the
 // subtitles for this once even when automatic switching is off.
 func (c *Core) RetryImageSwitchingSubtitles() {
 	if pic := c.Image.PNG; pic != nil {
-		at := c.Image.Area
-		c.translateImage(pic, true)
-		c.Image.Area = at
+		c.runImage(pic, true, c.Image.Mode)
 	}
 }
 
@@ -181,10 +230,20 @@ func (c *Core) emailModelBusy(id string) bool {
 	return c.emailModel != "" && c.emailModel != id
 }
 
-func (c *Core) translateImage(pic []byte, forceSwitch bool) {
+func (c *Core) runImage(pic []byte, forceSwitch bool, mode ImageMode) {
+	c.runImageJob(pic, forceSwitch, mode, "")
+}
+
+// runImageText translates recognized text on the picture engine, so the
+// local model already serving the card is reused instead of contended.
+func (c *Core) runImageText(pic []byte, recognized string) {
+	c.runImageJob(pic, false, ImageTranslate, recognized)
+}
+
+func (c *Core) runImageJob(pic []byte, forceSwitch bool, mode ImageMode, recognized string) {
 	tgt := c.ImageTgt()
 	var terms []translate.Term
-	if tgt == c.Prefs.Tgt {
+	if mode == ImageTranslate && tgt == c.Prefs.Tgt {
 		for _, t := range c.Scene().Terms {
 			terms = append(terms, translate.Term{Src: t.Src, Tgt: t.Tgt})
 		}
@@ -223,7 +282,7 @@ func (c *Core) translateImage(pic []byte, forceSwitch bool) {
 				}
 				return open(ctx)
 			}
-			r.switched = true
+			r.switched, r.ended = true, ended
 		case conflict:
 			r.open, r.via = c.EngineService.imageEndpoint(id, cmp.Or(serving, lookup), c.Prefs.Endpoints)
 		default:
@@ -237,10 +296,13 @@ func (c *Core) translateImage(pic []byte, forceSwitch bool) {
 		state := &imageSwitch{restore: restore}
 		c.imageSwitch = state
 		r.done = func() { c.finishImageSwitch(state) }
+		if r.ended == nil {
+			r.ended = c.SessionController.waitEnded()
+		}
 	} else {
 		c.imageSwitch = nil
 	}
-	c.ImageService.translate(pic, tgt, terms, r)
+	c.ImageService.run(pic, mode, tgt, terms, recognized, r)
 }
 
 func (c *Core) finishImageSwitch(state *imageSwitch) {
@@ -283,24 +345,50 @@ func (c *Core) SetImageTgt(l string) {
 		c.Prefs.ImageTgt = ""
 	}
 	c.settingsChanged()
-	if pic := c.Image.PNG; pic != nil {
-		at := c.Image.Area
+	if pic := c.Image.PNG; pic != nil && c.Image.Mode == ImageTranslate {
 		c.TranslateImage(pic)
-		c.Image.Area = at
+	} else {
+		c.Image.Text = ""
 	}
 	c.RetryLookup()
 }
 
-func (s *ImageService) translate(pic []byte, tgt string, terms []translate.Term, r imageRoute) {
+func (s *ImageService) run(pic []byte, mode ImageMode, tgt string, terms []translate.Term, recognized string, r imageRoute) {
 	if s.work.ctx.Err() != nil {
+		if r.done != nil {
+			r.done()
+		}
 		return
 	}
 	s.stopImage()
 	run := s.Image.run + 1
+	same := pic != nil && bytes.Equal(pic, s.Image.PNG)
+	at, text, ocr := s.Image.Area, s.Image.Text, s.Image.OCR
 	pic = append([]byte(nil), pic...)
-	s.Image = ImageView{PNG: pic, Running: pic != nil, Via: r.via, Switched: r.switched, run: run}
+	s.Image = ImageView{PNG: pic, Running: pic != nil, Mode: mode, Via: r.via, Switched: r.switched, run: run}
+	if same {
+		// The same picture again (the other action, a retry, a new target
+		// language): keep its place and the result already on the card.
+		s.Image.Area, s.Image.Text, s.Image.OCR = at, text, ocr
+	}
 	defer s.changed()
 	if pic == nil {
+		// No picture (an empty clipboard): the subtitles may already have
+		// been paused for it, so finish the switch and let them resume,
+		// once the paused session has finished its last sentence.
+		if r.done != nil {
+			if r.ended == nil {
+				r.done()
+			} else {
+				s.work.Go(func() {
+					select {
+					case <-r.ended:
+						s.work.Post(r.done)
+					case <-s.work.ctx.Done():
+					}
+				})
+			}
+		}
 		return
 	}
 	ctx, cancel := context.WithCancel(s.work.ctx)
@@ -313,7 +401,11 @@ func (s *ImageService) translate(pic []byte, tgt string, terms []translate.Term,
 		stream := func(text string) {
 			s.work.Post(func() {
 				if s.Image.run == run && s.Image.Running && ctx.Err() == nil {
-					s.Image.Text = text
+					if mode == ImageOCR {
+						s.Image.OCR = text
+					} else {
+						s.Image.Text = text
+					}
 					s.changed()
 				}
 			})
@@ -323,15 +415,34 @@ func (s *ImageService) translate(pic []byte, tgt string, terms []translate.Term,
 		ctx := spent.count(ctx)
 		e, err := r.open(ctx)
 		var text string
-		if err == nil {
+		if err == nil && recognized != "" {
+			text, err = e.Translate(ctx, translate.Request{Tgt: tgt, Text: recognized, Written: true, Terms: terms}, stream)
+		} else if err == nil && mode == ImageOCR {
+			text, err = e.RecognizeImage(ctx, pic, stream)
+		} else if err == nil {
 			text, err = e.TranslateImage(ctx, pic, tgt, terms, stream)
 		}
 		cancelled := ctx.Err() != nil
 		s.work.Post(func() {
-			if s.Image.run != run || cancelled {
+			if s.Image.run != run {
 				return
 			}
-			s.Image.Text, s.Image.Err, s.Image.Running, s.Image.Via = text, err, false, via
+			if cancelled {
+				// Cancelled with this run still on the card (the subtitles
+				// were started by hand during a picture pause): clear
+				// Running and offer a retry, instead of leaving the card
+				// running forever and holding the model.
+				s.Image.Err, s.Image.ErrMode, s.Image.Running = ctx.Err(), mode, false
+				s.imageCancel = nil
+				s.changed()
+				return
+			}
+			if mode == ImageOCR {
+				s.Image.OCR = text
+			} else {
+				s.Image.Text = text
+			}
+			s.Image.Err, s.Image.ErrMode, s.Image.Running, s.Image.Via = err, mode, false, via
 			s.imageCancel = nil
 			if err != nil {
 				log.Println("image:", via, err)
@@ -408,7 +519,10 @@ const (
 	prepareWait      = 2 * time.Minute
 )
 
-func (c *Core) SelectImage(shown func()) {
+func (c *Core) SelectImage(shown func()) { c.SelectImageMode(shown, ImageTranslate) }
+
+// SelectImageMode lets the user pick a region and runs mode on it.
+func (c *Core) SelectImageMode(shown func(), mode ImageMode) {
 	c.ImageService.selectImage(func(pic []byte, at image.Rectangle, err error) {
 		switch {
 		case errors.Is(err, context.Canceled):
@@ -417,7 +531,7 @@ func (c *Core) SelectImage(shown func()) {
 			c.screenCheckedAt = time.Time{}
 			c.CheckScreen()
 		default:
-			c.TranslateImage(pic)
+			c.runImage(pic, false, mode)
 			c.Image.Area = at
 			shown()
 		}

@@ -43,17 +43,27 @@ func (s *Shell) OpenPanel() {
 	p.OnResize(func() { _, s.panelHeight = p.ContentSize() })
 }
 
-func (s *Shell) TranslateImage() {
+func (s *Shell) TranslateImage() { s.openPicture(core.ImageTranslate) }
+
+// RecognizeImage picks a region (or takes the clipboard picture) and
+// recognizes its text.
+func (s *Shell) RecognizeImage() { s.openPicture(core.ImageOCR) }
+
+func (s *Shell) openPicture(mode core.ImageMode) {
 	k := s.core
 	if k.CanSelect() {
 		if s.image != nil {
 			s.image.Close()
 		}
 		s.ClosePanel()
-		k.SelectImage(s.showImage)
+		k.SelectImageMode(s.showImage, mode)
 		return
 	}
-	k.TranslateImage(mygo.Clipboard.ReadImage())
+	if mode == core.ImageOCR {
+		k.RecognizeImage(mygo.Clipboard.ReadImage())
+	} else {
+		k.TranslateImage(mygo.Clipboard.ReadImage())
+	}
 	s.showImage()
 }
 
@@ -189,6 +199,14 @@ func (s *Shell) SetImageShortcut(acc string) error {
 	return bind(&s.imageShortcut, acc, locales.ImageShortcut(), func() {
 		if !s.core.Press(core.PictureShortcut) {
 			s.TranslateImage()
+		}
+	})
+}
+
+func (s *Shell) SetOCRShortcut(acc string) error {
+	return bind(&s.ocrShortcut, acc, locales.OcrShortcut(), func() {
+		if !s.core.Press(core.OCRShortcut) {
+			s.RecognizeImage()
 		}
 	})
 }

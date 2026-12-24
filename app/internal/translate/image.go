@@ -63,13 +63,32 @@ func (e *Endpoint) TranslateImage(ctx context.Context, pic []byte, tgt string, t
 		{"type": "text", "text": e.format().image(tgt, terms)},
 	}
 	body := e.request([]message{{"user", parts}}, 0, 2048)
-	s, err := e.readImage(ctx, body, onDelta)
+	s, err := e.readImage(ctx, body, onDelta, true)
 	return Dedupe(s), err
 }
 
-func (e *Endpoint) readImage(ctx context.Context, body chatRequest, onDelta func(string)) (string, error) {
+// RecognizeImage reads the text in the picture verbatim, keeping its line
+// breaks and order, without translating it.
+func (e *Endpoint) RecognizeImage(ctx context.Context, pic []byte, onDelta func(string)) (string, error) {
+	if !e.format().ReadsPictures() {
+		return "", ErrNoPictures
+	}
+	pic, err := fit(pic, cmp.Or(e.ImageSide, MaxSide))
+	if err != nil {
+		return "", err
+	}
+	parts := []map[string]any{
+		{"type": "image_url", "image_url": map[string]string{"url": "data:image/png;base64," + base64.StdEncoding.EncodeToString(pic)}},
+		{"type": "text", "text": e.format().ocr()},
+	}
+	body := e.request([]message{{"user", parts}}, 0, 2048)
+	// No Dedupe: repeated lines are part of the text as written.
+	return e.readImage(ctx, body, onDelta, false)
+}
+
+func (e *Endpoint) readImage(ctx context.Context, body chatRequest, onDelta func(string), dedupe bool) (string, error) {
 	if e.ImageWait <= 0 {
-		return e.readOne(ctx, body, nil, onDelta)
+		return e.readOne(ctx, body, nil, onDelta, dedupe)
 	}
 	reused := e.pictureClient()
 	var fresh *http.Client
@@ -82,27 +101,34 @@ func (e *Endpoint) readImage(ctx context.Context, body chatRequest, onDelta func
 	defer stalled.Stop()
 	return hedge(ctx, e.ImageWait, stalled.C, onDelta, func(ctx context.Context, n attempt, onDelta func(string)) (string, error) {
 		if n == first {
-			return e.readOne(ctx, body, reused, onDelta)
+			return e.readOne(ctx, body, reused, onDelta, dedupe)
 		}
 		fresh = e.anew(imageTimeout)
-		return e.readOne(ctx, body, fresh, onDelta)
+		return e.readOne(ctx, body, fresh, onDelta, dedupe)
 	})
 }
 
-func (e *Endpoint) readOne(ctx context.Context, body chatRequest, client *http.Client, onDelta func(string)) (string, error) {
+func (e *Endpoint) readOne(ctx context.Context, body chatRequest, client *http.Client, onDelta func(string), dedupe bool) (string, error) {
 	ctx, cancel := context.WithCancelCause(ctx)
 	defer cancel(nil)
-	s, _, err := e.complete(ctx, body, client, imageTimeout, func(s string) {
-		if looping(s) {
+	s, cut, err := e.complete(ctx, body, client, imageTimeout, func(s string) {
+		// Looping detection is for translation only (dedupe): recognized
+		// text may legitimately repeat a line, as in logs and tables, and
+		// must not be cut short as if the model were repeating itself.
+		if dedupe && looping(s) {
 			cancel(errLooping)
 		} else if onDelta != nil {
-			onDelta(Dedupe(s))
+			if dedupe {
+				s = Dedupe(s)
+			}
+			onDelta(s)
 		}
 	})
 	if err != nil && errors.Is(context.Cause(ctx), errLooping) {
 		err = nil
 	}
-	return s, err
+	// A reply cut off at max_tokens says so, instead of ending silently.
+	return unfinished(s, cut, err)
 }
 
 func (e *Endpoint) anew(timeout time.Duration) *http.Client {
@@ -141,6 +167,14 @@ func looping(s string) bool {
 		}
 	}
 	return false
+}
+
+func chatOCRPrompt() string {
+	return "Transcribe all the text in the image exactly as written, in its original language. Keep the line breaks and reading order. Output only the text, with no translation and no explanation. If there is no text, output nothing."
+}
+
+func indexOCRPrompt() string {
+	return "请逐字抄录图片中的全部文本，保持原文语言、换行和阅读顺序。只输出原文，不要翻译，不要有任何额外说明。图片中没有文本时不要输出任何内容。"
 }
 
 func chatImagePrompt(tgt string, terms []Term) string {

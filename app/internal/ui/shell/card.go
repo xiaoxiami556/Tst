@@ -5,6 +5,11 @@ import (
 	"image"
 	_ "image/png"
 	"math"
+	"os"
+	"path/filepath"
+	"slices"
+	"strings"
+	"time"
 
 	"github.com/egoist/mygo"
 	"github.com/egoist/mygo/ui"
@@ -37,7 +42,9 @@ func (s *Shell) showImage() {
 	x, y, _ := cardPlace(at, centered, w, h, work)
 	var card *mygo.Window
 	d := imagecard.New(s.core, func() { card.Close() }, s.TranslateImage)
-	d.Peek = func() { s.peek(card) }
+	d.Peek = func() { s.pinPicture(card) }
+	d.CopyPicture = func() error { return mygo.Clipboard.WriteImage(s.core.Image.PNG) }
+	d.SavePicture = s.savePicture
 	card = mygo.NewWindow(mygo.WindowOptions{Title: locales.ImageTitle(), Position: &mygo.Point{X: x, Y: y}, Width: w, Height: h,
 		MinWidth: imagecard.MinWidth, MinHeight: imagecard.MinHeight,
 		UseContentSize: true, Panel: true, Transparent: shared.PanelsSquare, CornerRadius: shared.PanelRadius(), TitleBarStyle: mygo.TitleBarHidden, HideWindowButtons: true,
@@ -53,9 +60,6 @@ func (s *Shell) showImage() {
 	card.OnClosed(func() {
 		if resized {
 			s.core.SetImageSize(w, h)
-		}
-		if s.picture != nil {
-			s.picture.Close()
 		}
 		if s.image == card {
 			s.image = nil
@@ -95,10 +99,10 @@ func (s *Shell) selected() (mygo.Rectangle, bool) {
 	return mygo.Rectangle{X: a.Min.X, Y: a.Min.Y, Width: a.Dx(), Height: a.Dy()}, !a.Empty()
 }
 
-func (s *Shell) peek(card *mygo.Window) {
-	if s.picture != nil {
-		s.picture.Close()
-	}
+// pinPicture pins the screenshot as an always-on-top floating window that
+// outlives the card; several can be pinned at once. Drag to move, resize by
+// its edges, the slider button cycles opacity.
+func (s *Shell) pinPicture(card *mygo.Window) {
 	png := s.core.Image.PNG
 	pic, _, err := image.DecodeConfig(bytes.NewReader(png))
 	if err != nil {
@@ -110,26 +114,69 @@ func (s *Shell) peek(card *mygo.Window) {
 	}
 	d := mygo.Screen.DisplayMatching(card.ContentBounds())
 	r := pictureBounds(pic.Width, pic.Height, d)
+	// Stagger repeats so a second pin is not hidden under the first.
+	r.X += 24 * (len(s.pins) % 5)
+	r.Y += 24 * (len(s.pins) % 5)
+	opacity := 1.0
 	var win *mygo.Window
-	win = mygo.NewWindow(mygo.WindowOptions{Title: locales.ImageTitle(), Position: &mygo.Point{X: r.X, Y: r.Y}, Width: r.Width, Height: r.Height,
-		MinWidth: 160, MinHeight: 100, UseContentSize: true, Panel: true, Transparent: shared.PanelsSquare, CornerRadius: shared.PanelRadius(), TitleBarStyle: mygo.TitleBarHidden,
+	win = mygo.NewWindow(mygo.WindowOptions{Title: locales.ImagePin(), Position: &mygo.Point{X: r.X, Y: r.Y}, Width: r.Width, Height: r.Height,
+		MinWidth: 120, MinHeight: 80, UseContentSize: true, Panel: true, AlwaysOnTop: true, Transparent: shared.PanelsSquare, CornerRadius: shared.PanelRadius(), TitleBarStyle: mygo.TitleBarHidden,
 		HideWindowButtons: true, DisableMinimize: true, DisableMaximize: true, DisableFullScreen: true,
 		Content: ui.View(func(c *ui.Context) {
 			c.Root().Background(kit.Colors(c).Paper)
 			pane := ui.Box(c).Fill().DragWindow()
 			pane.Children(func() {
 				ui.Image(c, bitmap).Fill().Fit(ui.Contain)
+				if kit.PictureClose(c, assets.Sliders, locales.ImageOpacity(), pane.Hovered()).Absolute().Top(kit.Space(2)).Right(kit.Space(11)).Clicked() {
+					switch opacity {
+					case 1:
+						opacity = .7
+					case .7:
+						opacity = .45
+					default:
+						opacity = 1
+					}
+					win.SetOpacity(opacity)
+				}
 				if kit.PictureClose(c, assets.Close, locales.Close(), pane.Hovered()).Absolute().Top(kit.Space(2)).Right(kit.Space(2)).Clicked() {
 					win.Close()
 				}
 			})
 		})})
-	s.picture = win
+	s.pins = append(s.pins, win)
 	win.OnClosed(func() {
-		if s.picture == win {
-			s.picture = nil
-		}
+		s.pins = slices.DeleteFunc(s.pins, func(w *mygo.Window) bool { return w == win })
 	})
+}
+
+// savePicture asks where to keep the screenshot and writes it as PNG.
+// It reports false when the user cancels.
+func (s *Shell) savePicture() (bool, error) {
+	png := s.core.Image.PNG
+	if png == nil {
+		return false, nil
+	}
+	home, _ := os.UserHomeDir()
+	path, err := mygo.Dialog.Save(mygo.SaveDialogOptions{
+		Title:       locales.ImageSave(),
+		DefaultPath: filepath.Join(home, "Pictures", screenshotName(time.Now())),
+		Filters:     []mygo.FileFilter{{Name: "PNG", Extensions: []string{"png"}}},
+	})
+	if err != nil || path == "" {
+		return false, err
+	}
+	if !strings.HasSuffix(strings.ToLower(path), ".png") {
+		path += ".png"
+	}
+	return true, writePNG(path, png)
+}
+
+func screenshotName(t time.Time) string {
+	return "Tst-" + t.Format("20060102-150405") + ".png"
+}
+
+func writePNG(path string, png []byte) error {
+	return os.WriteFile(path, png, 0o644)
 }
 
 func pictureBounds(w, h int, d mygo.Display) mygo.Rectangle {

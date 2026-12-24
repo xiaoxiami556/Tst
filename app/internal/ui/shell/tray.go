@@ -27,6 +27,8 @@ func (s *Shell) trayMenu() *mygo.Menu {
 		toggle,
 		&mygo.MenuItem{Label: locales.TranslateScreen(), Accelerator: k.Preferences().ImageShortcut,
 			Click: func(*mygo.MenuItem, *mygo.Window) { s.TranslateImage() }},
+		&mygo.MenuItem{Label: locales.ImageRecognize(), Accelerator: k.Preferences().OCRShortcut,
+			Click: func(*mygo.MenuItem, *mygo.Window) { s.RecognizeImage() }},
 		&mygo.MenuItem{Label: locales.TabEmail(), Accelerator: k.Preferences().EmailShortcut,
 			Click: func(*mygo.MenuItem, *mygo.Window) { s.ShowSettingsPage(shared.PageEmail) }},
 		mygo.Separator(),

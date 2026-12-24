@@ -561,24 +561,22 @@ func TestServerVision(t *testing.T) {
 	if m.Status("local-2b").State != Ready {
 		t.Skip("the 2B model is not downloaded")
 	}
-	s := NewServer(bin, nil)
+	s := NewServer(bin, nil, WithProjectors(m.ProjectorOf))
 	defer s.Stop()
 	model := m.Path("local-2b")
 	url, err := s.Ensure(context.Background(), model)
 	if err != nil {
 		t.Fatal(err)
 	}
-	s.projectorOf = m.ProjectorOf
-	if slices.Contains(s.cur.cmd.Args, "--mmproj") {
-		t.Errorf("translating only: args %q", s.cur.cmd.Args)
-	}
-	again, err := s.EnsureProjector(context.Background(), model)
-	if err != nil || again != url {
-		t.Fatalf("with vision: %s, %v; was %s", again, err, url)
-	}
+	// Translating only still loads the projector, so pictures share this
+	// server instead of restarting it.
 	p := s.cur
 	if p.vision != m.ProjectorOf(model) || !slices.Contains(p.cmd.Args, "--mmproj") {
-		t.Errorf("args %q", p.cmd.Args)
+		t.Errorf("translating only: args %q", p.cmd.Args)
+	}
+	again, err := s.EnsureProjector(context.Background(), model)
+	if err != nil || again != url || s.cur != p {
+		t.Fatalf("with vision: %s, %v, restarted %v; was %s", again, err, s.cur != p, url)
 	}
 	if again, err := s.Ensure(context.Background(), model); err != nil || again != url || s.cur != p {
 		t.Errorf("translating again: %s, %v; restarted %v", again, err, s.cur != p)

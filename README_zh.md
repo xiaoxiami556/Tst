@@ -9,7 +9,7 @@ Tst 是 [Tomoru](https://github.com/ACAne0320/Tomoru) 的 GPL-3.0-or-later 分�
 - **本机或云端，自己决定**：语音识别和翻译都可以完全在本机离线运行，也可以使用云端服务。选择本地时，声音和文字不会离开你的电脑；选择云端时，数据只会发送给你所选的云端服务。
 - **抢先翻译**：不等对方把整句话说完，先实时显示前半句的大意，说完后再更新为完整译文，看直播不用干等。
 - **翻译场景和专名对照表**：语音识别容易把角色或招式听成近音词（比如把「ニンフィア（仙子伊布）」听成「インフィア」、把「メテオ（陨石）」听成「メデオ」），翻译模型也常把名字按字面硬翻（比如把「クラウド（克劳德）」译成「云」）。你可以按常看的番剧、主播或游戏建「场景」词表，不仅保证译名统一，连识别听错的原文字幕也会一起改对；接上你自己的对话 API，还能从字幕记录里学到新名字。
-- **顺手翻译屏幕上的文字**：遇到没配音的游戏对话框、视频里的招牌或直播间弹幕，按 `⌥⇧S`（Windows 和 Linux 为 `Alt+Shift+S`）直接框选屏幕，或先截图再按快捷键，就能看到译文。在 macOS、Windows，以及 GNOME、KDE Plasma 或 X11 下的 Linux 上，还可以打开划词翻译：在浏览器、PDF 或游戏 Wiki 里选中文字，点旁边出现的按钮就行。
+- **顺手翻译屏幕上的文字**：遇到没配音的游戏对话框、视频里的招牌或直播间弹幕，按 `⌥⇧S`（Windows 和 Linux 为 `Alt+Shift+S`）直接框选屏幕，或先截图再按快捷键，就能看到译文。同一张卡片还能逐字识别原文（`Alt+Shift+O` 直接识别）、复制或保存截图、把截图钉在最上层。在 macOS、Windows，以及 GNOME、KDE Plasma 或 X11 下的 Linux 上，还可以打开划词翻译：在浏览器、PDF 或游戏 Wiki 里选中文字，点旁边出现的按钮就行。
 - 界面支持简体中文、繁体中文、英文、日文和韩文；支持浅色和深色外观。
 
 ## 下载
@@ -22,7 +22,7 @@ Tst 是 [Tomoru](https://github.com/ACAne0320/Tomoru) 的 GPL-3.0-or-later 分�
 
 ### 安装包
 
-从 [Releases](https://github.com/miuni/Tst/releases) 下载最新版本，安装后会自动更新。
+从 [Releases](https://github.com/xiaoxiami556/Tst/releases) 下载最新版本，安装后会自动更新。
 
 - **macOS**：打开 `.dmg` 并将 Tst 拖入「应用程序」。首次打开若提示无法验证（尚未经 Apple 公证），前往 系统设置 › 隐私与安全性，点击 **仍要打开**。
 - **Windows**：运行安装程序。若 SmartScreen 警告，点击 **更多信息** › **仍要运行**。
@@ -34,12 +34,12 @@ Tst 是 [Tomoru](https://github.com/ACAne0320/Tomoru) 的 GPL-3.0-or-later 分�
 
 ```sh
 # macOS 和 Linux
-curl -fsSL https://github.com/miuni/Tst/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/xiaoxiami556/Tst/releases/latest/download/install.sh | sh
 ```
 
 ```powershell
 # Windows（PowerShell）
-irm https://github.com/miuni/Tst/releases/latest/download/install.ps1 | iex
+irm https://github.com/xiaoxiami556/Tst/releases/latest/download/install.ps1 | iex
 ```
 
 ## 隐私

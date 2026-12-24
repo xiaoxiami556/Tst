@@ -2,6 +2,7 @@ package core
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -485,5 +486,216 @@ func TestImageForceSwitchOnce(t *testing.T) {
 	}
 	if c.Prefs.ImageSwitchesModel() {
 		t.Error("the one-off switch turned the setting on")
+	}
+}
+
+func recognizePicture(t *testing.T, c *Core, f *fake) ImageView {
+	t.Helper()
+	c.RecognizeImage(picture())
+	for deadline := time.Now().Add(2 * time.Second); c.Image.Running; {
+		if time.Now().After(deadline) {
+			t.Fatalf("still recognizing: %+v", c.Image)
+		}
+		f.flush(t, 1)
+	}
+	return c.Image
+}
+
+func TestRecognizeLocalFirst(t *testing.T) {
+	var cloudAsked atomic.Int32
+	cloud := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		cloudAsked.Add(1)
+		fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{\"content\":\"云端原文\"}}]}\n\n")
+	}))
+	defer cloud.Close()
+	var prompts []string
+	local := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		prompts = append(prompts, string(b))
+		answer := "クラウド：行くぞ。"
+		if !strings.Contains(string(b), "逐字抄录") {
+			answer = "克劳德：走吧。"
+		}
+		fmt.Fprintf(w, "data: {\"choices\":[{\"delta\":{\"content\":%q}}]}\n\n", answer)
+	}))
+	defer local.Close()
+	c, f, m, srv, _ := engineCore(t)
+	c.EngineService.imageCloud = func() *translate.Endpoint {
+		return &translate.Endpoint{URL: cloud.URL, Model: "m", Format: translate.Index}
+	}
+	c.Prefs.Onboarded = true
+	srv.url = local.URL
+
+	// No local vision model ready: OCR must not quietly go to the cloud.
+	c.SetEngine("cloud")
+	if im := recognizePicture(t, c, f); !errors.Is(im.Err, ErrNoLocalVision) || cloudAsked.Load() != 0 || im.Mode != ImageOCR {
+		t.Errorf("no local model: %+v, cloud asked %d", im, cloudAsked.Load())
+	}
+	// Explicitly choosing the cloud is honored.
+	c.SetImageEngine("cloud")
+	if im := recognizePicture(t, c, f); im.Via != "cloud" || im.OCR != "云端原文" || cloudAsked.Load() != 1 {
+		t.Errorf("cloud chosen: %+v, cloud asked %d", im, cloudAsked.Load())
+	}
+	// A ready local vision model wins without an explicit choice.
+	c.Prefs.ImageMT, c.Prefs.ImageMTChosen = "cloud", false
+	m.ready["local-2b"] = true
+	if im := recognizePicture(t, c, f); im.Via != "local-2b" || im.OCR != "クラウド：行くぞ。" || cloudAsked.Load() != 1 {
+		t.Errorf("local ready: %+v, cloud asked %d", im, cloudAsked.Load())
+	}
+	// Translating the recognized text feeds the text itself, on the same
+	// engine, and keeps the recognized text on the card.
+	c.TranslateRecognized()
+	for deadline := time.Now().Add(2 * time.Second); c.Image.Running; {
+		if time.Now().After(deadline) {
+			t.Fatalf("still translating recognized: %+v", c.Image)
+		}
+		f.flush(t, 1)
+	}
+	if c.Image.Mode != ImageTranslate || c.Image.Text != "克劳德：走吧。" || c.Image.OCR != "クラウド：行くぞ。" {
+		t.Errorf("translated recognized: %+v", c.Image)
+	}
+	if last := prompts[len(prompts)-1]; !strings.Contains(last, "クラウド：行くぞ。") || strings.Contains(last, "image_url") {
+		t.Errorf("recognized text not fed as text: %s", last)
+	}
+}
+
+// An empty clipboard (no picture) must not leave the subtitles paused:
+// they were stopped for a picture that never arrived.
+func TestImageNoPictureRestoresSubtitles(t *testing.T) {
+	local := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{\"content\":\"本地\"}}]}\n\n")
+	}))
+	defer local.Close()
+	c, f, m, srv, _ := engineCore(t)
+	c.Prefs.Onboarded = true
+	srv.url = local.URL
+	m.ready["hy-mt3-1.8b"], m.ready["local-2b"] = true, true
+	c.SetEngine("hy-mt3-1.8b")
+	c.SetImageEngine("local-2b")
+	c.Start()
+	f.flush(t, 1)
+	for _, run := range []func([]byte){c.TranslateImage, c.RecognizeImage} {
+		sessions := len(f.sessions)
+		run(nil)
+		f.until(t, func() bool { return c.Running && len(f.sessions) > sessions })
+		if c.Image.PNG != nil || c.Image.Running {
+			t.Errorf("no picture: %+v", c.Image)
+		}
+		if !c.Running {
+			t.Error("subtitles not restored after no picture")
+		}
+	}
+}
+
+// A stale picture engine id errors; it never quietly becomes the cloud.
+func TestImageUnknownEngineNeverCloud(t *testing.T) {
+	var cloudAsked atomic.Int32
+	cloud := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		cloudAsked.Add(1)
+		fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{\"content\":\"云端\"}}]}\n\n")
+	}))
+	defer cloud.Close()
+	c, f, _, _, _ := engineCore(t)
+	c.EngineService.imageCloud = func() *translate.Endpoint {
+		return &translate.Endpoint{URL: cloud.URL, Model: "m", Format: translate.Index}
+	}
+	c.Prefs.Onboarded = true
+	c.SetImageEngine("gone-engine")
+	if im := translatePicture(t, c, f); !errors.Is(im.Err, ErrNoEndpoint) || im.Via != "gone-engine" {
+		t.Errorf("unknown engine: %+v", im)
+	}
+	if im := recognizePicture(t, c, f); !errors.Is(im.Err, ErrNoEndpoint) || im.Via != "gone-engine" {
+		t.Errorf("unknown engine, OCR: %+v", im)
+	}
+	if cloudAsked.Load() != 0 {
+		t.Errorf("the cloud was asked %d times for an unknown engine", cloudAsked.Load())
+	}
+}
+
+// Starting the subtitles by hand during a picture pause cancels the
+// picture and clears its Running, instead of leaving the card running
+// (and holding the model) forever.
+func TestImageManualStartClearsRunning(t *testing.T) {
+	var asked atomic.Bool
+	slow := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		io.Copy(io.Discard, r.Body)
+		asked.Store(true)
+		<-r.Context().Done()
+	}))
+	defer slow.Close()
+	c, f, m, srv, _ := engineCore(t)
+	c.Prefs.Onboarded = true
+	srv.url = slow.URL
+	m.ready["hy-mt3-1.8b"], m.ready["local-2b"] = true, true
+	c.SetEngine("hy-mt3-1.8b")
+	c.SetImageEngine("local-2b")
+	c.Start()
+	f.flush(t, 1)
+	c.TranslateImage(picture())
+	f.until(t, asked.Load)
+	if c.Running || !c.Image.Running {
+		t.Fatalf("paused for the picture: subtitles %v, image %+v", c.Running, c.Image)
+	}
+	c.Start()
+	f.until(t, func() bool { return c.Running && !c.Image.Running })
+	if !errors.Is(c.Image.Err, context.Canceled) || c.Image.ErrMode != ImageTranslate {
+		t.Errorf("cancelled picture: %+v", c.Image)
+	}
+}
+
+// Switching mode while a run is in flight starts the target mode (the
+// old run is cancelled), rather than relabelling the running job.
+func TestSwitchImageModeWhileRunning(t *testing.T) {
+	asked := make(chan struct{})
+	var once atomic.Bool
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		if strings.Contains(string(b), "逐字抄录") {
+			fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{\"content\":\"原文\"}}]}\n\n")
+			return
+		}
+		if once.CompareAndSwap(false, true) {
+			close(asked)
+		}
+		<-r.Context().Done()
+	}))
+	defer srv.Close()
+	c, f := newCore(t)
+	c.ImageService.endpoint = &translate.Endpoint{URL: srv.URL, Model: "m", Format: translate.Index}
+	c.TranslateImage(picture())
+	<-asked
+	c.SwitchImageMode(ImageOCR)
+	if c.Image.Mode != ImageOCR || !c.Image.Running {
+		t.Fatalf("switched while running: %+v", c.Image)
+	}
+	f.until(t, func() bool { return !c.Image.Running })
+	if c.Image.OCR != "原文" || c.Image.Err != nil || c.Image.Mode != ImageOCR {
+		t.Errorf("recognized after switching: %+v", c.Image)
+	}
+}
+
+// One mode's error stays bound to that mode when the card switches away.
+func TestImageErrorBoundToMode(t *testing.T) {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		b, _ := io.ReadAll(r.Body)
+		if strings.Contains(string(b), "逐字抄录") {
+			http.Error(w, "boom", http.StatusInternalServerError)
+			return
+		}
+		fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{\"content\":\"译文\"}}]}\n\n")
+	}))
+	defer srv.Close()
+	c, f := newCore(t)
+	c.ImageService.endpoint = &translate.Endpoint{URL: srv.URL, Model: "m", Format: translate.Index}
+	c.TranslateImage(picture())
+	f.until(t, func() bool { return !c.Image.Running && c.Image.Text == "译文" })
+	c.SwitchImageMode(ImageOCR)
+	f.until(t, func() bool { return !c.Image.Running && c.Image.Err != nil })
+	if c.Image.ErrMode != ImageOCR {
+		t.Fatalf("OCR error bound to %v: %+v", c.Image.ErrMode, c.Image)
+	}
+	c.SwitchImageMode(ImageTranslate)
+	if c.Image.Mode != ImageTranslate || c.Image.Text != "译文" || c.Image.ErrMode != ImageOCR {
+		t.Errorf("back to the translation: %+v", c.Image)
 	}
 }

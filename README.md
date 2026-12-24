@@ -22,7 +22,9 @@ Tst is a GPL-3.0-or-later fork of [Tomoru](https://github.com/ACAne0320/Tomoru),
   your own chat API, Tst can learn new names from your subtitle history.
 - **Translate text on screen too**: unvoiced game dialogue, signs in a video, stream chat. Press
   `⌥⇧S` (`Alt+Shift+S` on Windows and Linux) and select part of the screen, or take a screenshot first and
-  press the shortcut, and the translation shows up. On macOS, Windows, and Linux with GNOME, KDE
+  press the shortcut, and the translation shows up. The same card can recognize the text verbatim
+  (`Alt+Shift+O` goes straight to recognition), copy or save the screenshot, or pin it on top.
+  On macOS, Windows, and Linux with GNOME, KDE
   Plasma or X11, you can also turn on selection translation: select text in a browser, a PDF or a
   game wiki, and click the button that appears next to it.
 - In English, Simplified and Traditional Chinese, Japanese and Korean, light and dark.
@@ -37,7 +39,7 @@ Tst is a GPL-3.0-or-later fork of [Tomoru](https://github.com/ACAne0320/Tomoru),
 
 ### Install from Releases
 
-Download the latest installer from [Releases](https://github.com/miuni/Tst/releases). Tst updates itself after installation.
+Download the latest installer from [Releases](https://github.com/xiaoxiami556/Tst/releases). Tst updates itself after installation.
 
 - **macOS**: Open the `.dmg` and drag Tst to Applications. On first launch, allow it in System Settings › Privacy & Security › **Open Anyway** (not yet notarized by Apple).
 - **Windows**: Run the setup installer. When SmartScreen warns, click **More info**, then **Run anyway**.
@@ -49,12 +51,12 @@ Downloads, verifies, and installs the latest version (no first-launch warning on
 
 ```sh
 # macOS and Linux
-curl -fsSL https://github.com/miuni/Tst/releases/latest/download/install.sh | sh
+curl -fsSL https://github.com/xiaoxiami556/Tst/releases/latest/download/install.sh | sh
 ```
 
 ```powershell
 # Windows (PowerShell)
-irm https://github.com/miuni/Tst/releases/latest/download/install.ps1 | iex
+irm https://github.com/xiaoxiami556/Tst/releases/latest/download/install.ps1 | iex
 ```
 
 ## Privacy

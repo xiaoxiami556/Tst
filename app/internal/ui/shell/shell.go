@@ -24,10 +24,11 @@ type Shell struct {
 	shortcut      string
 	imageShortcut string
 	emailShortcut string
+	ocrShortcut   string
 
 	panel    *mygo.Window
 	image    *mygo.Window
-	picture  *mygo.Window
+	pins     []*mygo.Window
 	settings *mygo.Window
 	pages    *settings.Settings
 	guide    *mygo.Window
@@ -62,6 +63,9 @@ func New(k *core.Core) *Shell {
 	}
 	if err := s.SetEmailShortcut(k.Preferences().EmailShortcut); err != nil {
 		log.Println("email shortcut:", err)
+	}
+	if err := s.SetOCRShortcut(k.Preferences().OCRShortcut); err != nil {
+		log.Println("ocr shortcut:", err)
 	}
 	k.CheckScreen()
 	k.CheckSelectionAccess()

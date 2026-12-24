@@ -59,3 +59,29 @@ func TestShortcutCaps(t *testing.T) {
 		t.Errorf("F5: %v", got)
 	}
 }
+
+// Re-recording the keys already shown registers them again, so a
+// shortcut whose registration failed before can recover once free.
+func TestShortcutFieldReregistersSameKeys(t *testing.T) {
+	var registered, changed []string
+	r := &ShortcutRecorder{}
+	view := func(c *ui.Context) {
+		Paper(c)
+		ui.Column(c).Fill().Background(Colors(c).Paper).Padding(Space(4)).Children(func() {
+			ShortcutField(c, "Alt+Shift+T", nil, "Start", func(keys string) error {
+				registered = append(registered, keys)
+				return nil
+			}, func(keys string) { changed = append(changed, keys) }, r)
+		})
+	}
+	tt := ui.NewTester(view, 340, 120)
+	tt.Frame()
+	if err := tt.Click("T"); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	tt.Key(ui.Alt|ui.Shift, ui.KeyT)
+	if len(registered) != 1 || registered[0] != "Alt+Shift+T" || len(changed) != 1 || changed[0] != "Alt+Shift+T" {
+		t.Errorf("same keys again: registered %q, changed %q", registered, changed)
+	}
+}

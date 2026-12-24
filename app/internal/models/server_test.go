@@ -10,6 +10,8 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -229,7 +231,7 @@ func TestWarm(t *testing.T) {
 			json.NewDecoder(r.Body).Decode(&got)
 			w.Write([]byte(`{"choices":[]}`))
 		}))
-		p := &process{url: srv.URL, vision: vision, done: make(chan struct{})}
+		p := &process{url: srv.URL, vision: vision, warmPicture: vision != "", done: make(chan struct{})}
 		if err := p.warm(warmChat); err != nil {
 			t.Fatal(err)
 		}
@@ -264,5 +266,121 @@ func TestWarmExit(t *testing.T) {
 		}
 	case <-time.After(time.Second):
 		t.Fatal("exit did not stop warming")
+	}
+}
+
+// fakeLlama is a stand-in llama-server: it logs each start's arguments,
+// serves health, identity and chat, and exits at once when asked to load
+// a projector while FAKE_LLAMA_FAIL_VISION is set.
+func fakeLlama(t *testing.T) (bin, log string) {
+	t.Helper()
+	if runtime.GOOS == "windows" {
+		t.Skip("the fake server is a python script")
+	}
+	log = filepath.Join(t.TempDir(), "starts")
+	t.Setenv("FAKE_LLAMA_LOG", log)
+	bin = filepath.Join(t.TempDir(), "llama-server")
+	script := `#!/usr/bin/env python3
+import json, os, sys
+from http.server import BaseHTTPRequestHandler, HTTPServer
+args = sys.argv[1:]
+with open(os.environ["FAKE_LLAMA_LOG"], "a") as f:
+    f.write(" ".join(args) + "\n")
+if "--mmproj" in args and os.environ.get("FAKE_LLAMA_FAIL_VISION"):
+    sys.exit(3)
+model = os.path.basename(args[args.index("-m") + 1])
+port = int(args[args.index("--port") + 1])
+class H(BaseHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+    def reply(self, body):
+        b = body.encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Length", str(len(b)))
+        self.end_headers()
+        self.wfile.write(b)
+    def do_GET(self):
+        if self.path == "/v1/models":
+            self.reply(json.dumps({"data": [{"id": model}]}))
+        else:
+            self.reply("{}")
+    def do_POST(self):
+        self.rfile.read(int(self.headers.get("Content-Length", 0)))
+        self.reply(json.dumps({"choices": [{"message": {"content": "ok"}}]}))
+HTTPServer(("127.0.0.1", port), H).serve_forever()
+`
+	if err := os.WriteFile(bin, []byte(script), 0700); err != nil {
+		t.Fatal(err)
+	}
+	return bin, log
+}
+
+func starts(t *testing.T, log string) []string {
+	t.Helper()
+	b, err := os.ReadFile(log)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return strings.Split(strings.TrimSpace(string(b)), "\n")
+}
+
+// A vision-capable model starts with its projector even for text, so a
+// later picture request shares the running server instead of restarting
+// it and killing the text requests in flight.
+func TestEnsureSharesProjector(t *testing.T) {
+	bin, log := fakeLlama(t)
+	s := NewServer(bin, nil, WithProjectors(func(string) string { return "mmproj.gguf" }))
+	defer s.Stop()
+	url, err := s.Ensure(context.Background(), "model.gguf")
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := s.cur
+	if p.vision != "mmproj.gguf" || !slices.Contains(p.cmd.Args, "--mmproj") {
+		t.Errorf("text start without the projector: args %q", p.cmd.Args)
+	}
+	if p.warmPicture {
+		t.Error("a text start warmed with a picture")
+	}
+	again, err := s.EnsureProjector(context.Background(), "model.gguf")
+	if err != nil || again != url || s.cur != p {
+		t.Errorf("picture request restarted the server: %s, %v, restarted %v", again, err, s.cur != p)
+	}
+	if got := starts(t, log); len(got) != 1 {
+		t.Errorf("%d starts, want one shared server: %q", len(got), got)
+	}
+	s.Stop()
+	if _, err := s.EnsureProjector(context.Background(), "model.gguf"); err != nil {
+		t.Fatal(err)
+	}
+	if !s.cur.warmPicture {
+		t.Error("a picture start did not warm with a picture")
+	}
+}
+
+// If the projector takes the server down while starting for text, text
+// retries without it, and a later picture request fails instead of
+// restarting the server under the text requests it is serving.
+func TestProjectorFailureFallsBackToText(t *testing.T) {
+	bin, log := fakeLlama(t)
+	t.Setenv("FAKE_LLAMA_FAIL_VISION", "1")
+	s := NewServer(bin, nil, WithProjectors(func(string) string { return "mmproj.gguf" }))
+	defer s.Stop()
+	if _, err := s.Ensure(context.Background(), "model.gguf"); err != nil {
+		t.Fatalf("text with a broken projector: %v", err)
+	}
+	p := s.cur
+	if p.vision != "" {
+		t.Errorf("fallback still claims vision %q", p.vision)
+	}
+	if _, err := s.EnsureProjector(context.Background(), "model.gguf"); !errors.Is(err, errNoVision) {
+		t.Errorf("picture after the projector failed: %v", err)
+	}
+	if s.cur != p {
+		t.Error("the picture request restarted the text server")
+	}
+	if got := starts(t, log); len(got) != 2 {
+		t.Errorf("%d starts, want the failed vision start and the text retry: %q", len(got), got)
 	}
 }

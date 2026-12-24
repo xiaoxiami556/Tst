@@ -2121,6 +2121,66 @@
   "@imageZoomIn": {
     "description": "The tooltip of the picture's thumbnail on its card: clicked, the picture shows whole, as large as it was on the screen."
   },
+  "imageTranslateAction": "Translate",
+  "@imageTranslateAction": {
+    "description": "Picture card / screenshot text recognition."
+  },
+  "imageRecognize": "Recognize text",
+  "@imageRecognize": {
+    "description": "Picture card / screenshot text recognition."
+  },
+  "imageRecognizing": "Recognizing…",
+  "@imageRecognizing": {
+    "description": "Picture card / screenshot text recognition."
+  },
+  "imageOCRFailed": "Couldn't recognize text in this picture. Try again in a moment.",
+  "@imageOCRFailed": {
+    "description": "Picture card / screenshot text recognition."
+  },
+  "imageOCRNoText": "No text came back: the picture may have none.",
+  "@imageOCRNoText": {
+    "description": "Picture card / screenshot text recognition."
+  },
+  "imageCopyPicture": "Copy picture",
+  "@imageCopyPicture": {
+    "description": "Picture card / screenshot text recognition."
+  },
+  "imageCopiedPicture": "Picture copied",
+  "@imageCopiedPicture": {
+    "description": "Picture card / screenshot text recognition."
+  },
+  "imageSave": "Save picture",
+  "@imageSave": {
+    "description": "Picture card / screenshot text recognition."
+  },
+  "imageSaved": "Saved",
+  "@imageSaved": {
+    "description": "Picture card / screenshot text recognition."
+  },
+  "imageSaveFailed": "Couldn't save",
+  "@imageSaveFailed": {
+    "description": "Picture card / screenshot text recognition."
+  },
+  "imagePin": "Pin",
+  "@imagePin": {
+    "description": "Picture card / screenshot text recognition."
+  },
+  "imageTranslateRecognized": "Translate this text",
+  "@imageTranslateRecognized": {
+    "description": "Picture card / screenshot text recognition."
+  },
+  "imageCopyText": "Copy text",
+  "@imageCopyText": {
+    "description": "Picture card / screenshot text recognition."
+  },
+  "ocrShortcut": "Screenshot text recognition",
+  "@ocrShortcut": {
+    "description": "Picture card / screenshot text recognition."
+  },
+  "imageOpacity": "Opacity",
+  "@imageOpacity": {
+    "description": "Picture card / screenshot text recognition."
+  },
   "copy": "Copy",
   "@copy": {
     "description": "Button that copies the translation."

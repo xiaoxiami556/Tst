@@ -43,6 +43,7 @@ type Format struct {
 	Name          string
 	prompt        func(Request) []message
 	image         func(tgt string, terms []Term) string
+	ocr           func() string
 	temperature   float64
 	askNoThinking bool
 }
@@ -52,11 +53,13 @@ var (
 		ID: "index", Name: "Index-Translate",
 		prompt: func(r Request) []message { return []message{{"user", indexPrompt(r)}} },
 		image:  indexImagePrompt,
+		ocr:    indexOCRPrompt,
 	}
 	Chat = &Format{
 		ID:            "chat",
 		prompt:        func(r Request) []message { return []message{{"system", chatSystem(r)}, {"user", r.Text}} },
 		image:         chatImagePrompt,
+		ocr:           chatOCRPrompt,
 		temperature:   0.2,
 		askNoThinking: true,
 	}

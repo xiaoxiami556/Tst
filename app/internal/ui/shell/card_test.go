@@ -1,7 +1,10 @@
 package shell
 
 import (
+	"os"
+	"path/filepath"
 	"testing"
+	"time"
 
 	"github.com/egoist/mygo"
 
@@ -52,5 +55,18 @@ func TestPictureBounds(t *testing.T) {
 	}
 	if r := pictureBounds(5120, 2880, d); r != (mygo.Rectangle{X: 72, Y: 98, Width: 1296, Height: 729}) {
 		t.Errorf("the whole screen: %+v", r)
+	}
+}
+
+func TestScreenshotSave(t *testing.T) {
+	if got := screenshotName(time.Date(2026, 12, 24, 16, 10, 5, 0, time.Local)); got != "Tst-20261224-161005.png" {
+		t.Errorf("name %q", got)
+	}
+	path := filepath.Join(t.TempDir(), "shot.png")
+	if err := writePNG(path, []byte("png-bytes")); err != nil {
+		t.Fatal(err)
+	}
+	if b, err := os.ReadFile(path); err != nil || string(b) != "png-bytes" {
+		t.Errorf("written %q, %v", b, err)
 	}
 }

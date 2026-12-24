@@ -19,7 +19,7 @@ import (
 
 const (
 	Width, Height       = 440, 440
-	MinWidth, MinHeight = 340, 300
+	MinWidth, MinHeight = 340, 344
 )
 
 const (
@@ -30,7 +30,7 @@ const (
 const (
 	headHeight  = 44
 	footHeight  = 28
-	frameHeight = 16 + 3*12
+	frameHeight = 16 + 4*12 + 28 // gaps and the screenshot actions row
 	lineSpacing = 1.4
 	lineHeight  = kit.TextBody * lineSpacing
 	fitLines    = 4
@@ -52,11 +52,15 @@ type Card struct {
 	close func()
 	pick  func()
 
-	Peek func()
+	Peek        func()
+	CopyPicture func() error
+	SavePicture func() (bool, error)
 
 	pic    int
 	bitmap *ui.Bitmap
 	copied time.Time
+	note   string
+	noted  time.Time
 	md     markdown.Options
 	scroll ui.ScrollState
 }
@@ -82,6 +86,7 @@ func (d *Card) View(c *ui.Context) {
 			return
 		}
 		d.thumbnail(c)
+		d.actions(c)
 		ui.Column(c).Grow(1).Basis(0).MinHeight(0).Gap(kit.Space(3)).Children(func() { d.translation(c) })
 		d.foot(c)
 	})
@@ -167,24 +172,84 @@ func hint(hovered bool) float32 {
 	return .7
 }
 
+// actions is the screenshot toolbar: translate or recognize the picture,
+// copy it, save it, or pin it on top.
+func (d *Card) actions(c *ui.Context) {
+	k := d.core
+	mode := k.Image.Mode
+	kind := func(m core.ImageMode) kit.Kind {
+		if mode == m {
+			return kit.Primary
+		}
+		return kit.Plain
+	}
+	ui.Row(c).Gap(kit.Space(2)).AlignItems(ui.Center).Wrap().Children(func() {
+		if kit.Button(c, kind(core.ImageTranslate), kit.Small, assets.Languages, locales.ImageTranslateAction()).Clicked() && mode != core.ImageTranslate {
+			k.SwitchImageMode(core.ImageTranslate)
+		}
+		if kit.Button(c, kind(core.ImageOCR), kit.Small, assets.Scan, locales.ImageRecognize()).Clicked() && mode != core.ImageOCR {
+			k.SwitchImageMode(core.ImageOCR)
+		}
+		ui.Spacer(c)
+		if d.CopyPicture != nil && kit.IconButton(c, kit.Plain, kit.Small, assets.Copy, locales.ImageCopyPicture()).Clicked() {
+			if err := d.CopyPicture(); err == nil {
+				d.flash(c, locales.ImageCopiedPicture())
+			} else {
+				d.flash(c, locales.ImageSaveFailed())
+			}
+		}
+		if d.SavePicture != nil && kit.IconButton(c, kit.Plain, kit.Small, assets.Download, locales.ImageSave()).Clicked() {
+			if saved, err := d.SavePicture(); err != nil {
+				d.flash(c, locales.ImageSaveFailed())
+			} else if saved {
+				d.flash(c, locales.ImageSaved())
+			}
+		}
+		if d.Peek != nil && kit.IconButton(c, kit.Plain, kit.Small, assets.Pin, locales.ImagePin()).Clicked() {
+			d.Peek()
+		}
+	})
+	if left := d.noted.Add(2 * time.Second).Sub(c.Now()); left > 0 {
+		kit.Caption(c, d.note)
+		c.After(left)
+	}
+}
+
+func (d *Card) flash(c *ui.Context, note string) {
+	d.note, d.noted = note, c.Now()
+}
+
 func (d *Card) translation(c *ui.Context) {
 	k := d.core
 	im := k.Image
+	shown := im.Text
+	if im.Mode == core.ImageOCR {
+		shown = im.OCR
+	}
 	switch {
-	case im.Text != "":
+	case shown != "":
 		if d.scroll.Y >= d.scroll.MaxY {
 			d.scroll.Y = math.MaxFloat32
 		}
 		kit.BesideScrollbar(ui.Scroll(c)).TrackScroll(&d.scroll).Shrink(1).MinHeight(0).Children(func() {
-			shared.Translated(c, im.Text, im.Running, kit.Colors(c).Ink, &d.md)
+			if im.Mode == core.ImageOCR {
+				// Verbatim: keep the recognized line breaks, no markdown.
+				ui.Text(c, shown).FontSize(kit.TextBody).TextColor(kit.Colors(c).Ink)
+			} else {
+				shared.Translated(c, shown, im.Running, kit.Colors(c).Ink, &d.md)
+			}
 		})
 	case im.Running:
-		shared.Translating(c)
+		if im.Mode == core.ImageOCR {
+			kit.Caption(c, locales.ImageRecognizing())
+		} else {
+			shared.Translating(c)
+		}
 		if im.Switched {
 			kit.Caption(c, locales.ImageSwitching())
 		}
 	}
-	if im.Err == nil {
+	if im.Err == nil || im.ErrMode != im.Mode {
 		return
 	}
 	if errors.Is(im.Err, core.ErrNoLocalVision) {
@@ -197,7 +262,11 @@ func (d *Card) translation(c *ui.Context) {
 				}
 				if kit.Button(c, kit.Plain, kit.Small, assets.Cloud, locales.ImageUseCloud()).Clicked() {
 					k.SetImageEngine("cloud")
-					k.TranslateImage(im.PNG)
+					if im.Mode == core.ImageOCR {
+						k.RecognizeImage(im.PNG)
+					} else {
+						k.TranslateImage(im.PNG)
+					}
 				}
 			})
 		})
@@ -206,7 +275,11 @@ func (d *Card) translation(c *ui.Context) {
 	ui.Row(c).Gap(kit.Space(3)).AlignItems(ui.Center).Children(func() {
 		ui.Column(c).Grow(1).Gap(kit.Space(1)).Children(func() {
 			if errors.Is(im.Err, translate.ErrEmpty) {
-				kit.Warning(c, locales.ImageNoText())
+				if im.Mode == core.ImageOCR {
+					kit.Warning(c, locales.ImageOCRNoText())
+				} else {
+					kit.Warning(c, locales.ImageNoText())
+				}
 				return
 			}
 			via, _ := k.Engine(core.MT, im.Via)
@@ -220,6 +293,8 @@ func (d *Card) translation(c *ui.Context) {
 			}
 			if via.Endpoint != nil && !errors.Is(im.Err, core.ErrNoEndpoint) {
 				kit.Warning(c, locales.ImageEndpointFailed(shared.EngineName(via)))
+			} else if im.Mode == core.ImageOCR {
+				kit.Warning(c, locales.ImageOCRFailed())
 			} else {
 				kit.Warning(c, locales.ImageFailed())
 			}
@@ -230,7 +305,11 @@ func (d *Card) translation(c *ui.Context) {
 				k.RetryImageSwitchingSubtitles()
 			}
 		} else if kit.Button(c, kit.Plain, kit.Small, assets.Reset, locales.Retry()).Clicked() {
-			k.TranslateImage(im.PNG)
+			if im.Mode == core.ImageOCR {
+				k.RecognizeImage(im.PNG)
+			} else {
+				k.TranslateImage(im.PNG)
+			}
 		}
 	})
 }
@@ -254,13 +333,25 @@ func (d *Card) foot(c *ui.Context) {
 	k := d.core
 	ui.Row(c).Gap(kit.Space(3)).AlignItems(ui.Center).Children(func() {
 		kit.CaptionLink(c, note(k), "Index-Translate", core.CloudRepo).Grow(1).MaxLines(2).Tooltip(locales.ImageKept())
+		if k.Image.Mode == core.ImageOCR && k.Image.OCR != "" && !k.Image.Running {
+			if kit.Button(c, kit.Primary, kit.Small, assets.Languages, locales.ImageTranslateRecognized()).Clicked() {
+				k.TranslateRecognized()
+			}
+		}
 		label, icon := locales.Copy(), assets.Copy
+		if k.Image.Mode == core.ImageOCR {
+			label = locales.ImageCopyText()
+		}
 		if left := d.copied.Add(1500 * time.Millisecond).Sub(c.Now()); left > 0 {
 			label, icon = locales.Copied(), assets.Check
 			c.After(left)
 		}
-		if kit.Off(c, kit.Button(c, kit.Plain, kit.Small, icon, label), k.Image.Text == "").Clicked() {
-			c.Services().WriteClipboard(k.Image.Text)
+		shown := k.Image.Text
+		if k.Image.Mode == core.ImageOCR {
+			shown = k.Image.OCR
+		}
+		if kit.Off(c, kit.Button(c, kit.Plain, kit.Small, icon, label), shown == "").Clicked() {
+			c.Services().WriteClipboard(shown)
 			d.copied = c.Now()
 		}
 	})

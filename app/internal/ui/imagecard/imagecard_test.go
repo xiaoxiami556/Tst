@@ -165,3 +165,57 @@ func TestFit(t *testing.T) {
 		t.Errorf("whole: %v, peeked %d", err, peeked)
 	}
 }
+
+func TestCardActions(t *testing.T) {
+	k := coretest.New()
+	copied, saved, pinned := 0, 0, 0
+	d := New(k, func() {}, func() {})
+	d.CopyPicture = func() error { copied++; return nil }
+	d.SavePicture = func() (bool, error) { saved++; return true, nil }
+	d.Peek = func() { pinned++ }
+	tt := ui.NewTester(d.View, Width, Height)
+
+	var b bytes.Buffer
+	png.Encode(&b, image.NewRGBA(image.Rect(0, 0, 600, 120)))
+	k.Image = core.ImageView{PNG: b.Bytes(), Text: "克劳德：走吧。"}
+	tt.Frame()
+	for _, label := range []string{locales.ImageTranslateAction(), locales.ImageRecognize(), locales.ImageCopyPicture(), locales.ImageSave(), locales.ImagePin()} {
+		if !tt.HasText(label) {
+			t.Errorf("action %q missing: %q", label, tt.Texts())
+		}
+	}
+	if err := tt.Click(locales.ImageCopyPicture()); err != nil || copied != 1 || !tt.HasText(locales.ImageCopiedPicture()) {
+		t.Errorf("copy picture: %v, %d, %q", err, copied, tt.Texts())
+	}
+	if err := tt.Click(locales.ImageSave()); err != nil || saved != 1 || !tt.HasText(locales.ImageSaved()) {
+		t.Errorf("save: %v, %d, %q", err, saved, tt.Texts())
+	}
+	if err := tt.Click(locales.ImagePin()); err != nil || pinned != 1 {
+		t.Errorf("pin: %v, %d", err, pinned)
+	}
+
+	// Recognized text shows verbatim, copies as text, and offers translation.
+	k.Image = core.ImageView{PNG: b.Bytes(), Mode: core.ImageOCR, OCR: "HP 120\nクラウド：行くぞ。"}
+	tt.Frame()
+	if !tt.HasText("HP 120\nクラウド：行くぞ。") && !strings.Contains(strings.Join(tt.Texts(), ""), "HP 120") {
+		t.Errorf("recognized: %q", tt.Texts())
+	}
+	if err := tt.Click(locales.ImageCopyText()); err != nil || tt.Clipboard() != k.Image.OCR {
+		t.Errorf("copy text: %v, clipboard %q", err, tt.Clipboard())
+	}
+	if !tt.HasText(locales.ImageTranslateRecognized()) {
+		t.Errorf("translate recognized missing: %q", tt.Texts())
+	}
+
+	// An OCR failure does not show under the translation.
+	k.Image = core.ImageView{PNG: b.Bytes(), Text: "克劳德：走吧。", Err: errors.New("boom"), ErrMode: core.ImageOCR}
+	tt.Frame()
+	if tt.HasText(locales.ImageFailed()) || tt.HasText(locales.ImageOCRFailed()) || tt.HasText("boom") {
+		t.Errorf("the other mode's error shown: %q", tt.Texts())
+	}
+	k.Image.Mode = core.ImageOCR
+	tt.Frame()
+	if !tt.HasText(locales.ImageOCRFailed()) || !tt.HasText("boom") {
+		t.Errorf("its own mode's error missing: %q", tt.Texts())
+	}
+}
