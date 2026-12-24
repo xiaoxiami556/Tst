@@ -193,6 +193,14 @@ func (s *Shell) SetImageShortcut(acc string) error {
 	})
 }
 
+func (s *Shell) SetEmailShortcut(acc string) error {
+	return bind(&s.emailShortcut, acc, locales.EmailShortcut(), func() {
+		if !s.core.Press(core.EmailShortcut) {
+			s.ShowSettingsPage(shared.PageEmail)
+		}
+	})
+}
+
 func bind(held *string, acc, what string, fn func()) error {
 	opts := mygo.GlobalShortcutOptions{Description: what}
 	before := *held

@@ -174,7 +174,7 @@ func (c *Core) recommendedPair() (Engine, Engine) {
 	for _, a := range asrs {
 		if a.ID == "sensevoice-small" {
 			for _, m := range mts {
-				if m.ID == "hy-mt3-1.8b" {
+				if m.ID == "local-2b" {
 					return a, m
 				}
 			}

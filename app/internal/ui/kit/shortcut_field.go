@@ -1,6 +1,8 @@
 package kit
 
 import (
+	"slices"
+
 	"github.com/egoist/mygo/ui"
 	"tomoru/locales"
 )
@@ -11,7 +13,7 @@ type ShortcutRecorder struct {
 	err       string
 }
 
-func ShortcutField(c *ui.Context, acc, other, label string, register func(string) error, changed func(string), r *ShortcutRecorder) {
+func ShortcutField(c *ui.Context, acc string, others []string, label string, register func(string) error, changed func(string), r *ShortcutRecorder) {
 	t := c.Theme()
 	ui.Column(c).Grow(1).Gap(Space(1)).Children(func() {
 		border := t.Border
@@ -51,7 +53,7 @@ func ShortcutField(c *ui.Context, acc, other, label string, register func(string
 				r.recording, r.err = false, ""
 				switch {
 				case keys == acc:
-				case keys == other:
+				case slices.Contains(others, keys):
 					r.err = locales.ShortcutDuplicate(ShortcutText(keys))
 				case register(keys) != nil:
 					r.err = locales.ShortcutTaken(ShortcutText(keys))

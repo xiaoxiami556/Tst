@@ -47,12 +47,58 @@ func (c *Core) ImageEngines() []Engine {
 	return es
 }
 
+var ErrNoLocalVision = errors.New("no local vision model is downloaded")
+
 func (c *Core) SetImageEngine(id string) {
-	if id == c.Prefs.ImageMT {
+	if id == c.Prefs.ImageMT && c.Prefs.ImageMTChosen {
 		return
 	}
-	c.Prefs.ImageMT = id
+	c.Prefs.ImageMT, c.Prefs.ImageMTChosen = id, true
 	c.settingsChanged()
+}
+
+// readyLocalVision is the downloaded on-device model pictures should use:
+// the subtitles' engine when it reads pictures, else the best ready one.
+func (c *Core) readyLocalVision() (string, bool) {
+	best, score := "", -1
+	for _, m := range models.All {
+		if m.ASR || m.Projector == "" || c.ModelStatus(m.ID).State != models.Ready {
+			continue
+		}
+		if m.ID == c.Prefs.MT || m.ID == c.Prefs.ImageMT {
+			return m.ID, true
+		}
+		if mtQuality[m.ID] > score {
+			best, score = m.ID, mtQuality[m.ID]
+		}
+	}
+	return best, best != ""
+}
+
+// RecommendedVision is the local vision model to offer for download.
+func (c *Core) RecommendedVision() Engine {
+	if mt := c.RecommendedBundle().MT; mt.Model != nil && mt.Model.Projector != "" {
+		return mt
+	}
+	e, _ := c.Engine(MT, "local-2b")
+	return e
+}
+
+// ImageEngineID resolves which engine pictures use. A downloaded local
+// vision model wins over the cloud unless the user explicitly picked
+// another picture engine; with none downloaded it reports
+// ErrNoLocalVision instead of quietly sending the picture to the cloud.
+func (c *Core) ImageEngineID() (string, error) {
+	if c.Prefs.ImageMTChosen && c.Prefs.ImageMT != "" {
+		return c.Prefs.ImageMT, nil
+	}
+	if id, ok := c.readyLocalVision(); ok {
+		return id, nil
+	}
+	if m, ok := models.ByID(c.Prefs.ImageMT); ok && !m.ASR && m.Projector != "" {
+		return c.Prefs.ImageMT, nil // chosen in the guide; ErrModelMissing prompts the download
+	}
+	return c.RecommendedVision().ID, ErrNoLocalVision
 }
 
 func (c *Core) serving() string {
@@ -104,8 +150,10 @@ func (c *Core) TranslateImage(pic []byte) {
 	var r imageRoute
 	if e := c.ImageService.endpoint; e != nil {
 		r.via, r.open = c.Prefs.ImageMT, func(context.Context) (*translate.Endpoint, error) { return e, nil }
+	} else if id, err := c.ImageEngineID(); err != nil {
+		r.via, r.open = id, func(context.Context) (*translate.Endpoint, error) { return nil, err }
 	} else {
-		r.open, r.via = c.EngineService.imageEndpoint(c.Prefs.ImageMT, cmp.Or(c.serving(), c.lookupTranslating()), c.Prefs.Endpoints)
+		r.open, r.via = c.EngineService.imageEndpoint(id, cmp.Or(c.serving(), c.lookupTranslating()), c.Prefs.Endpoints)
 		if _, local := models.ByID(r.via); local && (c.serving() == "" || c.serving() == r.via) {
 			c.yieldServer("")
 		}

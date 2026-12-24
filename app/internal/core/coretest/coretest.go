@@ -71,6 +71,7 @@ type Nav struct {
 	Went     []string
 	Shortcut string
 	Image    string
+	Email    string
 }
 
 func (n *Nav) OpenPanel() { n.Went = append(n.Went, "panel") }
@@ -102,6 +103,14 @@ func (n *Nav) SetImageShortcut(acc string) error {
 		return errors.New("taken")
 	}
 	n.Image = acc
+	return nil
+}
+
+func (n *Nav) SetEmailShortcut(acc string) error {
+	if acc == Taken {
+		return errors.New("taken")
+	}
+	n.Email = acc
 	return nil
 }
 

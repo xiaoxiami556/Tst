@@ -16,6 +16,7 @@ type Nav interface {
 	SetHideFromCapture(hide bool)
 	SetShortcut(acc string) error
 	SetImageShortcut(acc string) error
+	SetEmailShortcut(acc string) error
 	Focus()
 	SetAppearance(appearance prefs.Appearance)
 }
@@ -29,6 +30,7 @@ const (
 	PageScenes    Page = "scenes"
 	PageHistory   Page = "history"
 	PageStats     Page = "stats"
+	PageEmail     Page = "email"
 	PageGeneral   Page = "general"
 	PageAbout     Page = "about"
 )

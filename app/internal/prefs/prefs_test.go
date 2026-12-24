@@ -165,3 +165,16 @@ func TestSetStyle(t *testing.T) {
 		t.Errorf("an edge chosen was changed to %v", p.Edge)
 	}
 }
+
+func TestEmailShortcut(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "settings.json")
+	if p, _ := Load(path, "zh-Hans"); p.EmailShortcut != DefaultEmailShortcut {
+		t.Errorf("default %q", p.EmailShortcut)
+	}
+	for shortcut, want := range map[string]string{"Alt+Shift+E": DefaultShortcut, "Alt+Shift+T": DefaultEmailShortcut} {
+		os.WriteFile(path, []byte(`{"Src": "ja", "Tgt": "zh", "Shortcut": "`+shortcut+`"}`), 0o644)
+		if p, _ := Load(path, "zh-Hans"); p.EmailShortcut != want {
+			t.Errorf("shortcut %s: email's %q, want %q", shortcut, p.EmailShortcut, want)
+		}
+	}
+}

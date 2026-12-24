@@ -21,6 +21,8 @@ type Settings struct {
 	learnAPI         endpointEdit
 	startStopKeys    shared.ShortcutRecorder
 	imageKeys        shared.ShortcutRecorder
+	emailKeys        shared.ShortcutRecorder
+	email            emailEdit
 	customColorsOpen bool
 	navWidth         float32
 	enginesEdit
@@ -50,6 +52,7 @@ func (s *Settings) View(c *ui.Context) {
 		{ID: string(shared.PageSubtitles), Icon: assets.Captions, Label: locales.TabSubtitles()},
 		{ID: string(shared.PageEngines), Icon: assets.Languages, Label: locales.TabEngines()},
 		{ID: string(shared.PageScenes), Icon: assets.Book, Label: locales.TabScenes()},
+		{ID: string(shared.PageEmail), Icon: assets.Mail, Label: locales.TabEmail()},
 	}
 	if k.HistoryOn() {
 		top = append(top, kit.NavEntry{ID: string(shared.PageHistory), Icon: assets.History, Label: locales.TabHistory()})
@@ -76,6 +79,8 @@ func (s *Settings) View(c *ui.Context) {
 			s.subtitles(c)
 		case shared.PageEngines:
 			s.engines(c)
+		case shared.PageEmail:
+			s.emailPage(c)
 		case shared.PageAbout:
 			s.about(c)
 		}

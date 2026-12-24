@@ -2055,6 +2055,28 @@
   "@imageNoteLocal": {
     "description": "The picture's card, at its foot, when a local model translates it. \"Index-Translate\" is a link to its page."
   },
+  "imageLocalFirst": "Pictures stay on this computer. Download a local model, or choose the cloud.",
+  "@imageLocalFirst": {
+    "description": "Picture card: no local vision model downloaded yet."
+  },
+  "imageDownloadModel": "Download {name}",
+  "@imageDownloadModel": {
+    "description": "Picture card button downloading the recommended local model.",
+    "placeholders": {
+      "name": {
+        "type": "String",
+        "example": "Index-Translate 2B"
+      }
+    }
+  },
+  "imageUseCloud": "Use cloud",
+  "@imageUseCloud": {
+    "description": "Picture card button explicitly choosing cloud picture translation."
+  },
+  "imageLocalFirstNote": "A downloaded local model is used first; the cloud only when you pick it.",
+  "@imageLocalFirstNote": {
+    "description": "Engines page, under the picture engine picker."
+  },
   "imageNoteEndpoint": "Translated by {name}",
   "@imageNoteEndpoint": {
     "description": "The picture's card, at its foot, when a translation API the user added translates it.",
@@ -2094,6 +2116,138 @@
   "imageShortcut": "Screenshot translation",
   "@imageShortcut": {
     "description": "Settings, General: the shortcut that translates the picture on the clipboard."
+  },
+  "tabEmail": "Email",
+  "@tabEmail": {
+    "description": "The email assistant page in the sidebar, and its tray menu entry."
+  },
+  "emailShortcut": "Email assistant",
+  "@emailShortcut": {
+    "description": "Settings: the shortcut that opens the email assistant."
+  },
+  "emailIntro": "Write your points in Chinese; get a ready-to-send English email.",
+  "@emailIntro": {
+    "description": "Under the email page title."
+  },
+  "emailPoints": "Your points (Chinese)",
+  "@emailPoints": {
+    "description": "Label of the required Chinese points box."
+  },
+  "emailPointsHint": "e.g. Thank them, confirm Friday delivery, ask for the invoice.",
+  "@emailPointsHint": {
+    "description": "Placeholder in the Chinese points box."
+  },
+  "emailOriginal": "Original email (optional)",
+  "@emailOriginal": {
+    "description": "Label of the optional original English email box."
+  },
+  "emailOriginalHint": "Paste the email you are replying to.",
+  "@emailOriginalHint": {
+    "description": "Placeholder in the original email box."
+  },
+  "emailTone": "Tone",
+  "@emailTone": {
+    "description": "Label of the tone choice."
+  },
+  "emailToneFormal": "Formal",
+  "@emailToneFormal": {
+    "description": "Tone choice."
+  },
+  "emailToneFriendly": "Friendly",
+  "@emailToneFriendly": {
+    "description": "Tone choice."
+  },
+  "emailToneConcise": "Concise",
+  "@emailToneConcise": {
+    "description": "Tone choice."
+  },
+  "emailIncludeSubject": "Include subject",
+  "@emailIncludeSubject": {
+    "description": "Toggle: also write a subject line."
+  },
+  "emailSignature": "Signature (optional)",
+  "@emailSignature": {
+    "description": "Label of the optional signature box."
+  },
+  "emailSignatureHint": "Best regards,\\nYour name",
+  "@emailSignatureHint": {
+    "description": "Placeholder in the signature box."
+  },
+  "emailGenerate": "Write email",
+  "@emailGenerate": {
+    "description": "Button that generates the email."
+  },
+  "emailGenerating": "Writing…",
+  "@emailGenerating": {
+    "description": "While the email is being generated."
+  },
+  "emailRegenerate": "Write again",
+  "@emailRegenerate": {
+    "description": "Button that generates the email again."
+  },
+  "emailSubject": "Subject",
+  "@emailSubject": {
+    "description": "Label above the generated subject."
+  },
+  "emailBody": "Email",
+  "@emailBody": {
+    "description": "Label above the generated body."
+  },
+  "emailCopy": "Copy email",
+  "@emailCopy": {
+    "description": "Button copying subject and body."
+  },
+  "emailCopyBody": "Copy body",
+  "@emailCopyBody": {
+    "description": "Button copying only the body."
+  },
+  "emailNeedPoints": "Write your points first.",
+  "@emailNeedPoints": {
+    "description": "Shown when generating with no points."
+  },
+  "emailFailed": "Could not write the email: {reason}",
+  "@emailFailed": {
+    "description": "Generation error, with the engine's reason.",
+    "placeholders": {
+      "reason": {
+        "type": "String",
+        "example": "Index-Translate 2B"
+      }
+    }
+  },
+  "emailLocal": "{engine}: on this computer. Nothing leaves it.",
+  "@emailLocal": {
+    "description": "Where the email content goes with a local engine.",
+    "placeholders": {
+      "engine": {
+        "type": "String",
+        "example": "Index-Translate 2B"
+      }
+    }
+  },
+  "emailCloud": "{engine}: cloud. Your points and the original email are sent to it.",
+  "@emailCloud": {
+    "description": "Where the email content goes with a cloud engine.",
+    "placeholders": {
+      "engine": {
+        "type": "String",
+        "example": "Index-Translate 2B"
+      }
+    }
+  },
+  "emailEndpoint": "{engine}: your endpoint. Your points and the original email are sent to it.",
+  "@emailEndpoint": {
+    "description": "Where the email content goes with a user endpoint.",
+    "placeholders": {
+      "engine": {
+        "type": "String",
+        "example": "Index-Translate 2B"
+      }
+    }
+  },
+  "emailNoEngine": "No translation engine is chosen. Pick one on the Engines page.",
+  "@emailNoEngine": {
+    "description": "Shown when the chosen engine is gone."
   },
   "shortcutDuplicate": "{keys} is the other shortcut already",
   "@shortcutDuplicate": {

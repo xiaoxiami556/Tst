@@ -184,6 +184,22 @@ func (d *Card) translation(c *ui.Context) {
 	if im.Err == nil {
 		return
 	}
+	if errors.Is(im.Err, core.ErrNoLocalVision) {
+		rec := k.RecommendedVision()
+		ui.Column(c).Gap(kit.Space(2)).Children(func() {
+			kit.Warning(c, locales.ImageLocalFirst())
+			ui.Row(c).Gap(kit.Space(3)).AlignItems(ui.Center).Wrap().Children(func() {
+				if kit.Button(c, kit.Primary, kit.Small, assets.Download, locales.ImageDownloadModel(shared.EngineName(rec))).Clicked() {
+					k.Download(rec.ID)
+				}
+				if kit.Button(c, kit.Plain, kit.Small, assets.Cloud, locales.ImageUseCloud()).Clicked() {
+					k.SetImageEngine("cloud")
+					k.TranslateImage(im.PNG)
+				}
+			})
+		})
+		return
+	}
 	ui.Row(c).Gap(kit.Space(3)).AlignItems(ui.Center).Children(func() {
 		ui.Column(c).Grow(1).Gap(kit.Space(1)).Children(func() {
 			if errors.Is(im.Err, translate.ErrEmpty) {
@@ -215,7 +231,7 @@ func (d *Card) translation(c *ui.Context) {
 func note(k *core.Core) string {
 	id := k.Image.Via
 	if id == "" {
-		id = k.Preferences().ImageMT
+		id, _ = k.ImageEngineID()
 	}
 	via, _ := k.Engine(core.MT, id)
 	switch {

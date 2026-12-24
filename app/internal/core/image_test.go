@@ -210,6 +210,17 @@ func TestImageEngines(t *testing.T) {
 	}
 
 	c.TranslateImage(b.Bytes())
+	for deadline := time.Now().Add(2 * time.Second); c.Image.Running; {
+		if time.Now().After(deadline) {
+			t.Fatalf("still translating: %+v", c.Image)
+		}
+		f.flush(t, 1)
+	}
+	if !errors.Is(c.Image.Err, ErrNoLocalVision) {
+		t.Fatalf("no local model, not chosen: %+v", c.Image)
+	}
+	c.SetImageEngine("cloud")
+	c.TranslateImage(b.Bytes())
 	if c.Image.Via != "cloud" {
 		t.Fatalf("the cloud: via %q", c.Image.Via)
 	}

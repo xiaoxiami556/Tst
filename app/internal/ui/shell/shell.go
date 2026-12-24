@@ -23,6 +23,7 @@ type Shell struct {
 
 	shortcut      string
 	imageShortcut string
+	emailShortcut string
 
 	panel    *mygo.Window
 	image    *mygo.Window
@@ -58,6 +59,9 @@ func New(k *core.Core) *Shell {
 	}
 	if err := s.SetImageShortcut(k.Preferences().ImageShortcut); err != nil {
 		log.Println("picture's shortcut:", err)
+	}
+	if err := s.SetEmailShortcut(k.Preferences().EmailShortcut); err != nil {
+		log.Println("email shortcut:", err)
 	}
 	k.CheckScreen()
 	k.CheckSelectionAccess()

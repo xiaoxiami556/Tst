@@ -30,7 +30,7 @@ var packageDependencies = map[string][]string{
 	"ui/lookup":     {"core", "ui/assets", "ui/kit", "ui/shared"},
 	"ui/overlay":    {"core", "prefs", "ui/assets", "ui/kit", "ui/shared", "ui/subtitle"},
 	"ui/panel":      {"core", "prefs", "ui/assets", "ui/kit", "ui/shared"},
-	"ui/settings":   {"asr", "core", "history", "lang", "live", "models", "prefs", "proxy", "scene", "translate", "usage", "ui/assets", "ui/kit", "ui/shared", "ui/subtitle"},
+	"ui/settings":   {"asr", "core", "email", "history", "lang", "live", "models", "prefs", "proxy", "scene", "translate", "usage", "ui/assets", "ui/kit", "ui/shared", "ui/subtitle"},
 	"ui/shell":      {"core", "prefs", "ui/assets", "ui/guide", "ui/imagecard", "ui/kit", "ui/lookup", "ui/overlay", "ui/panel", "ui/settings", "ui/shared"},
 }
 

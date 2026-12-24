@@ -7,23 +7,29 @@ import (
 	"tomoru/internal/ui/kit"
 )
 
-func held(k *core.Core, nav Nav, which core.Shortcut) (acc string, other string, register func(string) error) {
+func held(k *core.Core, nav Nav, which core.Shortcut) (acc string, others []string, register func(string) error) {
 	p := k.Preferences()
-	if which == core.PictureShortcut {
-		return p.ImageShortcut, p.Shortcut, nav.SetImageShortcut
+	switch which {
+	case core.PictureShortcut:
+		return p.ImageShortcut, []string{p.Shortcut, p.EmailShortcut}, nav.SetImageShortcut
+	case core.EmailShortcut:
+		return p.EmailShortcut, []string{p.Shortcut, p.ImageShortcut}, nav.SetEmailShortcut
 	}
-	return p.Shortcut, p.ImageShortcut, nav.SetShortcut
+	return p.Shortcut, []string{p.ImageShortcut, p.EmailShortcut}, nav.SetShortcut
 }
 
 type ShortcutRecorder = kit.ShortcutRecorder
 
 func ShortcutField(c *ui.Context, k *core.Core, nav Nav, which core.Shortcut, label string, r *ShortcutRecorder) {
-	acc, other, register := held(k, nav, which)
-	kit.ShortcutField(c, acc, other, label, register, func(keys string) {
+	acc, others, register := held(k, nav, which)
+	kit.ShortcutField(c, acc, others, label, register, func(keys string) {
 		k.UpdatePrefs(func(p *prefs.Prefs) {
-			if which == core.PictureShortcut {
+			switch which {
+			case core.PictureShortcut:
 				p.ImageShortcut = keys
-			} else {
+			case core.EmailShortcut:
+				p.EmailShortcut = keys
+			default:
 				p.Shortcut = keys
 			}
 		})

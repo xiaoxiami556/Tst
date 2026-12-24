@@ -203,7 +203,7 @@ func inUseName(k *core.Core, kind core.Kind) string {
 }
 
 func pictureEngine(k *core.Core) string {
-	id := k.Preferences().ImageMT
+	id, _ := k.ImageEngineID()
 	e, ok := k.Engine(core.MT, id)
 	if !ok {
 		e.ID = id
@@ -746,7 +746,7 @@ func TestImageEngine(t *testing.T) {
 	if err := tt.Click(pictureEngine(k)); err != nil {
 		t.Fatalf("no picture's engine: %v, %q", err, tt.Texts())
 	}
-	if got, want := tt.Menu(), []string{locales.TagCloud(), "Index-Translate 2B", "Index-Translate 9B", "Index-Translate 35B", "Qwen-VL", "-", locales.TagLocal(), "Index-Translate 2B"}; !slices.Equal(got, want) {
+	if got, want := tt.Menu(), []string{locales.TagLocal(), "Index-Translate 2B", "-", locales.TagCloud(), "Index-Translate 2B", "Index-Translate 9B", "Index-Translate 35B", "Qwen-VL"}; !slices.Equal(got, want) {
 		t.Fatalf("menu %q, want %q", got, want)
 	}
 	tt.Frame()
@@ -1517,8 +1517,8 @@ func TestHyMTNotForPictures(t *testing.T) {
 	s := New(k, &coretest.Nav{})
 	s.Tab = "engines"
 	tt := ui.NewTester(s.View, Width, 1800)
-	if _, ok := tt.Find("Hy-MT2 7B"); !ok {
-		t.Errorf("picture's engine: %q", tt.Texts())
+	if got := pictureEngine(k); got != "Index-Translate 2B" {
+		t.Errorf("picture's engine %q, want the ready local model", got)
 	}
 	if err := tt.Click(pictureEngine(k)); err != nil {
 		t.Fatal(err)

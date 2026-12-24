@@ -5995,6 +5995,62 @@ func (msgs Messages) ImageNoteLocal() string {
 	return Catalog.Format(msgs.locale, "imageNoteLocal", nil)
 }
 
+// ImageLocalFirst says "Pictures stay on this computer. Download a local model, or choose the cloud."
+// in the language the app shows.
+//
+// Picture card: no local vision model downloaded yet.
+func ImageLocalFirst() string { return In(i18n.Locale()).ImageLocalFirst() }
+
+// ImageLocalFirst says "Pictures stay on this computer. Download a local model, or choose the cloud."
+// in the language of msgs.
+//
+// Picture card: no local vision model downloaded yet.
+func (msgs Messages) ImageLocalFirst() string {
+	return Catalog.Format(msgs.locale, "imageLocalFirst", nil)
+}
+
+// ImageDownloadModel says "Download {name}"
+// in the language the app shows.
+//
+// Picture card button downloading the recommended local model.
+func ImageDownloadModel(name string) string { return In(i18n.Locale()).ImageDownloadModel(name) }
+
+// ImageDownloadModel says "Download {name}"
+// in the language of msgs.
+//
+// Picture card button downloading the recommended local model.
+func (msgs Messages) ImageDownloadModel(name string) string {
+	return Catalog.Format(msgs.locale, "imageDownloadModel", map[string]any{"name": name})
+}
+
+// ImageUseCloud says "Use cloud"
+// in the language the app shows.
+//
+// Picture card button explicitly choosing cloud picture translation.
+func ImageUseCloud() string { return In(i18n.Locale()).ImageUseCloud() }
+
+// ImageUseCloud says "Use cloud"
+// in the language of msgs.
+//
+// Picture card button explicitly choosing cloud picture translation.
+func (msgs Messages) ImageUseCloud() string {
+	return Catalog.Format(msgs.locale, "imageUseCloud", nil)
+}
+
+// ImageLocalFirstNote says "A downloaded local model is used first; the cloud only when you pick it."
+// in the language the app shows.
+//
+// Engines page, under the picture engine picker.
+func ImageLocalFirstNote() string { return In(i18n.Locale()).ImageLocalFirstNote() }
+
+// ImageLocalFirstNote says "A downloaded local model is used first; the cloud only when you pick it."
+// in the language of msgs.
+//
+// Engines page, under the picture engine picker.
+func (msgs Messages) ImageLocalFirstNote() string {
+	return Catalog.Format(msgs.locale, "imageLocalFirstNote", nil)
+}
+
 // ImageNoteEndpoint says "Translated by {name}"
 // in the language the app shows.
 //
@@ -6101,6 +6157,384 @@ func ImageShortcut() string { return In(i18n.Locale()).ImageShortcut() }
 // clipboard.
 func (msgs Messages) ImageShortcut() string {
 	return Catalog.Format(msgs.locale, "imageShortcut", nil)
+}
+
+// TabEmail says "Email"
+// in the language the app shows.
+//
+// The email assistant page in the sidebar, and its tray menu entry.
+func TabEmail() string { return In(i18n.Locale()).TabEmail() }
+
+// TabEmail says "Email"
+// in the language of msgs.
+//
+// The email assistant page in the sidebar, and its tray menu entry.
+func (msgs Messages) TabEmail() string {
+	return Catalog.Format(msgs.locale, "tabEmail", nil)
+}
+
+// EmailShortcut says "Email assistant"
+// in the language the app shows.
+//
+// Settings: the shortcut that opens the email assistant.
+func EmailShortcut() string { return In(i18n.Locale()).EmailShortcut() }
+
+// EmailShortcut says "Email assistant"
+// in the language of msgs.
+//
+// Settings: the shortcut that opens the email assistant.
+func (msgs Messages) EmailShortcut() string {
+	return Catalog.Format(msgs.locale, "emailShortcut", nil)
+}
+
+// EmailIntro says "Write your points in Chinese; get a ready-to-send English email."
+// in the language the app shows.
+//
+// Under the email page title.
+func EmailIntro() string { return In(i18n.Locale()).EmailIntro() }
+
+// EmailIntro says "Write your points in Chinese; get a ready-to-send English email."
+// in the language of msgs.
+//
+// Under the email page title.
+func (msgs Messages) EmailIntro() string {
+	return Catalog.Format(msgs.locale, "emailIntro", nil)
+}
+
+// EmailPoints says "Your points (Chinese)"
+// in the language the app shows.
+//
+// Label of the required Chinese points box.
+func EmailPoints() string { return In(i18n.Locale()).EmailPoints() }
+
+// EmailPoints says "Your points (Chinese)"
+// in the language of msgs.
+//
+// Label of the required Chinese points box.
+func (msgs Messages) EmailPoints() string {
+	return Catalog.Format(msgs.locale, "emailPoints", nil)
+}
+
+// EmailPointsHint says "e.g. Thank them, confirm Friday delivery, ask for the invoice."
+// in the language the app shows.
+//
+// Placeholder in the Chinese points box.
+func EmailPointsHint() string { return In(i18n.Locale()).EmailPointsHint() }
+
+// EmailPointsHint says "e.g. Thank them, confirm Friday delivery, ask for the invoice."
+// in the language of msgs.
+//
+// Placeholder in the Chinese points box.
+func (msgs Messages) EmailPointsHint() string {
+	return Catalog.Format(msgs.locale, "emailPointsHint", nil)
+}
+
+// EmailOriginal says "Original email (optional)"
+// in the language the app shows.
+//
+// Label of the optional original English email box.
+func EmailOriginal() string { return In(i18n.Locale()).EmailOriginal() }
+
+// EmailOriginal says "Original email (optional)"
+// in the language of msgs.
+//
+// Label of the optional original English email box.
+func (msgs Messages) EmailOriginal() string {
+	return Catalog.Format(msgs.locale, "emailOriginal", nil)
+}
+
+// EmailOriginalHint says "Paste the email you are replying to."
+// in the language the app shows.
+//
+// Placeholder in the original email box.
+func EmailOriginalHint() string { return In(i18n.Locale()).EmailOriginalHint() }
+
+// EmailOriginalHint says "Paste the email you are replying to."
+// in the language of msgs.
+//
+// Placeholder in the original email box.
+func (msgs Messages) EmailOriginalHint() string {
+	return Catalog.Format(msgs.locale, "emailOriginalHint", nil)
+}
+
+// EmailTone says "Tone"
+// in the language the app shows.
+//
+// Label of the tone choice.
+func EmailTone() string { return In(i18n.Locale()).EmailTone() }
+
+// EmailTone says "Tone"
+// in the language of msgs.
+//
+// Label of the tone choice.
+func (msgs Messages) EmailTone() string {
+	return Catalog.Format(msgs.locale, "emailTone", nil)
+}
+
+// EmailToneFormal says "Formal"
+// in the language the app shows.
+//
+// Tone choice.
+func EmailToneFormal() string { return In(i18n.Locale()).EmailToneFormal() }
+
+// EmailToneFormal says "Formal"
+// in the language of msgs.
+//
+// Tone choice.
+func (msgs Messages) EmailToneFormal() string {
+	return Catalog.Format(msgs.locale, "emailToneFormal", nil)
+}
+
+// EmailToneFriendly says "Friendly"
+// in the language the app shows.
+//
+// Tone choice.
+func EmailToneFriendly() string { return In(i18n.Locale()).EmailToneFriendly() }
+
+// EmailToneFriendly says "Friendly"
+// in the language of msgs.
+//
+// Tone choice.
+func (msgs Messages) EmailToneFriendly() string {
+	return Catalog.Format(msgs.locale, "emailToneFriendly", nil)
+}
+
+// EmailToneConcise says "Concise"
+// in the language the app shows.
+//
+// Tone choice.
+func EmailToneConcise() string { return In(i18n.Locale()).EmailToneConcise() }
+
+// EmailToneConcise says "Concise"
+// in the language of msgs.
+//
+// Tone choice.
+func (msgs Messages) EmailToneConcise() string {
+	return Catalog.Format(msgs.locale, "emailToneConcise", nil)
+}
+
+// EmailIncludeSubject says "Include subject"
+// in the language the app shows.
+//
+// Toggle: also write a subject line.
+func EmailIncludeSubject() string { return In(i18n.Locale()).EmailIncludeSubject() }
+
+// EmailIncludeSubject says "Include subject"
+// in the language of msgs.
+//
+// Toggle: also write a subject line.
+func (msgs Messages) EmailIncludeSubject() string {
+	return Catalog.Format(msgs.locale, "emailIncludeSubject", nil)
+}
+
+// EmailSignature says "Signature (optional)"
+// in the language the app shows.
+//
+// Label of the optional signature box.
+func EmailSignature() string { return In(i18n.Locale()).EmailSignature() }
+
+// EmailSignature says "Signature (optional)"
+// in the language of msgs.
+//
+// Label of the optional signature box.
+func (msgs Messages) EmailSignature() string {
+	return Catalog.Format(msgs.locale, "emailSignature", nil)
+}
+
+// EmailSignatureHint says "Best regards,\\nYour name"
+// in the language the app shows.
+//
+// Placeholder in the signature box.
+func EmailSignatureHint() string { return In(i18n.Locale()).EmailSignatureHint() }
+
+// EmailSignatureHint says "Best regards,\\nYour name"
+// in the language of msgs.
+//
+// Placeholder in the signature box.
+func (msgs Messages) EmailSignatureHint() string {
+	return Catalog.Format(msgs.locale, "emailSignatureHint", nil)
+}
+
+// EmailGenerate says "Write email"
+// in the language the app shows.
+//
+// Button that generates the email.
+func EmailGenerate() string { return In(i18n.Locale()).EmailGenerate() }
+
+// EmailGenerate says "Write email"
+// in the language of msgs.
+//
+// Button that generates the email.
+func (msgs Messages) EmailGenerate() string {
+	return Catalog.Format(msgs.locale, "emailGenerate", nil)
+}
+
+// EmailGenerating says "Writing…"
+// in the language the app shows.
+//
+// While the email is being generated.
+func EmailGenerating() string { return In(i18n.Locale()).EmailGenerating() }
+
+// EmailGenerating says "Writing…"
+// in the language of msgs.
+//
+// While the email is being generated.
+func (msgs Messages) EmailGenerating() string {
+	return Catalog.Format(msgs.locale, "emailGenerating", nil)
+}
+
+// EmailRegenerate says "Write again"
+// in the language the app shows.
+//
+// Button that generates the email again.
+func EmailRegenerate() string { return In(i18n.Locale()).EmailRegenerate() }
+
+// EmailRegenerate says "Write again"
+// in the language of msgs.
+//
+// Button that generates the email again.
+func (msgs Messages) EmailRegenerate() string {
+	return Catalog.Format(msgs.locale, "emailRegenerate", nil)
+}
+
+// EmailSubject says "Subject"
+// in the language the app shows.
+//
+// Label above the generated subject.
+func EmailSubject() string { return In(i18n.Locale()).EmailSubject() }
+
+// EmailSubject says "Subject"
+// in the language of msgs.
+//
+// Label above the generated subject.
+func (msgs Messages) EmailSubject() string {
+	return Catalog.Format(msgs.locale, "emailSubject", nil)
+}
+
+// EmailBody says "Email"
+// in the language the app shows.
+//
+// Label above the generated body.
+func EmailBody() string { return In(i18n.Locale()).EmailBody() }
+
+// EmailBody says "Email"
+// in the language of msgs.
+//
+// Label above the generated body.
+func (msgs Messages) EmailBody() string {
+	return Catalog.Format(msgs.locale, "emailBody", nil)
+}
+
+// EmailCopy says "Copy email"
+// in the language the app shows.
+//
+// Button copying subject and body.
+func EmailCopy() string { return In(i18n.Locale()).EmailCopy() }
+
+// EmailCopy says "Copy email"
+// in the language of msgs.
+//
+// Button copying subject and body.
+func (msgs Messages) EmailCopy() string {
+	return Catalog.Format(msgs.locale, "emailCopy", nil)
+}
+
+// EmailCopyBody says "Copy body"
+// in the language the app shows.
+//
+// Button copying only the body.
+func EmailCopyBody() string { return In(i18n.Locale()).EmailCopyBody() }
+
+// EmailCopyBody says "Copy body"
+// in the language of msgs.
+//
+// Button copying only the body.
+func (msgs Messages) EmailCopyBody() string {
+	return Catalog.Format(msgs.locale, "emailCopyBody", nil)
+}
+
+// EmailNeedPoints says "Write your points first."
+// in the language the app shows.
+//
+// Shown when generating with no points.
+func EmailNeedPoints() string { return In(i18n.Locale()).EmailNeedPoints() }
+
+// EmailNeedPoints says "Write your points first."
+// in the language of msgs.
+//
+// Shown when generating with no points.
+func (msgs Messages) EmailNeedPoints() string {
+	return Catalog.Format(msgs.locale, "emailNeedPoints", nil)
+}
+
+// EmailFailed says "Could not write the email: {reason}"
+// in the language the app shows.
+//
+// Generation error, with the engine's reason.
+func EmailFailed(reason string) string { return In(i18n.Locale()).EmailFailed(reason) }
+
+// EmailFailed says "Could not write the email: {reason}"
+// in the language of msgs.
+//
+// Generation error, with the engine's reason.
+func (msgs Messages) EmailFailed(reason string) string {
+	return Catalog.Format(msgs.locale, "emailFailed", map[string]any{"reason": reason})
+}
+
+// EmailLocal says "{engine}: on this computer. Nothing leaves it."
+// in the language the app shows.
+//
+// Where the email content goes with a local engine.
+func EmailLocal(engine string) string { return In(i18n.Locale()).EmailLocal(engine) }
+
+// EmailLocal says "{engine}: on this computer. Nothing leaves it."
+// in the language of msgs.
+//
+// Where the email content goes with a local engine.
+func (msgs Messages) EmailLocal(engine string) string {
+	return Catalog.Format(msgs.locale, "emailLocal", map[string]any{"engine": engine})
+}
+
+// EmailCloud says "{engine}: cloud. Your points and the original email are sent to it."
+// in the language the app shows.
+//
+// Where the email content goes with a cloud engine.
+func EmailCloud(engine string) string { return In(i18n.Locale()).EmailCloud(engine) }
+
+// EmailCloud says "{engine}: cloud. Your points and the original email are sent to it."
+// in the language of msgs.
+//
+// Where the email content goes with a cloud engine.
+func (msgs Messages) EmailCloud(engine string) string {
+	return Catalog.Format(msgs.locale, "emailCloud", map[string]any{"engine": engine})
+}
+
+// EmailEndpoint says "{engine}: your endpoint. Your points and the original email are sent to it."
+// in the language the app shows.
+//
+// Where the email content goes with a user endpoint.
+func EmailEndpoint(engine string) string { return In(i18n.Locale()).EmailEndpoint(engine) }
+
+// EmailEndpoint says "{engine}: your endpoint. Your points and the original email are sent to it."
+// in the language of msgs.
+//
+// Where the email content goes with a user endpoint.
+func (msgs Messages) EmailEndpoint(engine string) string {
+	return Catalog.Format(msgs.locale, "emailEndpoint", map[string]any{"engine": engine})
+}
+
+// EmailNoEngine says "No translation engine is chosen. Pick one on the Engines page."
+// in the language the app shows.
+//
+// Shown when the chosen engine is gone.
+func EmailNoEngine() string { return In(i18n.Locale()).EmailNoEngine() }
+
+// EmailNoEngine says "No translation engine is chosen. Pick one on the Engines page."
+// in the language of msgs.
+//
+// Shown when the chosen engine is gone.
+func (msgs Messages) EmailNoEngine() string {
+	return Catalog.Format(msgs.locale, "emailNoEngine", nil)
 }
 
 // ShortcutDuplicate says "{keys} is the other shortcut already"

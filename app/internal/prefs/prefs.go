@@ -51,6 +51,8 @@ const DefaultShortcut = "Alt+Shift+T"
 
 const DefaultImageShortcut = "Alt+Shift+S"
 
+const DefaultEmailShortcut = "Alt+Shift+E"
+
 type Display int
 
 const (
@@ -120,6 +122,7 @@ type Prefs struct {
 	AutoStart          bool
 	Shortcut           string
 	ImageShortcut      string
+	EmailShortcut      string
 	ImageTgt           string
 	ImageW, ImageH     int
 	SelectionTranslate bool
@@ -130,6 +133,7 @@ type Prefs struct {
 	MTAPIs             []Service
 	Endpoints          []Endpoint
 	ImageMT            string
+	ImageMTChosen      bool
 	ModelsDir          string
 	UILang             string
 	Appearance         Appearance
@@ -251,7 +255,7 @@ func Default(locale string) Prefs {
 	if tgt == "en" {
 		src = "ja"
 	}
-	p := Prefs{Src: src, Tgt: tgt, Shown: 2, MeetingText: DefaultMeetingText, AreaX: .5, AreaW: .62, Draft: true, AutoStart: true, PauseAfterMinutes: 20, Shortcut: DefaultShortcut, ImageShortcut: DefaultImageShortcut,
+	p := Prefs{Src: src, Tgt: tgt, Shown: 2, MeetingText: DefaultMeetingText, AreaX: .5, AreaW: .62, Draft: true, AutoStart: true, PauseAfterMinutes: 20, Shortcut: DefaultShortcut, ImageShortcut: DefaultImageShortcut, EmailShortcut: DefaultEmailShortcut,
 		ASR: SystemASR(), MT: "cloud"}
 	p.ResetStyle()
 	return p
@@ -341,6 +345,17 @@ func (p *Prefs) fix(d Prefs) {
 	}
 	if p.ImageShortcut == p.Shortcut {
 		p.ImageShortcut = DefaultShortcut
+	}
+	if p.EmailShortcut == "" {
+		p.EmailShortcut = d.EmailShortcut
+	}
+	if p.EmailShortcut == p.Shortcut || p.EmailShortcut == p.ImageShortcut {
+		for _, acc := range []string{DefaultEmailShortcut, DefaultShortcut, DefaultImageShortcut} {
+			if acc != p.Shortcut && acc != p.ImageShortcut {
+				p.EmailShortcut = acc
+				break
+			}
+		}
 	}
 }
 

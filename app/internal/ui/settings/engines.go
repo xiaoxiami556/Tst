@@ -97,17 +97,17 @@ func (s *Settings) closeService(kind core.Kind) {
 
 func (s *Settings) pictures(c *ui.Context) {
 	k := s.core
-	id := k.Preferences().ImageMT
+	id, err := k.ImageEngineID()
 	chosen, ok := k.Engine(core.MT, id)
-	if !ok {
-		chosen.ID = id
+	if !ok || err != nil {
+		chosen = core.Engine{} // none yet: a local model to download, or the cloud to pick
 	}
 	kit.Group(c, locales.ImageTitle(), nil, kit.RowsCard, func() {
-		kit.SettingRow(c, 0, locales.Engine(), "", func() {
+		kit.SettingRow(c, 0, locales.Engine(), locales.ImageLocalFirstNote(), func() {
 			kit.Control(c, func() {
 				kit.Picker(c, shared.EngineName(chosen), func(m *ui.Menu) {
 					all := k.ImageEngines()
-					for _, cloud := range []bool{true, false} {
+					for _, cloud := range []bool{false, true} {
 						head := locales.TagLocal()
 						if cloud {
 							head = locales.TagCloud()
@@ -117,7 +117,7 @@ func (s *Settings) pictures(c *ui.Context) {
 								continue
 							}
 							if head != "" {
-								if !cloud {
+								if cloud {
 									m.Separator()
 								}
 								m.Item(head).Disabled(true)

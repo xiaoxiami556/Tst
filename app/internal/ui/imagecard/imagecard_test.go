@@ -34,7 +34,7 @@ func TestCard(t *testing.T) {
 
 	k.Screen = "unknown"
 	tt.Frame()
-	if !tt.HasText(locales.ScreenSelectWhy()) || tt.HasText(locales.TranslateInto()) {
+	if !tt.HasText(locales.ScreenSelectWhy()) && !tt.HasText(locales.ScreenSelectWhyLinux()) || tt.HasText(locales.TranslateInto()) {
 		t.Errorf("no picture: %q", tt.Texts())
 	}
 	if err := tt.Click(locales.ScreenSelectTurnOn()); err != nil || !k.ScreenAsking {
@@ -55,7 +55,7 @@ func TestCard(t *testing.T) {
 	png.Encode(&b, image.NewRGBA(image.Rect(0, 0, 600, 120)))
 	k.Image = core.ImageView{PNG: b.Bytes(), Running: true}
 	tt.Frame()
-	if !tt.HasText(locales.ImageTranslating()) || !tt.HasText(locales.ImageNote()) {
+	if !tt.HasText(locales.ImageTranslating()) || !tt.HasText(locales.ImageNoteLocal()) {
 		t.Errorf("translating: %q", tt.Texts())
 	}
 	k.Image.Text = "艾露娜：克劳德。"

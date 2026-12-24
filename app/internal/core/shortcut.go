@@ -7,6 +7,7 @@ type Shortcut int
 const (
 	StartStop Shortcut = iota
 	PictureShortcut
+	EmailShortcut
 )
 
 func (c *Core) Press(s Shortcut) (held bool) {

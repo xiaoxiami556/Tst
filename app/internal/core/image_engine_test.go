@@ -125,13 +125,11 @@ func TestImageEngineOnly(t *testing.T) {
 
 	m.ready["local-2b"], m.ready["local-9b"] = true, true
 	c.SetEngine("local-9b")
+	srv.url = cloud.URL // the local server answers like the cloud fake
 	c.TranslateImage(pic)
 	done()
-	if c.Image.Via != "cloud" || c.Image.Text != "云端" || len(srv.ensured) != 0 {
-		t.Errorf("the subtitles' engine is not the pictures': %+v, served %q", c.Image, srv.ensured)
-	}
-	if model.Load() != translate.CloudModel {
-		t.Errorf("the cloud asked for %v", model.Load())
+	if c.Image.Via != "local-9b" || len(srv.ensured) == 0 {
+		t.Errorf("a ready local vision model should win over the cloud default: %+v, served %q", c.Image, srv.ensured)
 	}
 	c.SetImageEngine("cloud-9b")
 	c.TranslateImage(pic)
@@ -331,4 +329,49 @@ func picture() []byte {
 	var b bytes.Buffer
 	png.Encode(&b, image.NewRGBA(image.Rect(0, 0, 8, 8)))
 	return b.Bytes()
+}
+
+func TestImageLocalFirst(t *testing.T) {
+	var cloudAsked atomic.Int32
+	cloud := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		cloudAsked.Add(1)
+		fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{\"content\":\"云端\"}}]}\n\n")
+	}))
+	defer cloud.Close()
+	local := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		fmt.Fprint(w, "data: {\"choices\":[{\"delta\":{\"content\":\"本地\"}}]}\n\n")
+	}))
+	defer local.Close()
+	c, f, m, srv, _ := engineCore(t)
+	c.EngineService.imageCloud = func() *translate.Endpoint {
+		return &translate.Endpoint{URL: cloud.URL, Model: "m", Format: translate.Index}
+	}
+	c.Prefs.Onboarded = true
+	srv.url = local.URL
+
+	// No local vision model ready and none chosen: no silent cloud.
+	c.SetEngine("cloud")
+	if im := translatePicture(t, c, f); !errors.Is(im.Err, ErrNoLocalVision) || cloudAsked.Load() != 0 {
+		t.Errorf("no local model: %+v, cloud asked %d", im, cloudAsked.Load())
+	}
+	// Explicitly choosing the cloud is honored.
+	c.SetImageEngine("cloud")
+	if im := translatePicture(t, c, f); im.Via != "cloud" || cloudAsked.Load() != 1 {
+		t.Errorf("cloud chosen: %+v, cloud asked %d", im, cloudAsked.Load())
+	}
+
+	// A ready local vision model beats a cloud subtitle engine and a
+	// non-vision local one, without an explicit picture choice.
+	c.Prefs.ImageMT, c.Prefs.ImageMTChosen = "cloud", false
+	m.ready["local-2b"], m.ready["hy-mt3-1.8b"] = true, true
+	c.SetEngine("hy-mt3-1.8b")
+	if im := translatePicture(t, c, f); im.Via != "local-2b" || im.Text != "本地" || cloudAsked.Load() != 1 {
+		t.Errorf("local ready: %+v, cloud asked %d", im, cloudAsked.Load())
+	}
+	// An explicitly chosen local model is used as chosen.
+	m.ready["local-9b"] = true
+	c.SetImageEngine("local-9b")
+	if im := translatePicture(t, c, f); im.Via != "local-9b" {
+		t.Errorf("local chosen: %+v", im)
+	}
 }

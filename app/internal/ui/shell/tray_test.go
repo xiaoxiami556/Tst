@@ -21,27 +21,34 @@ func TestTrayMenu(t *testing.T) {
 		return l
 	}
 	m := s.trayMenu()
-	want := []string{locales.StartTranslating(), locales.TranslateScreen(), "", locales.OpenTomoru(), locales.AboutTomoru(), "", locales.QuitTomoru()}
+	want := []string{locales.StartTranslating(), locales.TranslateScreen(), locales.TabEmail(), "", locales.OpenTomoru(), locales.AboutTomoru(), "", locales.QuitTomoru()}
+	off := 0
+	if menuOnly {
+		want, off = append([]string{locales.OpenPanel()}, want...), 1
+	}
 	if got := labels(m); !slices.Equal(got, want) {
 		t.Errorf("menu %q, want %q", got, want)
 	}
-	if acc := m.Items()[0].Accelerator; acc != k.Preferences().Shortcut {
+	if acc := m.Items()[off].Accelerator; acc != k.Preferences().Shortcut {
 		t.Errorf("shows %q, the shortcut %q", acc, k.Preferences().Shortcut)
 	}
-	m.Items()[0].Click(m.Items()[0], nil)
+	if acc := m.Items()[off+2].Accelerator; acc != prefs.DefaultEmailShortcut {
+		t.Errorf("email shows %q, want %q", acc, prefs.DefaultEmailShortcut)
+	}
+	m.Items()[off].Click(m.Items()[off], nil)
 	if !k.Started {
 		t.Error("not started")
 	}
 	k.Running = true
-	if got := s.trayMenu().Items()[0].Label; got != locales.Pause() {
+	if got := s.trayMenu().Items()[off].Label; got != locales.Pause() {
 		t.Errorf("translating: %q", got)
 	}
 	k.Prefs.Display = prefs.DisplaySrc
-	if got := s.trayMenu().Items()[0].Label; got != locales.PauseSubtitles() {
+	if got := s.trayMenu().Items()[off].Label; got != locales.PauseSubtitles() {
 		t.Errorf("subtitles: %q", got)
 	}
 	k.Running = false
-	if got := s.trayMenu().Items()[0].Label; got != locales.StartSubtitles() {
+	if got := s.trayMenu().Items()[off].Label; got != locales.StartSubtitles() {
 		t.Errorf("subtitles paused: %q", got)
 	}
 }
