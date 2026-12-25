@@ -2197,17 +2197,25 @@
   "@imageCopyPicture": {
     "description": "Picture card / screenshot text recognition."
   },
-  "imageCopyOCR": "Copy OCR text",
-  "@imageCopyOCR": {
-    "description": "Screenshot toolbar: recognize the text in the picture and copy it."
+  "imageRecognizeText": "Recognize text",
+  "@imageRecognizeText": {
+    "description": "Screenshot toolbar: recognize the text in the picture and show it for selecting and copying."
   },
-  "imageCopiedOCR": "OCR text copied",
-  "@imageCopiedOCR": {
-    "description": "Screenshot toolbar feedback after the OCR text is copied."
+  "imageCopySelected": "Copy selected",
+  "@imageCopySelected": {
+    "description": "Picture card: copy only the text the user selected by dragging."
   },
-  "screenshotCopyOCR": "Screenshot: copy OCR text",
-  "@screenshotCopyOCR": {
-    "description": "Tray menu: screenshot a region, recognize its text and copy it."
+  "imageCopyAll": "Copy all",
+  "@imageCopyAll": {
+    "description": "Picture card: copy the whole recognized text or translation at once."
+  },
+  "imageSelectHint": "Drag to select any text, then copy it",
+  "@imageSelectHint": {
+    "description": "Picture card hint above the copy buttons: the text can be selected by dragging."
+  },
+  "screenshotRecognizeText": "Screenshot: recognize text",
+  "@screenshotRecognizeText": {
+    "description": "Tray menu: screenshot a region and recognize its text, shown for selecting and copying."
   },
   "imageCopiedPicture": "Picture copied",
   "@imageCopiedPicture": {
@@ -2253,7 +2261,7 @@
   "@imageTranslateRecognized": {
     "description": "Picture card / screenshot text recognition."
   },
-  "ocrShortcut": "Screenshot: copy OCR text",
+  "ocrShortcut": "Screenshot: recognize text",
   "@ocrShortcut": {
     "description": "Picture card / screenshot text recognition."
   },

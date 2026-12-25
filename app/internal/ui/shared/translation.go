@@ -15,12 +15,15 @@ import (
 	"tomoru/locales"
 )
 
-func Translated(c *ui.Context, text string, running bool, ink ui.Color, md *markdown.Options) {
+// Translated shows a translation as selectable markdown and returns
+// the selectable container, so a caller can offer copying the part
+// the user selected (its SelectedTexts) as well as the whole text.
+func Translated(c *ui.Context, text string, running bool, ink ui.Color, md *markdown.Options) ui.Element {
 	md.Theme = &markdown.Theme{FontSize: kit.TextBody, Text: ink, LineHeight: 1.4}
 	md.Extensions = parser.GFM
 	md.Reveal = &markdown.Reveal{Unit: markdown.ByCharacter}
 	md.ShareSelection = true
-	ui.Column(c).Selectable().Children(func() {
+	return ui.Column(c).Selectable().Children(func() {
 		if src := lines(text); running {
 			markdown.Stream(c, src, md)
 		} else {

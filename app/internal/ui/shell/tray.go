@@ -32,7 +32,7 @@ func (s *Shell) trayMenu() *mygo.Menu {
 		toggle,
 		&mygo.MenuItem{Label: locales.TranslateScreen(), Accelerator: trayAcc(k.Preferences().ImageShortcut),
 			Click: func(*mygo.MenuItem, *mygo.Window) { s.TranslateImage() }},
-		&mygo.MenuItem{Label: locales.ScreenshotCopyOCR(), Accelerator: trayAcc(k.Preferences().OCRShortcut),
+		&mygo.MenuItem{Label: locales.ScreenshotRecognizeText(), Accelerator: trayAcc(k.Preferences().OCRShortcut),
 			Click: func(*mygo.MenuItem, *mygo.Window) { s.RecognizeImage() }},
 		&mygo.MenuItem{Label: locales.TabEmail(), Accelerator: trayAcc(k.Preferences().EmailShortcut),
 			Click: func(*mygo.MenuItem, *mygo.Window) { s.ShowSettingsPage(shared.PageEmail) }},

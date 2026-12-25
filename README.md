@@ -23,8 +23,9 @@ Tst is a GPL-3.0-or-later fork of [Tomoru](https://github.com/ACAne0320/Tomoru),
 - **Translate text on screen too**: unvoiced game dialogue, signs in a video, stream chat. Press
   `⌥⇧S` (`Alt+Shift+S` on Windows and Linux) and select part of the screen, or take a screenshot first and
   press the shortcut, and the translation shows up. The same card's toolbar translates, saves the
-  original, pins the picture, copies its OCR text (recognizing first when needed;
-  `Alt+Shift+O` screenshots, recognizes and copies in one go), or copies the original.
+  original, pins the picture, recognizes its text (shown for selecting: drag over any
+  part and copy just that, or copy it all; `Alt+Shift+O` screenshots and recognizes in
+  one go), or copies the original.
   On macOS, Windows, and Linux with GNOME, KDE
   Plasma or X11, you can also turn on selection translation: select text in a browser, a PDF or a
   game wiki, and click the button that appears next to it.

@@ -2,8 +2,10 @@ package imagecard
 
 import (
 	"errors"
+	"fmt"
 	"math"
 	"net"
+	"strings"
 	"time"
 
 	"github.com/egoist/mygo/ui"
@@ -30,10 +32,10 @@ const (
 const (
 	headHeight  = 44
 	footHeight  = 28
-	frameHeight = 16 + 4*12 + 28 // gaps and the screenshot actions row
+	frameHeight = 16 + 4*12 + 28 + 28 // gaps, the screenshot actions row and the copy row
 	lineSpacing = 1.4
 	lineHeight  = kit.TextBody * lineSpacing
-	fitLines    = 4
+	fitLines    = 3
 )
 
 func FitHeight(w, pw, ph int) int {
@@ -56,18 +58,18 @@ type Card struct {
 	CopyPicture func() error
 	SavePicture func() (bool, error)
 
-	pic         int
-	bitmap      *ui.Bitmap
-	copied      time.Time
-	copyOCRDone int
-	note        string
-	noted       time.Time
-	md          markdown.Options
-	scroll      ui.ScrollState
+	pic        int
+	bitmap     *ui.Bitmap
+	copied     time.Time
+	copiedWhat int // 1: the selection, 2: the whole text
+	note       string
+	noted      time.Time
+	md         markdown.Options
+	scroll     ui.ScrollState
 }
 
 func New(k *core.Core, close func(), pick func()) *Card {
-	return &Card{core: k, close: close, pick: pick, pic: -1, copyOCRDone: -1}
+	return &Card{core: k, close: close, pick: pick, pic: -1}
 }
 
 func (d *Card) View(c *ui.Context) {
@@ -174,20 +176,11 @@ func hint(hovered bool) float32 {
 }
 
 // actions is the unified screenshot toolbar: translate, save the
-// original, pin it, copy its OCR text, or copy the original picture.
+// original, pin it, recognize its text, or copy the original picture.
 func (d *Card) actions(c *ui.Context) {
 	k := d.core
 	if d.Peek != nil && c.Shortcut(0, ui.KeyF) {
 		d.Peek()
-	}
-	// Copy-OCR requested before recognition finished: copy as soon as
-	// the recognized text is complete.
-	if k.Image.CopyOCR && !k.Image.Running && d.copyOCRDone != k.Image.ID() {
-		d.copyOCRDone = k.Image.ID()
-		if k.Image.OCR != "" && k.Image.Err == nil {
-			c.Services().WriteClipboard(k.Image.OCR)
-			d.flash(c, locales.ImageCopiedOCR())
-		}
 	}
 	mode := k.Image.Mode
 	kind := func(m core.ImageMode) kit.Kind {
@@ -197,7 +190,7 @@ func (d *Card) actions(c *ui.Context) {
 		return kit.Plain
 	}
 	ui.Row(c).Gap(kit.Space(2)).AlignItems(ui.Center).Wrap().Children(func() {
-		if kit.Button(c, kind(core.ImageTranslate), kit.Small, assets.Languages, locales.ImageTranslateAction()).Clicked() && mode != core.ImageTranslate {
+		if kit.Button(c, kind(core.ImageTranslate), kit.Small, assets.Languages, locales.ImageTranslateAction()).Clicked() {
 			k.SwitchImageMode(core.ImageTranslate)
 		}
 		if d.SavePicture != nil && kit.Button(c, kit.Plain, kit.Small, assets.Download, locales.ImageSave()).Clicked() {
@@ -210,8 +203,8 @@ func (d *Card) actions(c *ui.Context) {
 		if d.Peek != nil && kit.Button(c, kit.Plain, kit.Small, assets.Pin, locales.ImagePinScreen()).Clicked() {
 			d.Peek()
 		}
-		if kit.Button(c, kind(core.ImageOCR), kit.Small, assets.Scan, locales.ImageCopyOCR()).Clicked() {
-			k.RequestCopyOCR()
+		if kit.Button(c, kind(core.ImageOCR), kit.Small, assets.Scan, locales.ImageRecognizeText()).Clicked() {
+			k.SwitchImageMode(core.ImageOCR)
 		}
 		if d.CopyPicture != nil && kit.Button(c, kit.Plain, kit.Small, assets.Copy, locales.ImageCopyPicture()).Clicked() {
 			if err := d.CopyPicture(); err == nil {
@@ -243,14 +236,32 @@ func (d *Card) translation(c *ui.Context) {
 		if d.scroll.Y >= d.scroll.MaxY {
 			d.scroll.Y = math.MaxFloat32
 		}
+		var selectable ui.Element
 		kit.BesideScrollbar(ui.Scroll(c)).TrackScroll(&d.scroll).Shrink(1).MinHeight(0).Children(func() {
-			if im.Mode == core.ImageOCR {
-				// Verbatim: keep the recognized line breaks, no markdown.
-				ui.Text(c, shown).FontSize(kit.TextBody).TextColor(kit.Colors(c).Ink)
-			} else {
-				shared.Translated(c, shown, im.Running, kit.Colors(c).Ink, &d.md)
-			}
+			// Keyed by mode and run, so a selection never carries over
+			// to the other mode's text or the next picture.
+			ui.Column(c.Key(fmt.Sprintf("%d-%d", im.Mode, im.ID()))).Children(func() {
+				switch {
+				case im.Mode == core.ImageOCR && im.Running:
+					// Still streaming: plain text, so a selection made
+					// now cannot be lost under the growing text. It
+					// becomes selectable once recognition finishes.
+					ui.Text(c, shown).FontSize(kit.TextBody).TextColor(kit.Colors(c).Ink)
+				case im.Mode == core.ImageOCR:
+					// Verbatim: keep the recognized line breaks, no
+					// markdown. Selectable: drag over any part of it,
+					// then copy just that part (or all of it below).
+					selectable = ui.Column(c).Selectable().Children(func() {
+						ui.Text(c, shown).FontSize(kit.TextBody).TextColor(kit.Colors(c).Ink)
+					})
+				default:
+					selectable = shared.Translated(c, shown, im.Running, kit.Colors(c).Ink, &d.md)
+				}
+			})
 		})
+		if !im.Running {
+			d.copyRow(c, shown, selectedText(selectable.SelectedTexts()))
+		}
 	case im.Running:
 		if im.Mode == core.ImageOCR {
 			kit.Caption(c, locales.ImageRecognizing())
@@ -350,18 +361,45 @@ func (d *Card) foot(c *ui.Context) {
 				k.TranslateRecognized()
 			}
 		}
-		label, icon := locales.Copy(), assets.Copy
-		if left := d.copied.Add(1500 * time.Millisecond).Sub(c.Now()); left > 0 {
-			label, icon = locales.Copied(), assets.Check
-			c.After(left)
-		}
-		shown := k.Image.Text
-		if k.Image.Mode == core.ImageOCR {
-			shown = k.Image.OCR
-		}
-		if kit.Off(c, kit.Button(c, kit.Plain, kit.Small, icon, label), shown == "").Clicked() {
-			c.Services().WriteClipboard(shown)
-			d.copied = c.Now()
-		}
 	})
+}
+
+// copyRow offers copying just the part of the shown text the user
+// selected by dragging, or the whole text at once. Nothing is copied
+// until the user asks: recognizing text never fills the clipboard.
+func (d *Card) copyRow(c *ui.Context, shown, selected string) {
+	ui.Row(c).Gap(kit.Space(2)).AlignItems(ui.Center).Wrap().Children(func() {
+		kit.Caption(c, locales.ImageSelectHint()).Grow(1).MinWidth(0)
+		d.copyButton(c, 1, locales.ImageCopySelected(), selected, strings.TrimSpace(selected) == "")
+		d.copyButton(c, 2, locales.ImageCopyAll(), shown, false)
+	})
+}
+
+func (d *Card) copyButton(c *ui.Context, what int, label, text string, off bool) {
+	icon := assets.Copy
+	if left := d.copied.Add(1500 * time.Millisecond).Sub(c.Now()); d.copiedWhat == what && left > 0 {
+		label, icon = locales.Copied(), assets.Check
+		c.After(left)
+	}
+	if kit.Off(c, kit.Button(c, kit.Plain, kit.Small, icon, label), off).Clicked() {
+		c.Services().WriteClipboard(text)
+		d.copied, d.copiedWhat = c.Now(), what
+	}
+}
+
+// selectedText joins the selected parts of the selectable text, in
+// the order they were built, exactly as selected.
+func selectedText(parts []ui.SelectedText) string {
+	var b strings.Builder
+	for _, part := range parts {
+		r := []rune(part.Text)
+		if part.Start < 0 || part.Start >= part.End || part.End > len(r) {
+			continue
+		}
+		if b.Len() > 0 {
+			b.WriteByte('\n')
+		}
+		b.WriteString(string(r[part.Start:part.End]))
+	}
+	return b.String()
 }

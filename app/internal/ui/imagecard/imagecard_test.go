@@ -71,7 +71,7 @@ func TestCard(t *testing.T) {
 	if !tt.HasText("艾露娜：克劳德。") {
 		t.Errorf("translated: %q", tt.Texts())
 	}
-	if err := tt.Click(locales.Copy()); err != nil {
+	if err := tt.Click(locales.ImageCopyAll()); err != nil {
 		t.Fatal(err)
 	}
 	if tt.Clipboard() != "艾露娜：克劳德。" || !tt.HasText(locales.Copied()) {
@@ -79,7 +79,7 @@ func TestCard(t *testing.T) {
 	}
 	tt.Advance(2 * time.Second)
 	tt.Frame()
-	if !tt.HasText(locales.Copy()) {
+	if !tt.HasText(locales.ImageCopyAll()) {
 		t.Errorf("still copied: %q", tt.Texts())
 	}
 
@@ -107,11 +107,15 @@ func TestCard(t *testing.T) {
 		tt.Frame()
 	}
 	last, ok := tt.Find("第40句")
-	copyButton, _ := tt.Find(locales.Copy())
-	if !ok || last.Y+last.H > copyButton.Y || copyButton.Y+copyButton.H > Height {
-		t.Errorf("the end %v, Copy %v, in a card %d tall", last, copyButton, Height)
+	if !ok || last.Y+last.H > Height {
+		t.Errorf("the end %v, in a card %d tall", last, Height)
 	}
 	k.Image.Running = false
+	tt.Frame()
+	copyButton, ok := tt.Find(locales.ImageCopyAll())
+	if !ok || copyButton.Y+copyButton.H > Height {
+		t.Errorf("Copy all %v, in a card %d tall: %q", copyButton, Height, tt.Texts())
+	}
 
 	k.Image = core.ImageView{PNG: b.Bytes(), Err: errors.New("503 Service Unavailable")}
 	tt.Frame()
@@ -156,9 +160,9 @@ func TestFit(t *testing.T) {
 	tt := ui.NewTester(d.View, Width, strip)
 	tt.Frame()
 	waiting, _ := tt.Find(locales.ImageTranslating())
-	copyButton, ok := tt.Find(locales.Copy())
-	if !ok || copyButton.Y+copyButton.H > float32(strip) || copyButton.Y-(waiting.Y+waiting.H) < fitLines*lineHeight {
-		t.Errorf("waiting at %v, Copy %v, in a card %d tall", waiting, copyButton, strip)
+	foot, ok := tt.Find(locales.ImageNoteLocal())
+	if !ok || foot.Y+foot.H > float32(strip) || foot.Y-(waiting.Y+waiting.H) < fitLines*lineHeight {
+		t.Errorf("waiting at %v, foot %v, in a card %d tall: %q", waiting, foot, strip, tt.Texts())
 	}
 
 	if err := tt.Click(locales.ImageZoomIn()); err != nil || peeked != 1 {
@@ -179,7 +183,7 @@ func TestCardActions(t *testing.T) {
 	png.Encode(&b, image.NewRGBA(image.Rect(0, 0, 600, 120)))
 	k.Image = core.ImageView{PNG: b.Bytes(), Text: "克劳德：走吧。"}
 	tt.Frame()
-	for _, label := range []string{locales.ImageTranslateAction(), locales.ImageSave(), locales.ImagePinScreen(), locales.ImageCopyOCR(), locales.ImageCopyPicture()} {
+	for _, label := range []string{locales.ImageTranslateAction(), locales.ImageSave(), locales.ImagePinScreen(), locales.ImageRecognizeText(), locales.ImageCopyPicture()} {
 		if !tt.HasText(label) {
 			t.Errorf("action %q missing: %q", label, tt.Texts())
 		}
@@ -194,39 +198,86 @@ func TestCardActions(t *testing.T) {
 		t.Errorf("pin: %v, %d", err, pinned)
 	}
 
-	// Recognized text shows verbatim, copies as text, and offers translation.
+	// Recognized text shows verbatim for selecting, is not copied on
+	// its own, and offers translation.
 	k.Image = core.ImageView{PNG: b.Bytes(), Mode: core.ImageOCR, OCR: "HP 120\nクラウド：行くぞ。"}
 	tt.Frame()
 	if !tt.HasText("HP 120\nクラウド：行くぞ。") && !strings.Contains(strings.Join(tt.Texts(), ""), "HP 120") {
 		t.Errorf("recognized: %q", tt.Texts())
 	}
-	if err := tt.Click(locales.ImageCopyOCR()); err != nil {
-		t.Fatal(err)
+	if tt.Clipboard() == k.Image.OCR {
+		t.Errorf("recognized text copied without asking: %q", tt.Clipboard())
 	}
-	tt.Frame()
-	if tt.Clipboard() != k.Image.OCR || !tt.HasText(locales.ImageCopiedOCR()) {
-		t.Errorf("copy OCR: clipboard %q, %q", tt.Clipboard(), tt.Texts())
+	if !tt.HasText(locales.ImageSelectHint()) || !tt.HasText(locales.ImageCopySelected()) || !tt.HasText(locales.ImageCopyAll()) {
+		t.Errorf("copy choices missing: %q", tt.Texts())
+	}
+	if info, ok := tt.Access(locales.ImageCopySelected()); !ok || !info.Disabled {
+		t.Errorf("copy selected with nothing selected: %+v, %v", info, ok)
 	}
 	if !tt.HasText(locales.ImageTranslateRecognized()) {
 		t.Errorf("translate recognized missing: %q", tt.Texts())
 	}
 
-	// Copy OCR before recognition: it recognizes first, then copies.
-	k.Image = core.ImageView{PNG: b.Bytes(), Text: "克劳德：走吧。"}
+	// Dragging over part of it, then Copy selected, copies just that part.
+	r, ok := tt.Find(k.Image.OCR)
+	if !ok {
+		t.Fatalf("recognized text not found: %q", tt.Texts())
+	}
+	y := r.Y + 10
+	tt.Press(r.X+2, y)
 	tt.Frame()
-	if err := tt.Click(locales.ImageCopyOCR()); err != nil {
+	tt.Move(r.X+60, y)
+	tt.Frame()
+	tt.Release(r.X+60, y)
+	tt.Frame()
+	if info, ok := tt.Access(locales.ImageCopySelected()); !ok || info.Disabled {
+		t.Errorf("copy selected after selecting: %+v, %v", info, ok)
+	}
+	if err := tt.Click(locales.ImageCopySelected()); err != nil {
 		t.Fatal(err)
 	}
-	if k.Image.Mode != core.ImageOCR || !k.Image.CopyOCR {
-		t.Errorf("copy OCR starts recognition: %+v", k.Image)
+	tt.Frame()
+	if got := tt.Clipboard(); got == "" || got == k.Image.OCR || !strings.HasPrefix(k.Image.OCR, got) || !tt.HasText(locales.Copied()) {
+		t.Errorf("copy selected: clipboard %q, %q", got, tt.Texts())
+	}
+	// Copy all still copies the whole recognized text at once.
+	if err := tt.Click(locales.ImageCopyAll()); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if tt.Clipboard() != k.Image.OCR {
+		t.Errorf("copy all: clipboard %q", tt.Clipboard())
+	}
+
+	// Recognize before recognition: it recognizes first, then shows
+	// the text for selecting instead of copying it.
+	k.Image = core.ImageView{PNG: b.Bytes(), Text: "克劳德：走吧。"}
+	tt.Frame()
+	if err := tt.Click(locales.ImageRecognizeText()); err != nil {
+		t.Fatal(err)
+	}
+	if k.Image.Mode != core.ImageOCR || !k.Image.Running {
+		t.Errorf("recognize starts recognition: %+v", k.Image)
 	}
 	k.Image.OCR, k.Image.Running = "クラウド：行くぞ。", false
 	tt.Frame()
-	if tt.Clipboard() != k.Image.OCR || !tt.HasText(locales.ImageCopiedOCR()) {
-		t.Errorf("copied after recognition: clipboard %q, %q", tt.Clipboard(), tt.Texts())
+	if tt.Clipboard() == k.Image.OCR || !tt.HasText(locales.ImageSelectHint()) {
+		t.Errorf("after recognition: clipboard %q, %q", tt.Clipboard(), tt.Texts())
 	}
 	if k.Image.Text != "克劳德：走吧。" {
 		t.Errorf("translation kept: %+v", k.Image)
+	}
+	// Asking again with the text already there only shows it.
+	if err := tt.Click(locales.ImageTranslateAction()); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if err := tt.Click(locales.ImageRecognizeText()); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if k.Image.Mode != core.ImageOCR || k.Image.Running {
+		t.Errorf("recognized text shown again: %+v", k.Image)
 	}
 
 	// An OCR failure does not show under the translation.

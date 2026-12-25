@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.10
+
+### Changed
+
+- Recognized screenshot text is no longer copied to the clipboard
+  automatically. It is shown as selectable text: drag over any part
+  of it and use "Copy selected" to copy just that part, or "Copy
+  all" for the whole text; Ctrl+C and the right-click menu work on
+  the selection too. The toolbar, tray and pinned-picture entries
+  are now "Recognize text", and Alt+Shift+O screenshots and
+  recognizes, then waits for the user to choose what to copy. The
+  translation on the card gets the same copy-selected/copy-all row.
+
 ## 0.1.9
 
 ### Changed

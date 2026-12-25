@@ -140,10 +140,7 @@ type ImageView struct {
 	// Switched says the subtitles were paused so this picture could use a
 	// different on-device model; they resume when it finishes.
 	Switched bool
-	// CopyOCR asks the card to copy the recognized text once it is
-	// ready (the toolbar's copy-OCR action and Alt+Shift+O).
-	CopyOCR bool
-	run     int
+	run      int
 }
 
 func (v ImageView) ID() int { return v.run }
@@ -180,21 +177,7 @@ func (c *Core) TranslateImage(pic []byte) { c.runImage(pic, false, ImageTranslat
 // RecognizeImage reads the text in the picture verbatim, through the same
 // engine choice as picture translation: a downloaded local vision model
 // first, the cloud only when the user picked it.
-func (c *Core) RecognizeImage(pic []byte) { c.runImageJob(pic, false, ImageOCR, "", true) }
-
-// RequestCopyOCR copies the picture's recognized text: at once when it
-// is already on the card, otherwise after recognizing it now.
-func (c *Core) RequestCopyOCR() {
-	if c.Image.PNG == nil {
-		return
-	}
-	if c.Image.OCR != "" && !c.Image.Running || c.Image.Running && c.Image.Mode == ImageOCR {
-		c.Image.CopyOCR, c.Image.Mode = true, ImageOCR
-		c.changed()
-		return
-	}
-	c.RecognizeImage(c.Image.PNG)
-}
+func (c *Core) RecognizeImage(pic []byte) { c.runImageJob(pic, false, ImageOCR, "") }
 
 // TranslateRecognized translates the recognized text into the picture
 // card's target language, on the same engine.
@@ -204,12 +187,14 @@ func (c *Core) TranslateRecognized() {
 	}
 }
 
-// SwitchImageMode shows the picture card's other mode. When that mode
-// has no result yet it runs now, cancelling a run of the mode being left
-// instead of letting it finish under the new mode's label; with a result
-// already there it only switches the view.
+// SwitchImageMode shows the picture card in the given mode: its
+// translation, or the recognized text to select and copy from. When
+// that mode has no result yet it runs now, cancelling a run of the mode
+// being left instead of letting it finish under the new mode's label;
+// with a result already there it only switches the view, and asking
+// again for the mode on show after a failure retries it.
 func (c *Core) SwitchImageMode(mode ImageMode) {
-	if mode == c.Image.Mode || c.Image.PNG == nil {
+	if c.Image.PNG == nil || c.Image.Running && mode == c.Image.Mode {
 		return
 	}
 	shown := c.Image.Text
@@ -220,8 +205,10 @@ func (c *Core) SwitchImageMode(mode ImageMode) {
 		c.runImage(c.Image.PNG, false, mode)
 		return
 	}
-	c.Image.Mode = mode
-	c.changed()
+	if mode != c.Image.Mode {
+		c.Image.Mode = mode
+		c.changed()
+	}
 }
 
 // RetryImageSwitchingSubtitles retries the current picture, pausing the
@@ -246,16 +233,16 @@ func (c *Core) emailModelBusy(id string) bool {
 }
 
 func (c *Core) runImage(pic []byte, forceSwitch bool, mode ImageMode) {
-	c.runImageJob(pic, forceSwitch, mode, "", false)
+	c.runImageJob(pic, forceSwitch, mode, "")
 }
 
 // runImageText translates recognized text on the picture engine, so the
 // local model already serving the card is reused instead of contended.
 func (c *Core) runImageText(pic []byte, recognized string) {
-	c.runImageJob(pic, false, ImageTranslate, recognized, false)
+	c.runImageJob(pic, false, ImageTranslate, recognized)
 }
 
-func (c *Core) runImageJob(pic []byte, forceSwitch bool, mode ImageMode, recognized string, copyOCR bool) {
+func (c *Core) runImageJob(pic []byte, forceSwitch bool, mode ImageMode, recognized string) {
 	tgt := c.ImageTgt()
 	var terms []translate.Term
 	if mode == ImageTranslate && tgt == c.Prefs.Tgt {
@@ -317,7 +304,7 @@ func (c *Core) runImageJob(pic []byte, forceSwitch bool, mode ImageMode, recogni
 	} else {
 		c.imageSwitch = nil
 	}
-	c.ImageService.run(pic, mode, tgt, terms, recognized, copyOCR, r)
+	c.ImageService.run(pic, mode, tgt, terms, recognized, r)
 }
 
 func (c *Core) finishImageSwitch(state *imageSwitch) {
@@ -368,7 +355,7 @@ func (c *Core) SetImageTgt(l string) {
 	c.RetryLookup()
 }
 
-func (s *ImageService) run(pic []byte, mode ImageMode, tgt string, terms []translate.Term, recognized string, copyOCR bool, r imageRoute) {
+func (s *ImageService) run(pic []byte, mode ImageMode, tgt string, terms []translate.Term, recognized string, r imageRoute) {
 	if s.work.ctx.Err() != nil {
 		if r.done != nil {
 			r.done()
@@ -380,7 +367,7 @@ func (s *ImageService) run(pic []byte, mode ImageMode, tgt string, terms []trans
 	same := pic != nil && bytes.Equal(pic, s.Image.PNG)
 	at, text, ocr := s.Image.Area, s.Image.Text, s.Image.OCR
 	pic = append([]byte(nil), pic...)
-	s.Image = ImageView{PNG: pic, Running: pic != nil, Mode: mode, Via: r.via, Switched: r.switched, CopyOCR: copyOCR, run: run}
+	s.Image = ImageView{PNG: pic, Running: pic != nil, Mode: mode, Via: r.via, Switched: r.switched, run: run}
 	if same {
 		// The same picture again (the other action, a retry, a new target
 		// language): keep its place and the result already on the card.
@@ -548,7 +535,7 @@ func (c *Core) SelectImageMode(shown func(), mode ImageMode) {
 			c.screenCheckedAt = time.Time{}
 			c.CheckScreen()
 		default:
-			c.runImageJob(pic, false, mode, "", mode == ImageOCR)
+			c.runImageJob(pic, false, mode, "")
 			c.Image.Area = at
 			shown()
 		}

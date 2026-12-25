@@ -6411,46 +6411,80 @@ func (msgs Messages) ImageCopyPicture() string {
 	return Catalog.Format(msgs.locale, "imageCopyPicture", nil)
 }
 
-// ImageCopyOCR says "Copy OCR text"
+// ImageRecognizeText says "Recognize text"
 // in the language the app shows.
 //
-// Screenshot toolbar: recognize the text in the picture and copy it.
-func ImageCopyOCR() string { return In(i18n.Locale()).ImageCopyOCR() }
+// Screenshot toolbar: recognize the text in the picture and show it for
+// selecting and copying.
+func ImageRecognizeText() string { return In(i18n.Locale()).ImageRecognizeText() }
 
-// ImageCopyOCR says "Copy OCR text"
+// ImageRecognizeText says "Recognize text"
 // in the language of msgs.
 //
-// Screenshot toolbar: recognize the text in the picture and copy it.
-func (msgs Messages) ImageCopyOCR() string {
-	return Catalog.Format(msgs.locale, "imageCopyOCR", nil)
+// Screenshot toolbar: recognize the text in the picture and show it for
+// selecting and copying.
+func (msgs Messages) ImageRecognizeText() string {
+	return Catalog.Format(msgs.locale, "imageRecognizeText", nil)
 }
 
-// ImageCopiedOCR says "OCR text copied"
+// ImageCopySelected says "Copy selected"
 // in the language the app shows.
 //
-// Screenshot toolbar feedback after the OCR text is copied.
-func ImageCopiedOCR() string { return In(i18n.Locale()).ImageCopiedOCR() }
+// Picture card: copy only the text the user selected by dragging.
+func ImageCopySelected() string { return In(i18n.Locale()).ImageCopySelected() }
 
-// ImageCopiedOCR says "OCR text copied"
+// ImageCopySelected says "Copy selected"
 // in the language of msgs.
 //
-// Screenshot toolbar feedback after the OCR text is copied.
-func (msgs Messages) ImageCopiedOCR() string {
-	return Catalog.Format(msgs.locale, "imageCopiedOCR", nil)
+// Picture card: copy only the text the user selected by dragging.
+func (msgs Messages) ImageCopySelected() string {
+	return Catalog.Format(msgs.locale, "imageCopySelected", nil)
 }
 
-// ScreenshotCopyOCR says "Screenshot: copy OCR text"
+// ImageCopyAll says "Copy all"
 // in the language the app shows.
 //
-// Tray menu: screenshot a region, recognize its text and copy it.
-func ScreenshotCopyOCR() string { return In(i18n.Locale()).ScreenshotCopyOCR() }
+// Picture card: copy the whole recognized text or translation at once.
+func ImageCopyAll() string { return In(i18n.Locale()).ImageCopyAll() }
 
-// ScreenshotCopyOCR says "Screenshot: copy OCR text"
+// ImageCopyAll says "Copy all"
 // in the language of msgs.
 //
-// Tray menu: screenshot a region, recognize its text and copy it.
-func (msgs Messages) ScreenshotCopyOCR() string {
-	return Catalog.Format(msgs.locale, "screenshotCopyOCR", nil)
+// Picture card: copy the whole recognized text or translation at once.
+func (msgs Messages) ImageCopyAll() string {
+	return Catalog.Format(msgs.locale, "imageCopyAll", nil)
+}
+
+// ImageSelectHint says "Drag to select any text, then copy it"
+// in the language the app shows.
+//
+// Picture card hint above the copy buttons: the text can be selected by
+// dragging.
+func ImageSelectHint() string { return In(i18n.Locale()).ImageSelectHint() }
+
+// ImageSelectHint says "Drag to select any text, then copy it"
+// in the language of msgs.
+//
+// Picture card hint above the copy buttons: the text can be selected by
+// dragging.
+func (msgs Messages) ImageSelectHint() string {
+	return Catalog.Format(msgs.locale, "imageSelectHint", nil)
+}
+
+// ScreenshotRecognizeText says "Screenshot: recognize text"
+// in the language the app shows.
+//
+// Tray menu: screenshot a region and recognize its text, shown for
+// selecting and copying.
+func ScreenshotRecognizeText() string { return In(i18n.Locale()).ScreenshotRecognizeText() }
+
+// ScreenshotRecognizeText says "Screenshot: recognize text"
+// in the language of msgs.
+//
+// Tray menu: screenshot a region and recognize its text, shown for
+// selecting and copying.
+func (msgs Messages) ScreenshotRecognizeText() string {
+	return Catalog.Format(msgs.locale, "screenshotRecognizeText", nil)
 }
 
 // ImageCopiedPicture says "Picture copied"
@@ -6607,13 +6641,13 @@ func (msgs Messages) ImageTranslateRecognized() string {
 	return Catalog.Format(msgs.locale, "imageTranslateRecognized", nil)
 }
 
-// OcrShortcut says "Screenshot: copy OCR text"
+// OcrShortcut says "Screenshot: recognize text"
 // in the language the app shows.
 //
 // Picture card / screenshot text recognition.
 func OcrShortcut() string { return In(i18n.Locale()).OcrShortcut() }
 
-// OcrShortcut says "Screenshot: copy OCR text"
+// OcrShortcut says "Screenshot: recognize text"
 // in the language of msgs.
 //
 // Picture card / screenshot text recognition.
