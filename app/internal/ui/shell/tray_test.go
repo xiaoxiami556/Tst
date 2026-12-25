@@ -21,7 +21,7 @@ func TestTrayMenu(t *testing.T) {
 		return l
 	}
 	m := s.trayMenu()
-	want := []string{locales.StartTranslating(), locales.TranslateScreen(), locales.ScreenshotRecognizeText(), locales.TabEmail(), "", locales.OpenTomoru(), locales.AboutTomoru(), "", locales.QuitTomoru()}
+	want := []string{locales.StartTranslating(), locales.TranslateScreen(), locales.ScreenshotRecognizeText(), locales.TabEmail(), locales.TabCasual(), "", locales.OpenTomoru(), locales.AboutTomoru(), "", locales.QuitTomoru()}
 	off := 0
 	if menuOnly {
 		want, off = append([]string{locales.OpenPanel()}, want...), 1
@@ -37,6 +37,9 @@ func TestTrayMenu(t *testing.T) {
 	}
 	if acc := m.Items()[off+3].Accelerator; acc != prefs.DefaultEmailShortcut {
 		t.Errorf("email shows %q, want %q", acc, prefs.DefaultEmailShortcut)
+	}
+	if acc := m.Items()[off+4].Accelerator; acc != prefs.DefaultCasualShortcut {
+		t.Errorf("casual shows %q, want %q", acc, prefs.DefaultCasualShortcut)
 	}
 	m.Items()[off].Click(m.Items()[off], nil)
 	if !k.Started {

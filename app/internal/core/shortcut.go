@@ -9,6 +9,7 @@ const (
 	PictureShortcut
 	EmailShortcut
 	OCRShortcut
+	CasualShortcut
 )
 
 func (c *Core) Press(s Shortcut) (held bool) {

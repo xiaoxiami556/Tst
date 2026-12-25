@@ -1,6 +1,6 @@
 # Tst
 
-Tst 是 [Tomoru](https://github.com/ACAne0320/Tomoru) 的 GPL-3.0-or-later 分支，专注 Windows 与完全本地模型：自动检测电脑内存和显卡，推荐本地识别 + 翻译模型组合并一键下载；同时增加英文邮件回复助手。本项目不使用 Tomoru 的名称、图标和吉祥物，上游署名与许可证声明予以保留。
+Tst 是 [Tomoru](https://github.com/ACAne0320/Tomoru) 的 GPL-3.0-or-later 分支，专注 Windows 与完全本地模型：自动检测电脑内存和显卡，推荐本地识别 + 翻译模型组合并一键下载；同时增加英文邮件回复助手和聊天、评论用的口语中译英。本项目不使用 Tomoru 的名称、图标和吉祥物，上游署名与许可证声明予以保留。
 
 > MVP 开发中，尚未发布安装包；请不要把上游 Tomoru 的下载当作 Tst。
 
@@ -10,6 +10,7 @@ Tst 是 [Tomoru](https://github.com/ACAne0320/Tomoru) 的 GPL-3.0-or-later 分�
 - **抢先翻译**：不等对方把整句话说完，先实时显示前半句的大意，说完后再更新为完整译文，看直播不用干等。
 - **翻译场景和专名对照表**：语音识别容易把角色或招式听成近音词（比如把「ニンフィア（仙子伊布）」听成「インフィア」、把「メテオ（陨石）」听成「メデオ」），翻译模型也常把名字按字面硬翻（比如把「クラウド（克劳德）」译成「云」）。你可以按常看的番剧、主播或游戏建「场景」词表，不仅保证译名统一，连识别听错的原文字幕也会一起改对；接上你自己的对话 API，还能从字幕记录里学到新名字。
 - **顺手翻译屏幕上的文字**：遇到没配音的游戏对话框、视频里的招牌或直播间弹幕，按 `⌥⇧S`（Windows 和 Linux 为 `Alt+Shift+S`）直接框选屏幕，或先截图再按快捷键，就能看到译文。同一张卡片的工具栏可翻译、保存原图、固定图片、识别文字（识别结果可拖选任意一段复制，也可复制全部；`Alt+Shift+O` 截图后直接识别）和复制原图。在 macOS、Windows，以及 GNOME、KDE Plasma 或 X11 下的 Linux 上，还可以打开划词翻译：在浏览器、PDF 或游戏 Wiki 里选中文字，点旁边出现的按钮就行。
+- **用英文回复，正式随意都行**：用中文写要点，生成可直接发送的英文邮件，还能回译成中文逐字核对。聊天和评论则用口语翻译（`Alt+Shift+C`）：把中文翻成简洁地道的英文口语，带缩略形式，没有称呼和落款，emoji 保留。
 - 界面支持简体中文、繁体中文、英文、日文和韩文；支持浅色和深色外观。
 
 ## 下载
@@ -65,7 +66,7 @@ Tst 是用来边看边翻译的。如果你要制作双语字幕视频，对字�
 
 | 用途 | 项目 | 来自 |
 |---|---|---|
-| 邮件、截图、识别与字幕（推荐的本机 4B / 8B 模型） | [Qwen3-VL](https://github.com/QwenLM/Qwen3-VL) | [Qwen 团队](https://huggingface.co/Qwen) |
+| 邮件、口语翻译、截图、识别与字幕（推荐的本机 4B / 8B 模型） | [Qwen3-VL](https://github.com/QwenLM/Qwen3-VL) | [Qwen 团队](https://huggingface.co/Qwen) |
 | 翻译（免费云端接口 2B / 9B / 35B、本机 2B / 9B 模型） | [Index-Translate](https://github.com/bilibili/Index-Translate) | [哔哩哔哩 Index 团队](https://huggingface.co/IndexTeam) |
 | 翻译（本机 1.8B / 7B 模型） | [Hy-MT3](https://github.com/Tencent-Hunyuan/Hy-MT3) | [腾讯混元](https://github.com/Tencent-Hunyuan) |
 | 语音识别 | [SenseVoice](https://github.com/QwenAudio/SenseVoice) | [阿里千问语音团队](https://github.com/QwenAudio) |

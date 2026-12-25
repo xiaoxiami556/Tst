@@ -19,6 +19,7 @@ type Nav interface {
 	SetImageShortcut(acc string) error
 	SetEmailShortcut(acc string) error
 	SetOCRShortcut(acc string) error
+	SetCasualShortcut(acc string) error
 	Focus()
 	SetAppearance(appearance prefs.Appearance)
 }
@@ -33,6 +34,7 @@ const (
 	PageHistory   Page = "history"
 	PageStats     Page = "stats"
 	PageEmail     Page = "email"
+	PageCasual    Page = "casual"
 	PageGeneral   Page = "general"
 	PageAbout     Page = "about"
 )

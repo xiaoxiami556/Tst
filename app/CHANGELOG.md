@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.11
+
+### Added
+
+- Casual translation: a sidebar page (next to Email), tray entry and
+  Alt+Shift+C shortcut that turn Chinese into the English of chat and
+  comments — short, idiomatic, with contractions, no email greetings
+  or sign-offs. Emoji and tone are kept, Chinese internet slang
+  becomes English internet slang, and English input is polished into
+  more natural casual English. It uses the email assistant's engine
+  choice (a downloaded Qwen3-VL first when automatic), streams the
+  result, and copies it with one click. Ctrl+Enter translates.
+
 ## 0.1.10
 
 ### Changed

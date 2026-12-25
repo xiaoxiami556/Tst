@@ -55,6 +55,8 @@ const DefaultEmailShortcut = "Alt+Shift+E"
 
 const DefaultOCRShortcut = "Alt+Shift+O"
 
+const DefaultCasualShortcut = "Alt+Shift+C"
+
 type Display int
 
 const (
@@ -129,6 +131,7 @@ type Prefs struct {
 	ImageShortcut      string
 	EmailShortcut      string
 	OCRShortcut        string
+	CasualShortcut     string
 	ImageTgt           string
 	ImageW, ImageH     int
 	SelectionTranslate bool
@@ -286,7 +289,7 @@ func Default(locale string) Prefs {
 	if tgt == "en" {
 		src = "ja"
 	}
-	p := Prefs{Src: src, Tgt: tgt, Shown: 2, MeetingText: DefaultMeetingText, AreaX: .5, AreaW: .62, Draft: true, AutoStartOff: true, PauseAfterMinutes: 20, Shortcut: DefaultShortcut, ImageShortcut: DefaultImageShortcut, EmailShortcut: DefaultEmailShortcut, OCRShortcut: DefaultOCRShortcut,
+	p := Prefs{Src: src, Tgt: tgt, Shown: 2, MeetingText: DefaultMeetingText, AreaX: .5, AreaW: .62, Draft: true, AutoStartOff: true, PauseAfterMinutes: 20, Shortcut: DefaultShortcut, ImageShortcut: DefaultImageShortcut, EmailShortcut: DefaultEmailShortcut, OCRShortcut: DefaultOCRShortcut, CasualShortcut: DefaultCasualShortcut,
 		ASR: SystemASR(), MT: "cloud"}
 	p.ResetStyle()
 	return p
@@ -395,6 +398,17 @@ func (p *Prefs) fix(d Prefs) {
 		for _, acc := range []string{DefaultOCRShortcut, DefaultEmailShortcut, DefaultShortcut, DefaultImageShortcut} {
 			if acc != p.Shortcut && acc != p.ImageShortcut && acc != p.EmailShortcut {
 				p.OCRShortcut = acc
+				break
+			}
+		}
+	}
+	if p.CasualShortcut == "" {
+		p.CasualShortcut = d.CasualShortcut
+	}
+	if p.CasualShortcut == p.Shortcut || p.CasualShortcut == p.ImageShortcut || p.CasualShortcut == p.EmailShortcut || p.CasualShortcut == p.OCRShortcut {
+		for _, acc := range []string{DefaultCasualShortcut, DefaultOCRShortcut, DefaultEmailShortcut, DefaultShortcut, DefaultImageShortcut} {
+			if acc != p.Shortcut && acc != p.ImageShortcut && acc != p.EmailShortcut && acc != p.OCRShortcut {
+				p.CasualShortcut = acc
 				break
 			}
 		}

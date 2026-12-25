@@ -22,7 +22,7 @@ func (s *Settings) general(c *ui.Context) {
 	defer func() { k.ApplyPreferences(before, draft) }()
 	p := kit.Colors(c)
 	ui.Text(c, locales.TabGeneral()).FontSize(kit.TextDisplay).FontWeight(kit.WeightHeavy).TextColor(p.Ink)
-	basis := kit.ControlCardWidth(c, locales.Appearance(), locales.UiLanguage(), locales.Shortcut(), locales.ImageShortcut(), locales.EmailShortcut(), locales.OcrShortcut())
+	basis := kit.ControlCardWidth(c, locales.Appearance(), locales.UiLanguage(), locales.Shortcut(), locales.ImageShortcut(), locales.EmailShortcut(), locales.OcrShortcut(), locales.CasualShortcut())
 	look := func() ui.Element {
 		return kit.Group(c, locales.PrefsLook(), nil, kit.RowsCard, func() {
 			kit.SettingRow(c, 0, locales.Appearance(), "", func() {
@@ -72,6 +72,11 @@ func (s *Settings) general(c *ui.Context) {
 			})
 			kit.SettingRow(c, i+4, locales.OcrShortcut(), "", func() {
 				kit.Control(c, func() { shared.ShortcutField(c, k, s.nav, core.OCRShortcut, locales.OcrShortcut(), &s.ocrKeys) })
+			})
+			kit.SettingRow(c, i+5, locales.CasualShortcut(), "", func() {
+				kit.Control(c, func() {
+					shared.ShortcutField(c, k, s.nav, core.CasualShortcut, locales.CasualShortcut(), &s.casualKeys)
+				})
 			})
 		})
 	}

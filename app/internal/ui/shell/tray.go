@@ -36,6 +36,8 @@ func (s *Shell) trayMenu() *mygo.Menu {
 			Click: func(*mygo.MenuItem, *mygo.Window) { s.RecognizeImage() }},
 		&mygo.MenuItem{Label: locales.TabEmail(), Accelerator: trayAcc(k.Preferences().EmailShortcut),
 			Click: func(*mygo.MenuItem, *mygo.Window) { s.ShowSettingsPage(shared.PageEmail) }},
+		&mygo.MenuItem{Label: locales.TabCasual(), Accelerator: trayAcc(k.Preferences().CasualShortcut),
+			Click: func(*mygo.MenuItem, *mygo.Window) { s.ShowSettingsPage(shared.PageCasual) }},
 		mygo.Separator(),
 		&mygo.MenuItem{Label: locales.OpenTomoru(), Click: func(*mygo.MenuItem, *mygo.Window) { s.ShowSettings() }},
 		&mygo.MenuItem{Label: locales.AboutTomoru(), Click: func(*mygo.MenuItem, *mygo.Window) { s.ShowSettingsPage(shared.PageAbout) }},

@@ -223,6 +223,14 @@ func (s *Shell) SetOCRShortcut(acc string) error {
 	})
 }
 
+func (s *Shell) SetCasualShortcut(acc string) error {
+	return s.bind(&s.casualShortcut, acc, locales.CasualShortcut(), func() {
+		if !s.core.Press(core.CasualShortcut) {
+			s.ShowSettingsPage(shared.PageCasual)
+		}
+	})
+}
+
 func (s *Shell) SetEmailShortcut(acc string) error {
 	return s.bind(&s.emailShortcut, acc, locales.EmailShortcut(), func() {
 		if !s.core.Press(core.EmailShortcut) {

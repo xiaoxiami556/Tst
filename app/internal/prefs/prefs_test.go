@@ -215,6 +215,26 @@ func TestOCRShortcut(t *testing.T) {
 	}
 }
 
+func TestCasualShortcut(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "settings.json")
+	if p, _ := Load(path, "zh-Hans"); p.CasualShortcut != DefaultCasualShortcut {
+		t.Errorf("default %q", p.CasualShortcut)
+	}
+	// The default taken by another shortcut: falls back to a free one.
+	for _, taken := range []string{"Alt+Shift+C", "Alt+Shift+E", "Alt+Shift+O"} {
+		os.WriteFile(path, []byte(`{"Src": "ja", "Tgt": "zh", "Shortcut": "`+taken+`"}`), 0o644)
+		p, _ := Load(path, "zh-Hans")
+		all := []string{p.Shortcut, p.ImageShortcut, p.EmailShortcut, p.OCRShortcut, p.CasualShortcut}
+		seen := map[string]bool{}
+		for _, acc := range all {
+			if acc == "" || seen[acc] {
+				t.Errorf("shortcut %s: not all distinct: %q", taken, all)
+			}
+			seen[acc] = true
+		}
+	}
+}
+
 func TestSubtitlesOffAtLaunch(t *testing.T) {
 	if Default("zh-Hans").AutoStart {
 		t.Error("new installs auto-start subtitles")

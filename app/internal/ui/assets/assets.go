@@ -50,6 +50,7 @@ var (
 	Home, Languages, Book = layer(lined(line.Home()), kubai.Home()), layer(lined(line.Languages()), kubai.Languages()), layer(lined(line.Book()), kubai.Book())
 	History, Info, Chart  = layer(lined(line.History()), kubai.History()), layer(lined(line.Info()), kubai.Info()), layer(lined(line.ChartBar()), kubai.ChartBar())
 	Mail                  = layer(lined(line.MailOpen()), kubai.MailOpen())
+	Chat                  = layer(lined(line.MessageCircle()), kubai.MessageCircle())
 
 	Chevron, Move, Minus = lined(line.ChevronDown()), lined(line.Move()), lined(line.Minus())
 	Zap                  = lined(line.Zap())

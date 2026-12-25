@@ -11,13 +11,15 @@ func held(k *core.Core, nav Nav, which core.Shortcut) (acc string, others []stri
 	p := k.Preferences()
 	switch which {
 	case core.PictureShortcut:
-		return p.ImageShortcut, []string{p.Shortcut, p.EmailShortcut, p.OCRShortcut}, nav.SetImageShortcut
+		return p.ImageShortcut, []string{p.Shortcut, p.EmailShortcut, p.OCRShortcut, p.CasualShortcut}, nav.SetImageShortcut
 	case core.EmailShortcut:
-		return p.EmailShortcut, []string{p.Shortcut, p.ImageShortcut, p.OCRShortcut}, nav.SetEmailShortcut
+		return p.EmailShortcut, []string{p.Shortcut, p.ImageShortcut, p.OCRShortcut, p.CasualShortcut}, nav.SetEmailShortcut
 	case core.OCRShortcut:
-		return p.OCRShortcut, []string{p.Shortcut, p.ImageShortcut, p.EmailShortcut}, nav.SetOCRShortcut
+		return p.OCRShortcut, []string{p.Shortcut, p.ImageShortcut, p.EmailShortcut, p.CasualShortcut}, nav.SetOCRShortcut
+	case core.CasualShortcut:
+		return p.CasualShortcut, []string{p.Shortcut, p.ImageShortcut, p.EmailShortcut, p.OCRShortcut}, nav.SetCasualShortcut
 	}
-	return p.Shortcut, []string{p.ImageShortcut, p.EmailShortcut, p.OCRShortcut}, nav.SetShortcut
+	return p.Shortcut, []string{p.ImageShortcut, p.EmailShortcut, p.OCRShortcut, p.CasualShortcut}, nav.SetShortcut
 }
 
 type ShortcutRecorder = kit.ShortcutRecorder
@@ -33,6 +35,8 @@ func ShortcutField(c *ui.Context, k *core.Core, nav Nav, which core.Shortcut, la
 				p.EmailShortcut = keys
 			case core.OCRShortcut:
 				p.OCRShortcut = keys
+			case core.CasualShortcut:
+				p.CasualShortcut = keys
 			default:
 				p.Shortcut = keys
 			}

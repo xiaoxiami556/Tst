@@ -2453,6 +2453,90 @@
   "@emailNoEngine": {
     "description": "Shown when the chosen engine is gone."
   },
+  "tabCasual": "Casual",
+  "@tabCasual": {
+    "description": "The casual-translation page in the sidebar, and its tray menu entry."
+  },
+  "casualShortcut": "Casual translation",
+  "@casualShortcut": {
+    "description": "Settings: the shortcut that opens casual translation."
+  },
+  "casualIntro": "Chinese in, chat-and-comment English out — nothing like a formal email.",
+  "@casualIntro": {
+    "description": "Under the casual translation page title."
+  },
+  "casualInput": "Chinese",
+  "@casualInput": {
+    "description": "Label of the Chinese input box."
+  },
+  "casualInputHint": "e.g. 笑死，这也太离谱了吧😂 (Ctrl+Enter to translate)",
+  "@casualInputHint": {
+    "description": "Placeholder in the Chinese input box."
+  },
+  "casualTranslate": "Translate",
+  "@casualTranslate": {
+    "description": "Button that translates."
+  },
+  "casualTranslating": "Translating…",
+  "@casualTranslating": {
+    "description": "While the translation is being generated."
+  },
+  "casualClear": "Clear",
+  "@casualClear": {
+    "description": "Button clearing input and output."
+  },
+  "casualOutput": "English",
+  "@casualOutput": {
+    "description": "Label above the translated English."
+  },
+  "casualCopy": "Copy",
+  "@casualCopy": {
+    "description": "Button copying the English."
+  },
+  "casualNeedText": "Write something first.",
+  "@casualNeedText": {
+    "description": "Shown when translating with no input."
+  },
+  "casualFailed": "Could not translate: {reason}",
+  "@casualFailed": {
+    "description": "Translation error, with the engine's reason.",
+    "placeholders": {
+      "reason": {
+        "type": "String",
+        "example": "Index-Translate 2B"
+      }
+    }
+  },
+  "casualLocal": "{engine}: on this computer. Nothing leaves it.",
+  "@casualLocal": {
+    "description": "Where the text goes with a local engine.",
+    "placeholders": {
+      "engine": {
+        "type": "String",
+        "example": "Index-Translate 2B"
+      }
+    }
+  },
+  "casualCloud": "{engine}: cloud. Your text is sent to it.",
+  "@casualCloud": {
+    "description": "Where the text goes with a cloud engine.",
+    "placeholders": {
+      "engine": {
+        "type": "String",
+        "example": "Index-Translate 2B"
+      }
+    }
+  },
+  "casualEndpoint": "{engine}: your endpoint. Your text is sent to it.",
+  "@casualEndpoint": {
+    "description": "Where the text goes with a user endpoint.",
+    "placeholders": {
+      "engine": {
+        "type": "String",
+        "example": "Index-Translate 2B"
+      }
+    }
+  },
   "shortcutDuplicate": "{keys} is the other shortcut already",
   "@shortcutDuplicate": {
     "description": "A shortcut recorded that the other shortcut of the app already is.",

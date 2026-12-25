@@ -21,10 +21,11 @@ type Shell struct {
 	trayItems   []trayEntry
 	overlay     *overlay.Overlay
 
-	shortcut      string
-	imageShortcut string
-	emailShortcut string
-	ocrShortcut   string
+	shortcut       string
+	imageShortcut  string
+	emailShortcut  string
+	casualShortcut string
+	ocrShortcut    string
 
 	panel            *mygo.Window
 	panelClosedAt    time.Time
@@ -68,6 +69,9 @@ func New(k *core.Core) *Shell {
 	}
 	if err := s.SetOCRShortcut(k.Preferences().OCRShortcut); err != nil {
 		log.Println("ocr shortcut:", err)
+	}
+	if err := s.SetCasualShortcut(k.Preferences().CasualShortcut); err != nil {
+		log.Println("casual shortcut:", err)
 	}
 	k.CheckScreen()
 	k.CheckSelectionAccess()

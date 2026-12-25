@@ -1,6 +1,6 @@
 # Tst
 
-Tst is a GPL-3.0-or-later fork of [Tomoru](https://github.com/ACAne0320/Tomoru), focused on Windows and fully on-device models: it detects the computer's memory and graphics card, recommends a local recognition + translation model pair, and downloads it in one click. It also adds an English email reply assistant. Tomoru's name, icon and mascot are not used; upstream attribution and license notices are preserved.
+Tst is a GPL-3.0-or-later fork of [Tomoru](https://github.com/ACAne0320/Tomoru), focused on Windows and fully on-device models: it detects the computer's memory and graphics card, recommends a local recognition + translation model pair, and downloads it in one click. It also adds an English email reply assistant and casual Chinese-to-English translation for chat and comments. Tomoru's name, icon and mascot are not used; upstream attribution and license notices are preserved.
 
 > MVP in development. Releases and installers are not published yet; do not use the upstream Tomoru downloads for Tst.
 
@@ -29,6 +29,10 @@ Tst is a GPL-3.0-or-later fork of [Tomoru](https://github.com/ACAne0320/Tomoru),
   On macOS, Windows, and Linux with GNOME, KDE
   Plasma or X11, you can also turn on selection translation: select text in a browser, a PDF or a
   game wiki, and click the button that appears next to it.
+- **Reply in English, formally or not**: write your points in Chinese and get a ready-to-send
+  English email, with a literal back-translation to check it against your points. For chat and
+  comments, casual translation (`Alt+Shift+C`) turns Chinese into short, natural English with
+  contractions — no greetings or sign-offs, emoji kept.
 - In English, Simplified and Traditional Chinese, Japanese and Korean, light and dark.
 
 ## Download
@@ -90,7 +94,7 @@ Want to contribute? See [CONTRIBUTING](CONTRIBUTING.md). Report security issues 
 
 | For | Project | By |
 |---|---|---|
-| Email, pictures, recognition and subtitles (the recommended on-device 4B / 8B models) | [Qwen3-VL](https://github.com/QwenLM/Qwen3-VL) | [Qwen team](https://huggingface.co/Qwen) |
+| Email, casual translation, pictures, recognition and subtitles (the recommended on-device 4B / 8B models) | [Qwen3-VL](https://github.com/QwenLM/Qwen3-VL) | [Qwen team](https://huggingface.co/Qwen) |
 | Translation (the free cloud API, 2B / 9B / 35B; the on-device 2B / 9B models) | [Index-Translate](https://github.com/bilibili/Index-Translate) | [bilibili's Index team](https://huggingface.co/IndexTeam) |
 | Translation (the on-device 1.8B / 7B models) | [Hy-MT3](https://github.com/Tencent-Hunyuan/Hy-MT3) | [Tencent Hunyuan](https://github.com/Tencent-Hunyuan) |
 | Speech recognition | [SenseVoice](https://github.com/QwenAudio/SenseVoice) | [Alibaba's Qwen Audio team](https://github.com/QwenAudio) |

@@ -73,6 +73,7 @@ type Nav struct {
 	Image    string
 	Email    string
 	OCR      string
+	Casual   string
 }
 
 func (n *Nav) OpenPanel() { n.Went = append(n.Went, "panel") }
@@ -121,6 +122,14 @@ func (n *Nav) SetOCRShortcut(acc string) error {
 		return errors.New("taken")
 	}
 	n.OCR = acc
+	return nil
+}
+
+func (n *Nav) SetCasualShortcut(acc string) error {
+	if acc == Taken {
+		return errors.New("taken")
+	}
+	n.Casual = acc
 	return nil
 }
 

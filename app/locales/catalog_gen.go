@@ -7231,6 +7231,216 @@ func (msgs Messages) EmailNoEngine() string {
 	return Catalog.Format(msgs.locale, "emailNoEngine", nil)
 }
 
+// TabCasual says "Casual"
+// in the language the app shows.
+//
+// The casual-translation page in the sidebar, and its tray menu entry.
+func TabCasual() string { return In(i18n.Locale()).TabCasual() }
+
+// TabCasual says "Casual"
+// in the language of msgs.
+//
+// The casual-translation page in the sidebar, and its tray menu entry.
+func (msgs Messages) TabCasual() string {
+	return Catalog.Format(msgs.locale, "tabCasual", nil)
+}
+
+// CasualShortcut says "Casual translation"
+// in the language the app shows.
+//
+// Settings: the shortcut that opens casual translation.
+func CasualShortcut() string { return In(i18n.Locale()).CasualShortcut() }
+
+// CasualShortcut says "Casual translation"
+// in the language of msgs.
+//
+// Settings: the shortcut that opens casual translation.
+func (msgs Messages) CasualShortcut() string {
+	return Catalog.Format(msgs.locale, "casualShortcut", nil)
+}
+
+// CasualIntro says "Chinese in, chat-and-comment English out — nothing like a formal email."
+// in the language the app shows.
+//
+// Under the casual translation page title.
+func CasualIntro() string { return In(i18n.Locale()).CasualIntro() }
+
+// CasualIntro says "Chinese in, chat-and-comment English out — nothing like a formal email."
+// in the language of msgs.
+//
+// Under the casual translation page title.
+func (msgs Messages) CasualIntro() string {
+	return Catalog.Format(msgs.locale, "casualIntro", nil)
+}
+
+// CasualInput says "Chinese"
+// in the language the app shows.
+//
+// Label of the Chinese input box.
+func CasualInput() string { return In(i18n.Locale()).CasualInput() }
+
+// CasualInput says "Chinese"
+// in the language of msgs.
+//
+// Label of the Chinese input box.
+func (msgs Messages) CasualInput() string {
+	return Catalog.Format(msgs.locale, "casualInput", nil)
+}
+
+// CasualInputHint says "e.g. 笑死，这也太离谱了吧😂 (Ctrl+Enter to translate)"
+// in the language the app shows.
+//
+// Placeholder in the Chinese input box.
+func CasualInputHint() string { return In(i18n.Locale()).CasualInputHint() }
+
+// CasualInputHint says "e.g. 笑死，这也太离谱了吧😂 (Ctrl+Enter to translate)"
+// in the language of msgs.
+//
+// Placeholder in the Chinese input box.
+func (msgs Messages) CasualInputHint() string {
+	return Catalog.Format(msgs.locale, "casualInputHint", nil)
+}
+
+// CasualTranslate says "Translate"
+// in the language the app shows.
+//
+// Button that translates.
+func CasualTranslate() string { return In(i18n.Locale()).CasualTranslate() }
+
+// CasualTranslate says "Translate"
+// in the language of msgs.
+//
+// Button that translates.
+func (msgs Messages) CasualTranslate() string {
+	return Catalog.Format(msgs.locale, "casualTranslate", nil)
+}
+
+// CasualTranslating says "Translating…"
+// in the language the app shows.
+//
+// While the translation is being generated.
+func CasualTranslating() string { return In(i18n.Locale()).CasualTranslating() }
+
+// CasualTranslating says "Translating…"
+// in the language of msgs.
+//
+// While the translation is being generated.
+func (msgs Messages) CasualTranslating() string {
+	return Catalog.Format(msgs.locale, "casualTranslating", nil)
+}
+
+// CasualClear says "Clear"
+// in the language the app shows.
+//
+// Button clearing input and output.
+func CasualClear() string { return In(i18n.Locale()).CasualClear() }
+
+// CasualClear says "Clear"
+// in the language of msgs.
+//
+// Button clearing input and output.
+func (msgs Messages) CasualClear() string {
+	return Catalog.Format(msgs.locale, "casualClear", nil)
+}
+
+// CasualOutput says "English"
+// in the language the app shows.
+//
+// Label above the translated English.
+func CasualOutput() string { return In(i18n.Locale()).CasualOutput() }
+
+// CasualOutput says "English"
+// in the language of msgs.
+//
+// Label above the translated English.
+func (msgs Messages) CasualOutput() string {
+	return Catalog.Format(msgs.locale, "casualOutput", nil)
+}
+
+// CasualCopy says "Copy"
+// in the language the app shows.
+//
+// Button copying the English.
+func CasualCopy() string { return In(i18n.Locale()).CasualCopy() }
+
+// CasualCopy says "Copy"
+// in the language of msgs.
+//
+// Button copying the English.
+func (msgs Messages) CasualCopy() string {
+	return Catalog.Format(msgs.locale, "casualCopy", nil)
+}
+
+// CasualNeedText says "Write something first."
+// in the language the app shows.
+//
+// Shown when translating with no input.
+func CasualNeedText() string { return In(i18n.Locale()).CasualNeedText() }
+
+// CasualNeedText says "Write something first."
+// in the language of msgs.
+//
+// Shown when translating with no input.
+func (msgs Messages) CasualNeedText() string {
+	return Catalog.Format(msgs.locale, "casualNeedText", nil)
+}
+
+// CasualFailed says "Could not translate: {reason}"
+// in the language the app shows.
+//
+// Translation error, with the engine's reason.
+func CasualFailed(reason string) string { return In(i18n.Locale()).CasualFailed(reason) }
+
+// CasualFailed says "Could not translate: {reason}"
+// in the language of msgs.
+//
+// Translation error, with the engine's reason.
+func (msgs Messages) CasualFailed(reason string) string {
+	return Catalog.Format(msgs.locale, "casualFailed", map[string]any{"reason": reason})
+}
+
+// CasualLocal says "{engine}: on this computer. Nothing leaves it."
+// in the language the app shows.
+//
+// Where the text goes with a local engine.
+func CasualLocal(engine string) string { return In(i18n.Locale()).CasualLocal(engine) }
+
+// CasualLocal says "{engine}: on this computer. Nothing leaves it."
+// in the language of msgs.
+//
+// Where the text goes with a local engine.
+func (msgs Messages) CasualLocal(engine string) string {
+	return Catalog.Format(msgs.locale, "casualLocal", map[string]any{"engine": engine})
+}
+
+// CasualCloud says "{engine}: cloud. Your text is sent to it."
+// in the language the app shows.
+//
+// Where the text goes with a cloud engine.
+func CasualCloud(engine string) string { return In(i18n.Locale()).CasualCloud(engine) }
+
+// CasualCloud says "{engine}: cloud. Your text is sent to it."
+// in the language of msgs.
+//
+// Where the text goes with a cloud engine.
+func (msgs Messages) CasualCloud(engine string) string {
+	return Catalog.Format(msgs.locale, "casualCloud", map[string]any{"engine": engine})
+}
+
+// CasualEndpoint says "{engine}: your endpoint. Your text is sent to it."
+// in the language the app shows.
+//
+// Where the text goes with a user endpoint.
+func CasualEndpoint(engine string) string { return In(i18n.Locale()).CasualEndpoint(engine) }
+
+// CasualEndpoint says "{engine}: your endpoint. Your text is sent to it."
+// in the language of msgs.
+//
+// Where the text goes with a user endpoint.
+func (msgs Messages) CasualEndpoint(engine string) string {
+	return Catalog.Format(msgs.locale, "casualEndpoint", map[string]any{"engine": engine})
+}
+
 // ShortcutDuplicate says "{keys} is the other shortcut already"
 // in the language the app shows.
 //
