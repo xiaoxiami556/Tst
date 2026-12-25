@@ -7399,6 +7399,92 @@ func (msgs Messages) CasualFailed(reason string) string {
 	return Catalog.Format(msgs.locale, "casualFailed", map[string]any{"reason": reason})
 }
 
+// CasualBack says "Translate back to check"
+// in the language the app shows.
+//
+// Button under the casual English: translate it back literally for
+// checking.
+func CasualBack() string { return In(i18n.Locale()).CasualBack() }
+
+// CasualBack says "Translate back to check"
+// in the language of msgs.
+//
+// Button under the casual English: translate it back literally for
+// checking.
+func (msgs Messages) CasualBack() string {
+	return Catalog.Format(msgs.locale, "casualBack", nil)
+}
+
+// CasualBackRunning says "Translating back…"
+// in the language the app shows.
+//
+// Shown while the back-translation is generated.
+func CasualBackRunning() string { return In(i18n.Locale()).CasualBackRunning() }
+
+// CasualBackRunning says "Translating back…"
+// in the language of msgs.
+//
+// Shown while the back-translation is generated.
+func (msgs Messages) CasualBackRunning() string {
+	return Catalog.Format(msgs.locale, "casualBackRunning", nil)
+}
+
+// CasualBackLabel says "Back-translation"
+// in the language the app shows.
+//
+// Heading over the literal back-translation.
+func CasualBackLabel() string { return In(i18n.Locale()).CasualBackLabel() }
+
+// CasualBackLabel says "Back-translation"
+// in the language of msgs.
+//
+// Heading over the literal back-translation.
+func (msgs Messages) CasualBackLabel() string {
+	return Catalog.Format(msgs.locale, "casualBackLabel", nil)
+}
+
+// CasualBackHint says "A literal translation of the English above, only for checking it against what you wrote."
+// in the language the app shows.
+//
+// Caption under the back-translation heading.
+func CasualBackHint() string { return In(i18n.Locale()).CasualBackHint() }
+
+// CasualBackHint says "A literal translation of the English above, only for checking it against what you wrote."
+// in the language of msgs.
+//
+// Caption under the back-translation heading.
+func (msgs Messages) CasualBackHint() string {
+	return Catalog.Format(msgs.locale, "casualBackHint", nil)
+}
+
+// CasualBackCopy says "Copy back-translation"
+// in the language the app shows.
+//
+// Button copying the back-translation.
+func CasualBackCopy() string { return In(i18n.Locale()).CasualBackCopy() }
+
+// CasualBackCopy says "Copy back-translation"
+// in the language of msgs.
+//
+// Button copying the back-translation.
+func (msgs Messages) CasualBackCopy() string {
+	return Catalog.Format(msgs.locale, "casualBackCopy", nil)
+}
+
+// CasualBackFailed says "Could not translate it back: {reason}"
+// in the language the app shows.
+//
+// Back-translation error, with the engine's reason.
+func CasualBackFailed(reason string) string { return In(i18n.Locale()).CasualBackFailed(reason) }
+
+// CasualBackFailed says "Could not translate it back: {reason}"
+// in the language of msgs.
+//
+// Back-translation error, with the engine's reason.
+func (msgs Messages) CasualBackFailed(reason string) string {
+	return Catalog.Format(msgs.locale, "casualBackFailed", map[string]any{"reason": reason})
+}
+
 // CasualLocal says "{engine}: on this computer. Nothing leaves it."
 // in the language the app shows.
 //

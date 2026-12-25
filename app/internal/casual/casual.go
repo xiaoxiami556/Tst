@@ -6,6 +6,8 @@ import (
 	"context"
 	"errors"
 	"strings"
+
+	"tomoru/internal/backtranslate"
 )
 
 type Asker interface {
@@ -83,4 +85,12 @@ func TranslateStream(ctx context.Context, asker Asker, text string, onPartial fu
 		return "", errors.New("casual: the engine returned nothing")
 	}
 	return out, nil
+}
+
+// BackTranslate renders the casual English back into the user's language,
+// word for word, so they can check it has not drifted from what they
+// wrote. It reports the partial text as it arrives when the engine streams.
+func BackTranslate(ctx context.Context, asker Asker, english, language string, onPartial func(string)) (string, error) {
+	return backtranslate.Stream(ctx, asker, english, language,
+		"a casual English chat message or comment", onPartial)
 }

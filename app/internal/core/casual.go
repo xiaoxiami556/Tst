@@ -33,3 +33,20 @@ func (c *Core) CasualTranslateStream(ctx context.Context, text string, onPartial
 	log.Printf("casual: engine %s first %s total %s err %v", engine, first.Round(time.Millisecond), time.Since(start).Round(time.Millisecond), err)
 	return out, err
 }
+
+// BackTranslateCasualStream translates the casual English back into
+// language (an English name like "Simplified Chinese") with the same
+// engine that produced it, streaming the partial text, so the user can
+// check it against what they wrote.
+func (c *Core) BackTranslateCasualStream(ctx context.Context, english, language string, onPartial func(string)) (string, error) {
+	engine := c.EmailEngineID()
+	asker, release, err := c.emailAsker(ctx, engine)
+	if err != nil {
+		return "", err
+	}
+	defer release()
+	start := time.Now()
+	out, err := casual.BackTranslate(ctx, asker, english, language, onPartial)
+	log.Printf("casual back-translate: engine %s total %s err %v", engine, time.Since(start).Round(time.Millisecond), err)
+	return out, err
+}

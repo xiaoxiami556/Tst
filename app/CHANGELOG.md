@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.12
+
+### Added
+
+- Casual translation gets the email assistant's back-translation
+  check: under the English, "Translate back to check" renders it back
+  literally, sentence by sentence, with the same engine, so drift
+  from what you wrote stays visible instead of being polished away.
+  It streams, can be copied or cancelled, and clears itself when you
+  retranslate, clear, or edit the input.
+
 ## 0.1.11
 
 ### Added

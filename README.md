@@ -32,7 +32,8 @@ Tst is a GPL-3.0-or-later fork of [Tomoru](https://github.com/ACAne0320/Tomoru),
 - **Reply in English, formally or not**: write your points in Chinese and get a ready-to-send
   English email, with a literal back-translation to check it against your points. For chat and
   comments, casual translation (`Alt+Shift+C`) turns Chinese into short, natural English with
-  contractions — no greetings or sign-offs, emoji kept.
+  contractions — no greetings or sign-offs, emoji kept, and the same literal back-translation
+  check that it has not drifted from what you wrote.
 - In English, Simplified and Traditional Chinese, Japanese and Korean, light and dark.
 
 ## Download

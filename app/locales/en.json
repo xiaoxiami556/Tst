@@ -2507,6 +2507,36 @@
       }
     }
   },
+  "casualBack": "Translate back to check",
+  "@casualBack": {
+    "description": "Button under the casual English: translate it back literally for checking."
+  },
+  "casualBackRunning": "Translating back…",
+  "@casualBackRunning": {
+    "description": "Shown while the back-translation is generated."
+  },
+  "casualBackLabel": "Back-translation",
+  "@casualBackLabel": {
+    "description": "Heading over the literal back-translation."
+  },
+  "casualBackHint": "A literal translation of the English above, only for checking it against what you wrote.",
+  "@casualBackHint": {
+    "description": "Caption under the back-translation heading."
+  },
+  "casualBackCopy": "Copy back-translation",
+  "@casualBackCopy": {
+    "description": "Button copying the back-translation."
+  },
+  "casualBackFailed": "Could not translate it back: {reason}",
+  "@casualBackFailed": {
+    "description": "Back-translation error, with the engine's reason.",
+    "placeholders": {
+      "reason": {
+        "type": "String",
+        "example": "Index-Translate 2B"
+      }
+    }
+  },
   "casualLocal": "{engine}: on this computer. Nothing leaves it.",
   "@casualLocal": {
     "description": "Where the text goes with a local engine.",

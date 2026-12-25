@@ -18,19 +18,31 @@ import (
 // casualEdit is the casual-translation page: Chinese in, chat-style
 // English out. Deliberately simpler than the email assistant.
 type casualEdit struct {
-	input   string
-	output  string
-	running bool
-	err     string
-	copied  bool
-	copyAt  time.Time
-	run     int
-	cancel  context.CancelFunc
+	input string
+	// outputInput is the input output was translated from; editing the
+	// input past it makes the back-translation stale.
+	outputInput string
+	output      string
+	running     bool
+	err         string
+	copied      string
+	copyAt      time.Time
+	run         int
+	cancel      context.CancelFunc
+
+	// Back-translation of the English, for checking it against the
+	// input. Cleared on retranslate, clear, and input edits.
+	back        string
+	backRunning bool
+	backErr     string
+	backRun     int
+	backCancel  context.CancelFunc
 
 	// translate and launch/post are seams for tests; nil means the real
 	// Core.CasualTranslateStream on a goroutine, completing on the main
 	// thread.
 	translate func(context.Context, string, func(string)) (string, error)
+	backFn    func(context.Context, string, string, func(string)) (string, error)
 	launch    func(func())
 	post      func(func())
 }
@@ -66,9 +78,11 @@ func (s *Settings) startCasual() {
 		d.cancel()
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	d.cancel, d.running, d.err, d.copied = cancel, true, "", false
+	d.cancel, d.running, d.err, d.copied = cancel, true, "", ""
+	s.clearCasualBack()
 	d.run++
 	run, input := d.run, d.input
+	d.outputInput = input
 	translate := d.translate
 	if translate == nil {
 		translate = s.core.CasualTranslateStream
@@ -116,13 +130,77 @@ func (s *Settings) cancelCasual() {
 
 func (s *Settings) clearCasual() {
 	s.cancelCasual()
+	s.clearCasualBack()
 	d := &s.casual
-	d.input, d.output, d.err, d.copied = "", "", "", false
+	d.input, d.outputInput, d.output, d.err, d.copied = "", "", "", "", ""
+}
+
+func (s *Settings) clearCasualBack() {
+	d := &s.casual
+	d.backRun++
+	if d.backCancel != nil {
+		d.backCancel()
+		d.backCancel = nil
+	}
+	d.back, d.backErr, d.backRunning = "", "", false
+	if d.copied == "back" {
+		d.copied = ""
+	}
+}
+
+// startCasualBack back-translates the English with the same engine,
+// literally, so drift from the input stays visible.
+func (s *Settings) startCasualBack() {
+	d := &s.casual
+	if d.output == "" || d.running || d.input != d.outputInput {
+		return
+	}
+	s.clearCasualBack()
+	ctx, cancel := context.WithCancel(context.Background())
+	d.backCancel, d.backRunning = cancel, true
+	d.backRun++
+	run, english := d.backRun, d.output
+	back := d.backFn
+	if back == nil {
+		back = s.core.BackTranslateCasualStream
+	}
+	launch, post := d.launch, d.post
+	if launch == nil {
+		launch = func(fn func()) { go fn() }
+	}
+	if post == nil {
+		post = mygo.RunOnMain
+	}
+	launch(func() {
+		out, err := back(ctx, english, backLanguage(), func(partial string) {
+			post(func() {
+				if d.backRun == run && d.backRunning {
+					d.back = partial
+				}
+			})
+		})
+		post(func() {
+			if d.backRun != run {
+				return
+			}
+			d.backRunning, d.backCancel = false, nil
+			if err != nil {
+				if ctx.Err() == nil {
+					d.backErr = locales.CasualBackFailed(err.Error())
+				}
+				return
+			}
+			d.back = out
+		})
+	})
 }
 
 func (s *Settings) casualPage(c *ui.Context) {
 	k, d := s.core, &s.casual
 	p := kit.Colors(c)
+	if d.output != "" && d.input != d.outputInput && (d.back != "" || d.backRunning || d.backErr != "") {
+		s.clearCasualBack()
+	}
 	if c.Shortcut(ui.Ctrl, ui.KeyEnter) && !d.running {
 		s.startCasual()
 	}
@@ -171,18 +249,44 @@ func (s *Settings) casualPage(c *ui.Context) {
 			kit.Card(c).Children(func() {
 				label(locales.CasualOutput())
 				ui.Text(c, d.output).FontSize(kit.TextBody).TextColor(p.Ink).Selectable()
-				text, icon := locales.CasualCopy(), assets.Copy
-				if d.copied {
-					if left := d.copyAt.Add(1500 * time.Millisecond).Sub(c.Now()); left > 0 {
-						text, icon = locales.Copied(), assets.Check
-						c.After(left)
+				ui.Row(c).Gap(kit.Space(3)).AlignItems(ui.Center).Wrap().Children(func() {
+					s.casualCopyButton(c, "output", locales.CasualCopy(), d.output)
+					stale := d.input != d.outputInput
+					if kit.Off(c, kit.Button(c, kit.Plain, kit.Small, assets.Sparkles, locales.CasualBack()), d.running || d.backRunning || stale).Clicked() {
+						s.startCasualBack()
 					}
+					if d.backRunning {
+						kit.Waiting(c, locales.CasualBackRunning())
+						if kit.Button(c, kit.Plain, kit.Small, assets.Close, locales.Cancel()).Clicked() {
+							s.clearCasualBack()
+						}
+					}
+				})
+				if d.backErr != "" {
+					kit.Warning(c, d.backErr)
 				}
-				if kit.Button(c, kit.Plain, kit.Small, icon, text).Clicked() {
-					c.Services().WriteClipboard(d.output)
-					d.copied, d.copyAt = true, c.Now()
+				if d.back != "" {
+					label(locales.CasualBackLabel())
+					kit.Caption(c, locales.CasualBackHint())
+					ui.Text(c, d.back).FontSize(kit.TextBody).TextColor(p.Ink).Selectable()
+					s.casualCopyButton(c, "back", locales.CasualBackCopy(), d.back)
 				}
 			})
 		}
 	})
+}
+
+func (s *Settings) casualCopyButton(c *ui.Context, what, text, value string) {
+	d := &s.casual
+	label, icon := text, assets.Copy
+	if d.copied == what {
+		if left := d.copyAt.Add(1500 * time.Millisecond).Sub(c.Now()); left > 0 {
+			label, icon = locales.Copied(), assets.Check
+			c.After(left)
+		}
+	}
+	if kit.Button(c, kit.Plain, kit.Small, icon, label).Clicked() {
+		c.Services().WriteClipboard(value)
+		d.copied, d.copyAt = what, c.Now()
+	}
 }

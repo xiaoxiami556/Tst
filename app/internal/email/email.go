@@ -5,6 +5,8 @@ import (
 	"errors"
 	"fmt"
 	"strings"
+
+	"tomoru/internal/backtranslate"
 )
 
 type Tone string
@@ -177,27 +179,5 @@ func parse(out string, subject bool) (Result, error) {
 // word for word, so they can check the English says what their points
 // meant. It reports the partial text as it arrives when the engine streams.
 func BackTranslate(ctx context.Context, asker Asker, r Result, language string, onPartial func(string)) (string, error) {
-	if asker == nil {
-		return "", errors.New("email: no engine chosen")
-	}
-	text := strings.TrimSpace(r.Text())
-	if text == "" {
-		return "", errors.New("email: nothing to translate back")
-	}
-	if language == "" {
-		language = "Simplified Chinese"
-	}
-	system := fmt.Sprintf("You translate an English email into %s for checking. Translate literally, sentence by sentence: do not polish, summarize, add or drop anything, and keep the paragraphs, greeting, sign-off, numbers, dates and names as they are. "+
-		"If a sentence is awkward or ambiguous in English, keep that awkwardness visible in the translation instead of fixing it. Output only the translation, no explanation.", language)
-	user := "【英文邮件】\n" + text + "\n\n请逐字直译成" + language + "，不要润色、增删或解释，只输出译文。"
-	if sa, ok := asker.(StreamAsker); ok && onPartial != nil {
-		var b strings.Builder
-		out, err := sa.ChatStream(ctx, system, user, 1200, func(delta string) {
-			b.WriteString(delta)
-			onPartial(b.String())
-		})
-		return strings.TrimSpace(out), err
-	}
-	out, err := asker.Chat(ctx, system, user, 1200)
-	return strings.TrimSpace(out), err
+	return backtranslate.Stream(ctx, asker, r.Text(), language, "an English email", onPartial)
 }

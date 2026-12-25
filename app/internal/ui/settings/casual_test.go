@@ -66,3 +66,76 @@ func TestCasualPage(t *testing.T) {
 		t.Errorf("after clear: %q / %q", s.casual.input, s.casual.output)
 	}
 }
+
+func TestCasualBackTranslate(t *testing.T) {
+	s := New(coretest.New(), &coretest.Nav{})
+	s.Tab = shared.PageCasual
+	s.casual.translate = func(_ context.Context, _ string, onPartial func(string)) (string, error) {
+		onPartial("lol, that's")
+		return "lol, that's actually insane 😂", nil
+	}
+	var backOf string
+	s.casual.backFn = func(_ context.Context, english, _ string, onPartial func(string)) (string, error) {
+		backOf = english
+		onPartial("笑死，")
+		return "笑死，这也太离谱了吧😂", nil
+	}
+	s.casual.launch = func(fn func()) { fn() }
+	s.casual.post = func(fn func()) { fn() }
+	tt := ui.NewTester(s.View, Width, 1400)
+	if tt.HasText(locales.CasualBack()) {
+		t.Error("back-translate offered before any English")
+	}
+	s.casual.input = "笑死，这也太离谱了吧😂"
+	tt.Frame()
+	if err := tt.Click(locales.CasualTranslate()); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if err := tt.Click(locales.CasualBack()); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if backOf != "lol, that's actually insane 😂" || !tt.HasText(locales.CasualBackLabel()) ||
+		!tt.HasText(locales.CasualBackHint()) || !tt.HasText("笑死，这也太离谱了吧😂") {
+		t.Errorf("back-translation of %q, texts %q", backOf, tt.Texts())
+	}
+	if err := tt.Click(locales.CasualBackCopy()); err != nil {
+		t.Fatal(err)
+	}
+	if tt.Clipboard() != "笑死，这也太离谱了吧😂" {
+		t.Errorf("copied %q", tt.Clipboard())
+	}
+	// Editing the input clears the now-stale back-translation.
+	s.casual.input = "改了"
+	tt.Frame()
+	if s.casual.back != "" {
+		t.Errorf("stale back-translation kept after input edit: %q", s.casual.back)
+	}
+	// Retranslating clears it too.
+	s.casual.input = "笑死，这也太离谱了吧😂"
+	tt.Frame()
+	if err := tt.Click(locales.CasualBack()); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if s.casual.back == "" {
+		t.Fatal("back-translation did not rerun")
+	}
+	if err := tt.Click(locales.CasualTranslate()); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if s.casual.back != "" {
+		t.Errorf("stale back-translation kept after retranslate: %q", s.casual.back)
+	}
+	// A back-translation superseded mid-run must not land.
+	s.casual.backFn = func(_ context.Context, _, _ string, _ func(string)) (string, error) {
+		s.clearCasualBack()
+		return "过期的回译", nil
+	}
+	s.startCasualBack()
+	if s.casual.back != "" || s.casual.backRunning {
+		t.Errorf("superseded back-translation landed: %q running %v", s.casual.back, s.casual.backRunning)
+	}
+}
