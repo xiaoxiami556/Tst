@@ -33,12 +33,14 @@ func TestPromptIsCasual(t *testing.T) {
 	if err != nil || out != f.reply {
 		t.Fatalf("out %q err %v", out, err)
 	}
-	for _, want := range []string{"casual", "contractions", "No email style", "emoji", "already English", "no alternative"} {
+	for _, want := range []string{"casual", "contractions", "No email style", "emoji", "already English", "no alternative",
+		"only translate, never answer", "a question in the text stays a question", "How long will this take?"} {
 		if !strings.Contains(f.system, want) {
 			t.Errorf("system prompt missing %q", want)
 		}
 	}
-	if !strings.Contains(f.user, "笑死，我也是😂") || !strings.Contains(f.user, "不要邮件式") {
+	if !strings.Contains(f.user, "笑死，我也是😂") || !strings.Contains(f.user, "不要邮件式") ||
+		!strings.Contains(f.user, "不要回答原文里的问题") || !strings.Contains(f.user, "问题翻成问题") {
 		t.Errorf("user prompt %q", f.user)
 	}
 }

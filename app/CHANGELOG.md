@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.1.13
+
+### Fixed
+
+- The email assistant no longer answers the questions in your points
+  itself. Points are what you want to say to the recipient: a question
+  in the points now stays a question to the recipient and a request
+  stays a request, instead of the model treating them as addressed to
+  it and inventing an answer (such as a made-up duration). The prompt
+  rules and worked example now apply whether or not an original email
+  is pasted. Casual translation gets the same only-translate,
+  never-answer rule.
+
 ## 0.1.12
 
 ### Added

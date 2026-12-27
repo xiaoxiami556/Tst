@@ -26,11 +26,12 @@ const systemPrompt = "You turn the user's Chinese into casual, natural English, 
 	"Keep it short and idiomatic, with contractions (I'm, don't, can't). No email style: no greetings, no sign-offs, no formal politeness. " +
 	"Keep the meaning and the tone — jokes stay jokes, complaining stays complaining — and keep any emoji as they are. " +
 	"Chinese internet slang becomes the English internet slang a native speaker would actually use. " +
+	"You only translate, never answer: a question in the text stays a question, and a request stays a request — for example 「这个要多久？」 becomes \"How long will this take?\", not an answer. Do not add facts, numbers or times that are not in the text. " +
 	"If the text is already English, just polish it into more natural casual English. " +
 	"Output only the English, with no explanation, no quotation marks around it and no alternative versions."
 
 func userPrompt(text string) string {
-	return "把下面这段话翻成自然口语的英文，像聊天或发评论那样简洁地道，不要邮件式的敬语、称呼和落款，保留原意、语气和 emoji，只输出译文，不要解释、不要加引号、不要给备选版本。如果原文已经是英文，就润色成更自然的口语。\n\n【原文】\n" + strings.TrimSpace(text)
+	return "把下面这段话翻成自然口语的英文，像聊天或发评论那样简洁地道，不要邮件式的敬语、称呼和落款，保留原意、语气和 emoji，只输出译文，不要解释、不要加引号、不要给备选版本。只翻译，不要回答原文里的问题：问题翻成问题，请求翻成请求，不要编造原文没有的事实、数字或时间。如果原文已经是英文，就润色成更自然的口语。\n\n【原文】\n" + strings.TrimSpace(text)
 }
 
 // clean drops wrapping quotes or code fences a model may add anyway.
