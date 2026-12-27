@@ -13,16 +13,19 @@ import (
 // engine choice (automatic: a downloaded Qwen3-VL first) and claims the
 // on-device model the same way, so it never switches the server out from
 // under subtitles or a picture translation.
-func (c *Core) CasualTranslateStream(ctx context.Context, text string, onPartial func(string)) (string, error) {
+// The second return value lists numbers in the English that appear
+// nowhere in the input and survived the guard's one retry; the UI
+// warns about them instead of silently passing them.
+func (c *Core) CasualTranslateStream(ctx context.Context, text string, onPartial func(string)) (string, []string, error) {
 	engine := c.EmailEngineID()
 	asker, release, err := c.emailAsker(ctx, engine)
 	if err != nil {
-		return "", err
+		return "", nil, err
 	}
 	defer release()
 	start := time.Now()
 	var first time.Duration
-	out, err := casual.TranslateStream(ctx, asker, text, func(partial string) {
+	out, unverified, err := casual.TranslateStream(ctx, asker, text, func(partial string) {
 		if first == 0 {
 			first = time.Since(start)
 		}
@@ -31,7 +34,7 @@ func (c *Core) CasualTranslateStream(ctx context.Context, text string, onPartial
 		}
 	})
 	log.Printf("casual: engine %s first %s total %s err %v", engine, first.Round(time.Millisecond), time.Since(start).Round(time.Millisecond), err)
-	return out, err
+	return out, unverified, err
 }
 
 // BackTranslateCasualStream translates the casual English back into

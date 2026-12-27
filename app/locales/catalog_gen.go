@@ -7091,6 +7091,24 @@ func (msgs Messages) EmailBackFailed(reason string) string {
 	return Catalog.Format(msgs.locale, "emailBackFailed", map[string]any{"reason": reason})
 }
 
+// EmailUnverifiedNumbers says "These numbers are not in your points — please check: {numbers}"
+// in the language the app shows.
+//
+// Warning under a generated email: numbers in it that appear nowhere in the
+// points.
+func EmailUnverifiedNumbers(numbers string) string {
+	return In(i18n.Locale()).EmailUnverifiedNumbers(numbers)
+}
+
+// EmailUnverifiedNumbers says "These numbers are not in your points — please check: {numbers}"
+// in the language of msgs.
+//
+// Warning under a generated email: numbers in it that appear nowhere in the
+// points.
+func (msgs Messages) EmailUnverifiedNumbers(numbers string) string {
+	return Catalog.Format(msgs.locale, "emailUnverifiedNumbers", map[string]any{"numbers": numbers})
+}
+
 // EmailEngine says "Email engine"
 // in the language the app shows.
 //
@@ -7483,6 +7501,24 @@ func CasualBackFailed(reason string) string { return In(i18n.Locale()).CasualBac
 // Back-translation error, with the engine's reason.
 func (msgs Messages) CasualBackFailed(reason string) string {
 	return Catalog.Format(msgs.locale, "casualBackFailed", map[string]any{"reason": reason})
+}
+
+// CasualUnverifiedNumbers says "These numbers are not in your text — please check: {numbers}"
+// in the language the app shows.
+//
+// Warning under a casual translation: numbers in it that appear nowhere in
+// the input.
+func CasualUnverifiedNumbers(numbers string) string {
+	return In(i18n.Locale()).CasualUnverifiedNumbers(numbers)
+}
+
+// CasualUnverifiedNumbers says "These numbers are not in your text — please check: {numbers}"
+// in the language of msgs.
+//
+// Warning under a casual translation: numbers in it that appear nowhere in
+// the input.
+func (msgs Messages) CasualUnverifiedNumbers(numbers string) string {
+	return Catalog.Format(msgs.locale, "casualUnverifiedNumbers", map[string]any{"numbers": numbers})
 }
 
 // CasualLocal says "{engine}: on this computer. Nothing leaves it."

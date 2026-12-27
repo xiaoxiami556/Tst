@@ -2389,6 +2389,16 @@
   "@emailBackFailed": {
     "description": "The back-translation failed."
   },
+  "emailUnverifiedNumbers": "These numbers are not in your points — please check: {numbers}",
+  "@emailUnverifiedNumbers": {
+    "description": "Warning under a generated email: numbers in it that appear nowhere in the points.",
+    "placeholders": {
+      "numbers": {
+        "type": "String",
+        "example": "30"
+      }
+    }
+  },
   "emailEngine": "Email engine",
   "@emailEngine": {
     "description": "Label of the email assistant engine picker on the Email page."
@@ -2534,6 +2544,16 @@
       "reason": {
         "type": "String",
         "example": "Index-Translate 2B"
+      }
+    }
+  },
+  "casualUnverifiedNumbers": "These numbers are not in your text — please check: {numbers}",
+  "@casualUnverifiedNumbers": {
+    "description": "Warning under a casual translation: numbers in it that appear nowhere in the input.",
+    "placeholders": {
+      "numbers": {
+        "type": "String",
+        "example": "30"
       }
     }
   },

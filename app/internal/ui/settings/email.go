@@ -26,11 +26,15 @@ type emailEdit struct {
 	running                     bool
 	result                      email.Result
 	hasResult                   bool
-	err                         string
-	copied                      string
-	copiedAt                    time.Time
-	run                         int
-	cancel                      context.CancelFunc
+	// resultFor is the points/original/signature the result was
+	// generated from; editing any of them makes its unverified-number
+	// warning stale, so the warning hides until regenerated.
+	resultFor string
+	err       string
+	copied    string
+	copiedAt  time.Time
+	run       int
+	cancel    context.CancelFunc
 
 	// Back-translation of the generated email, for checking it against
 	// the points. Cleared whenever a new email is generated.
@@ -96,6 +100,7 @@ func (s *Settings) startEmail() {
 	s.clearBack()
 	d.run++
 	run, req := d.run, d.request()
+	d.resultFor = emailResultKey(req)
 	compose := d.compose
 	if compose == nil {
 		compose = s.core.ComposeEmailStream
@@ -129,6 +134,11 @@ func (s *Settings) startEmail() {
 			d.result, d.hasResult = res, true
 		})
 	})
+}
+
+// emailResultKey identifies the inputs a result was generated from.
+func emailResultKey(r email.Request) string {
+	return r.Points + "\x00" + r.Original + "\x00" + r.Signature
 }
 
 func (s *Settings) cancelEmail() {
@@ -289,6 +299,9 @@ func (s *Settings) emailForm(c *ui.Context) {
 				}
 				label(locales.EmailBody())
 				ui.Text(c, d.result.Body).FontSize(kit.TextBody).TextColor(p.Ink).Selectable()
+				if !d.running && len(d.result.UnverifiedNumbers) > 0 && d.resultFor == emailResultKey(d.request()) {
+					kit.Warning(c, locales.EmailUnverifiedNumbers(strings.Join(d.result.UnverifiedNumbers, ", ")))
+				}
 				ui.Row(c).Gap(kit.Space(3)).AlignItems(ui.Center).Wrap().Children(func() {
 					s.copyButton(c, "email", locales.EmailCopy(), d.result.Text())
 					s.copyButton(c, "body", locales.EmailCopyBody(), d.result.Body)

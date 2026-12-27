@@ -15,13 +15,13 @@ func TestCasualPage(t *testing.T) {
 	s := New(coretest.New(), &coretest.Nav{})
 	s.Tab = shared.PageCasual
 	calls := 0
-	s.casual.translate = func(_ context.Context, text string, onPartial func(string)) (string, error) {
+	s.casual.translate = func(_ context.Context, text string, onPartial func(string)) (string, []string, error) {
 		calls++
 		if text != "笑死，这也太离谱了吧😂" {
 			t.Errorf("input %q", text)
 		}
 		onPartial("lol, that's")
-		return "lol, that's actually insane 😂", nil
+		return "lol, that's actually insane 😂", nil, nil
 	}
 	s.casual.launch = func(fn func()) { fn() }
 	s.casual.post = func(fn func()) { fn() }
@@ -70,9 +70,9 @@ func TestCasualPage(t *testing.T) {
 func TestCasualBackTranslate(t *testing.T) {
 	s := New(coretest.New(), &coretest.Nav{})
 	s.Tab = shared.PageCasual
-	s.casual.translate = func(_ context.Context, _ string, onPartial func(string)) (string, error) {
+	s.casual.translate = func(_ context.Context, _ string, onPartial func(string)) (string, []string, error) {
 		onPartial("lol, that's")
-		return "lol, that's actually insane 😂", nil
+		return "lol, that's actually insane 😂", nil, nil
 	}
 	var backOf string
 	s.casual.backFn = func(_ context.Context, english, _ string, onPartial func(string)) (string, error) {
@@ -137,5 +137,30 @@ func TestCasualBackTranslate(t *testing.T) {
 	s.startCasualBack()
 	if s.casual.back != "" || s.casual.backRunning {
 		t.Errorf("superseded back-translation landed: %q running %v", s.casual.back, s.casual.backRunning)
+	}
+}
+
+func TestCasualUnverifiedNumbersWarning(t *testing.T) {
+	s := New(coretest.New(), &coretest.Nav{})
+	s.Tab = shared.PageCasual
+	s.casual.translate = func(_ context.Context, _ string, _ func(string)) (string, []string, error) {
+		return "ready, about 30 minutes", []string{"30"}, nil
+	}
+	s.casual.launch = func(fn func()) { fn() }
+	s.casual.post = func(fn func()) { fn() }
+	tt := ui.NewTester(s.View, Width, 1400)
+	s.casual.input = "准备好了，要多久"
+	tt.Frame()
+	if err := tt.Click(locales.CasualTranslate()); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if !tt.HasText(locales.CasualUnverifiedNumbers("30")) {
+		t.Errorf("no unverified-number warning in %q", tt.Texts())
+	}
+	s.casual.input = "改了输入"
+	tt.Frame()
+	if tt.HasText(locales.CasualUnverifiedNumbers("30")) {
+		t.Errorf("stale warning kept after editing input: %q", tt.Texts())
 	}
 }

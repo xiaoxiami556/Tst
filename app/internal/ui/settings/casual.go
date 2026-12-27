@@ -23,12 +23,15 @@ type casualEdit struct {
 	// input past it makes the back-translation stale.
 	outputInput string
 	output      string
-	running     bool
-	err         string
-	copied      string
-	copyAt      time.Time
-	run         int
-	cancel      context.CancelFunc
+	// unverified lists numbers in output that appear nowhere in the
+	// input and survived the guard's retry; shown as a warning.
+	unverified []string
+	running    bool
+	err        string
+	copied     string
+	copyAt     time.Time
+	run        int
+	cancel     context.CancelFunc
 
 	// Back-translation of the English, for checking it against the
 	// input. Cleared on retranslate, clear, and input edits.
@@ -41,7 +44,7 @@ type casualEdit struct {
 	// translate and launch/post are seams for tests; nil means the real
 	// Core.CasualTranslateStream on a goroutine, completing on the main
 	// thread.
-	translate func(context.Context, string, func(string)) (string, error)
+	translate func(context.Context, string, func(string)) (string, []string, error)
 	backFn    func(context.Context, string, string, func(string)) (string, error)
 	launch    func(func())
 	post      func(func())
@@ -78,7 +81,7 @@ func (s *Settings) startCasual() {
 		d.cancel()
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	d.cancel, d.running, d.err, d.copied = cancel, true, "", ""
+	d.cancel, d.running, d.err, d.copied, d.unverified = cancel, true, "", "", nil
 	s.clearCasualBack()
 	d.run++
 	run, input := d.run, d.input
@@ -95,7 +98,7 @@ func (s *Settings) startCasual() {
 		post = mygo.RunOnMain
 	}
 	launch(func() {
-		out, err := translate(ctx, input, func(partial string) {
+		out, unverified, err := translate(ctx, input, func(partial string) {
 			post(func() {
 				if d.run == run && d.running {
 					d.output = partial
@@ -113,7 +116,7 @@ func (s *Settings) startCasual() {
 				}
 				return
 			}
-			d.output = out
+			d.output, d.unverified = out, unverified
 		})
 	})
 }
@@ -132,7 +135,7 @@ func (s *Settings) clearCasual() {
 	s.cancelCasual()
 	s.clearCasualBack()
 	d := &s.casual
-	d.input, d.outputInput, d.output, d.err, d.copied = "", "", "", "", ""
+	d.input, d.outputInput, d.output, d.err, d.copied, d.unverified = "", "", "", "", "", nil
 }
 
 func (s *Settings) clearCasualBack() {
@@ -249,6 +252,9 @@ func (s *Settings) casualPage(c *ui.Context) {
 			kit.Card(c).Children(func() {
 				label(locales.CasualOutput())
 				ui.Text(c, d.output).FontSize(kit.TextBody).TextColor(p.Ink).Selectable()
+				if !d.running && len(d.unverified) > 0 && d.input == d.outputInput {
+					kit.Warning(c, locales.CasualUnverifiedNumbers(strings.Join(d.unverified, ", ")))
+				}
 				ui.Row(c).Gap(kit.Space(3)).AlignItems(ui.Center).Wrap().Children(func() {
 					s.casualCopyButton(c, "output", locales.CasualCopy(), d.output)
 					stale := d.input != d.outputInput

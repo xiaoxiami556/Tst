@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"tomoru/internal/backtranslate"
+	"tomoru/internal/numberguard"
 )
 
 type Tone string
@@ -34,6 +35,14 @@ type Request struct {
 type Result struct {
 	Subject string
 	Body    string
+	// UnverifiedNumbers lists numbers in the email that appear in none
+	// of the allowed sources (points, signature, glossary targets,
+	// context) and survived the one automatic retry — or whose retry
+	// failed. Empty means every number checks out. The UI must surface
+	// a non-empty value to the user before they send; the email is
+	// returned rather than discarded so their work is not lost, but it
+	// is never silently passed off as clean.
+	UnverifiedNumbers []string
 }
 
 func (r Result) Text() string {
@@ -62,11 +71,59 @@ func Compose(ctx context.Context, asker Asker, r Request) (Result, error) {
 	if asker == nil {
 		return Result{}, errors.New("email: no engine chosen")
 	}
-	out, err := asker.Chat(ctx, system(r), user(r), 1200)
+	first, err := composeOnce(ctx, asker, r, nil)
+	if err != nil {
+		return Result{}, err
+	}
+	return guardNumbers(r, first, func(bad []numberguard.Found) (Result, error) {
+		return composeOnce(ctx, asker, r, bad)
+	})
+}
+
+// composeOnce is one generation. A non-nil bad adds the correction
+// prompt naming the invented numbers from the previous draft.
+func composeOnce(ctx context.Context, asker Asker, r Request, bad []numberguard.Found) (Result, error) {
+	sys, usr := system(r), user(r)
+	if len(bad) > 0 {
+		sys += correctionSystem(bad)
+		usr += correctionUser(bad)
+	}
+	out, err := asker.Chat(ctx, sys, usr, 1200)
 	if err != nil {
 		return Result{}, err
 	}
 	return parse(out, r.Subject)
+}
+
+// guardNumbers checks a finished draft for invented numbers (see
+// internal/numberguard) and retries exactly once with a correction prompt
+// when it finds any. A clean retry wins. If the retry is still dirty,
+// the draft with fewer invented numbers wins (the retry on a tie: it
+// was written under the explicit correction, so it is the one more
+// likely to keep the points' questions as questions); if the retry
+// itself errors, the first draft is kept. Either way the surviving
+// invented numbers are reported in Result.UnverifiedNumbers instead of
+// being silently swallowed, and there is never a second retry.
+func guardNumbers(r Request, first Result, retry func(bad []numberguard.Found) (Result, error)) (Result, error) {
+	bad := inventedNumbers(first, r)
+	if len(bad) == 0 {
+		return first, nil
+	}
+	second, err := retry(bad)
+	if err != nil {
+		first.UnverifiedNumbers = numberguard.Surfaces(bad)
+		return first, nil
+	}
+	bad2 := inventedNumbers(second, r)
+	if len(bad2) == 0 {
+		return second, nil
+	}
+	if len(bad2) <= len(bad) {
+		second.UnverifiedNumbers = numberguard.Surfaces(bad2)
+		return second, nil
+	}
+	first.UnverifiedNumbers = numberguard.Surfaces(bad)
+	return first, nil
 }
 
 // ComposeStream is Compose reporting the partial reply as it arrives, so the
@@ -83,8 +140,27 @@ func ComposeStream(ctx context.Context, asker Asker, r Request, onPartial func(R
 	if !ok || onPartial == nil {
 		return Compose(ctx, asker, r)
 	}
+	first, err := composeStreamOnce(ctx, sa, r, nil, onPartial)
+	if err != nil {
+		return Result{}, err
+	}
+	// The number guard can only judge the finished text, so a dirty
+	// draft is retried after streaming completes. The retry streams
+	// too: onPartial restarts from the corrected draft, and the
+	// returned Result is the final one either way.
+	return guardNumbers(r, first, func(bad []numberguard.Found) (Result, error) {
+		return composeStreamOnce(ctx, sa, r, bad, onPartial)
+	})
+}
+
+func composeStreamOnce(ctx context.Context, sa StreamAsker, r Request, bad []numberguard.Found, onPartial func(Result)) (Result, error) {
+	sys, usr := system(r), user(r)
+	if len(bad) > 0 {
+		sys += correctionSystem(bad)
+		usr += correctionUser(bad)
+	}
 	var b strings.Builder
-	out, err := sa.ChatStream(ctx, system(r), user(r), 1200, func(delta string) {
+	out, err := sa.ChatStream(ctx, sys, usr, 1200, func(delta string) {
 		b.WriteString(delta)
 		if partial, perr := parse(b.String(), r.Subject); perr == nil {
 			onPartial(partial)

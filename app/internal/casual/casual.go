@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"tomoru/internal/backtranslate"
+	"tomoru/internal/numberguard"
 )
 
 type Asker interface {
@@ -54,16 +55,57 @@ func clean(out string) string {
 // TranslateStream translates text, reporting the partial English as it
 // arrives. Engines without streaming just report once at the end via the
 // return value.
-func TranslateStream(ctx context.Context, asker Asker, text string, onPartial func(string)) (string, error) {
+//
+// The finished text passes the number guard (internal/numberguard):
+// every number in it must appear in the input. Invented numbers get
+// one retry under a correction prompt; any that survive are returned
+// as unverified so the UI can warn instead of silently passing them.
+func TranslateStream(ctx context.Context, asker Asker, text string, onPartial func(string)) (string, []string, error) {
 	if strings.TrimSpace(text) == "" {
-		return "", ErrNoText
+		return "", nil, ErrNoText
 	}
 	if asker == nil {
-		return "", errors.New("casual: no engine chosen")
+		return "", nil, errors.New("casual: no engine chosen")
+	}
+	first, err := translateOnce(ctx, asker, text, nil, onPartial)
+	if err != nil {
+		return "", nil, err
+	}
+	bad := numberguard.Invented(first, text)
+	if len(bad) == 0 {
+		return first, nil, nil
+	}
+	second, err := translateOnce(ctx, asker, text, bad, onPartial)
+	if err != nil {
+		return first, numberguard.Surfaces(bad), nil
+	}
+	bad2 := numberguard.Invented(second, text)
+	if len(bad2) == 0 {
+		return second, nil, nil
+	}
+	if len(bad2) <= len(bad) {
+		return second, numberguard.Surfaces(bad2), nil
+	}
+	return first, numberguard.Surfaces(bad), nil
+}
+
+// translateOnce is one generation. A non-nil bad adds the correction
+// prompt naming the invented numbers from the previous draft; the
+// retry streams too, so onPartial restarts from the corrected draft.
+func translateOnce(ctx context.Context, asker Asker, text string, bad []numberguard.Found, onPartial func(string)) (string, error) {
+	sys, usr := systemPrompt, userPrompt(text)
+	if len(bad) > 0 {
+		sys += "\n\nCorrection: your previous translation contained numbers that are not in the text: " +
+			strings.Join(numberguard.Surfaces(bad), ", ") +
+			". Translate again without those numbers, and without any other number that is not in the text. " +
+			"A question in the text stays a question; do not answer it."
+		usr += "\n\n【更正】上一稿出现了原文里没有的数字：" +
+			strings.Join(numberguard.Surfaces(bad), "、") +
+			"。请重新翻译：不得出现这些数字，也不得出现任何原文里没有的数字；原文里的问题翻成问题，不要回答。"
 	}
 	sa, ok := asker.(StreamAsker)
 	if !ok || onPartial == nil {
-		out, err := asker.Chat(ctx, systemPrompt, userPrompt(text), 600)
+		out, err := asker.Chat(ctx, sys, usr, 600)
 		if err != nil {
 			return "", err
 		}
@@ -74,7 +116,7 @@ func TranslateStream(ctx context.Context, asker Asker, text string, onPartial fu
 		return out, nil
 	}
 	var b strings.Builder
-	out, err := sa.ChatStream(ctx, systemPrompt, userPrompt(text), 600, func(delta string) {
+	out, err := sa.ChatStream(ctx, sys, usr, 600, func(delta string) {
 		b.WriteString(delta)
 		onPartial(clean(b.String()))
 	})

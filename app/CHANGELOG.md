@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.1.14
+
+### Added
+
+- A deterministic check against invented numbers, behind the email
+  assistant and casual translation. After generation, every number in
+  the English must also appear in what you wrote (for email: the
+  points, signature, glossary targets or context note — never the
+  original email, so copying a number out of it to answer your
+  question is caught too), compared by value across Arabic numerals,
+  English number words and Chinese numerals. Invented numbers trigger
+  one automatic retry naming them; any that survive are flagged under
+  the result ("These numbers are not in your points — please check")
+  instead of being silently passed.
+
 ## 0.1.13
 
 ### Fixed

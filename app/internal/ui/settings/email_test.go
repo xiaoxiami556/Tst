@@ -145,3 +145,24 @@ func TestEmailBackTranslate(t *testing.T) {
 		t.Errorf("stale back-translation kept: %q", s.email.back)
 	}
 }
+
+func TestEmailUnverifiedNumbersWarning(t *testing.T) {
+	s, tt := emailPage(t, func(_ context.Context, _ email.Request, _ func(email.Result)) (email.Result, error) {
+		return email.Result{Body: "It will take about 30 minutes.", UnverifiedNumbers: []string{"30"}}, nil
+	})
+	s.email.points = "我已准备好，请执行重新安装，问需要多久"
+	tt.Frame()
+	if err := tt.Click(locales.EmailGenerate()); err != nil {
+		t.Fatal(err)
+	}
+	tt.Frame()
+	if !tt.HasText(locales.EmailUnverifiedNumbers("30")) {
+		t.Errorf("no unverified-number warning in %q", tt.Texts())
+	}
+	// Editing the points makes the warning stale; it hides.
+	s.email.points = "改了要点"
+	tt.Frame()
+	if tt.HasText(locales.EmailUnverifiedNumbers("30")) {
+		t.Errorf("stale warning kept after editing points: %q", tt.Texts())
+	}
+}
