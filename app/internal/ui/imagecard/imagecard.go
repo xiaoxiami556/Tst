@@ -56,7 +56,11 @@ type Card struct {
 
 	Peek        func()
 	CopyPicture func() error
-	SavePicture func() (bool, error)
+	// SavePicture asks where to keep the original picture, without
+	// blocking the card: it returns at once and reports through done
+	// (on the UI thread) once the dialog closes, so saving works
+	// while a translation or recognition is still streaming.
+	SavePicture func(done func(saved bool, err error))
 
 	pic        int
 	bitmap     *ui.Bitmap
@@ -64,8 +68,15 @@ type Card struct {
 	copiedWhat int // 1: the selection, 2: the whole text
 	note       string
 	noted      time.Time
+	saving     bool
+	saveResult *saveResult
 	md         markdown.Options
 	scroll     ui.ScrollState
+}
+
+type saveResult struct {
+	saved bool
+	err   error
 }
 
 func New(k *core.Core, close func(), pick func()) *Card {
@@ -177,8 +188,12 @@ func hint(hovered bool) float32 {
 
 // actions is the unified screenshot toolbar: translate, save the
 // original, pin it, recognize its text, or copy the original picture.
+// Saving, pinning and copying use the picture taken already, so they
+// stay available while a translation or recognition is running and
+// never cancel it.
 func (d *Card) actions(c *ui.Context) {
 	k := d.core
+	d.applySave(c)
 	if d.Peek != nil && c.Shortcut(0, ui.KeyF) {
 		d.Peek()
 	}
@@ -193,12 +208,15 @@ func (d *Card) actions(c *ui.Context) {
 		if kit.Button(c, kind(core.ImageTranslate), kit.Small, assets.Languages, locales.ImageTranslateAction()).Clicked() {
 			k.SwitchImageMode(core.ImageTranslate)
 		}
-		if d.SavePicture != nil && kit.Button(c, kit.Plain, kit.Small, assets.Download, locales.ImageSave()).Clicked() {
-			if saved, err := d.SavePicture(); err != nil {
-				d.flash(c, locales.ImageSaveFailed())
-			} else if saved {
-				d.flash(c, locales.ImageSaved())
-			}
+		if d.SavePicture != nil && kit.Off(c, kit.Button(c, kit.Plain, kit.Small, assets.Download, locales.ImageSave()), d.saving).Clicked() && !d.saving {
+			d.saving = true
+			d.SavePicture(func(saved bool, err error) {
+				d.saveResult = &saveResult{saved: saved, err: err}
+			})
+			// A result reported right away shows in this same frame;
+			// one reported after the dialog closes is applied by the
+			// next frame (the shell asks for a redraw then).
+			d.applySave(c)
 		}
 		if d.Peek != nil && kit.Button(c, kit.Plain, kit.Small, assets.Pin, locales.ImagePinScreen()).Clicked() {
 			d.Peek()
@@ -217,6 +235,23 @@ func (d *Card) actions(c *ui.Context) {
 	if left := d.noted.Add(2 * time.Second).Sub(c.Now()); left > 0 {
 		kit.Caption(c, d.note)
 		c.After(left)
+	}
+}
+
+// applySave shows the outcome of a finished save dialog. Canceling
+// the dialog reports saved=false with no error and shows nothing;
+// either way the running translation or recognition is untouched.
+func (d *Card) applySave(c *ui.Context) {
+	if d.saveResult == nil {
+		return
+	}
+	r := d.saveResult
+	d.saveResult, d.saving = nil, false
+	switch {
+	case r.err != nil:
+		d.flash(c, locales.ImageSaveFailed())
+	case r.saved:
+		d.flash(c, locales.ImageSaved())
 	}
 }
 

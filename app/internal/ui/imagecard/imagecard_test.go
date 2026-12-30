@@ -175,7 +175,7 @@ func TestCardActions(t *testing.T) {
 	copied, saved, pinned := 0, 0, 0
 	d := New(k, func() {}, func() {})
 	d.CopyPicture = func() error { copied++; return nil }
-	d.SavePicture = func() (bool, error) { saved++; return true, nil }
+	d.SavePicture = func(done func(bool, error)) { saved++; done(true, nil) }
 	d.Peek = func() { pinned++ }
 	tt := ui.NewTester(d.View, Width, Height)
 
@@ -290,5 +290,67 @@ func TestCardActions(t *testing.T) {
 	tt.Frame()
 	if !tt.HasText(locales.ImageOCRFailed()) || !tt.HasText("boom") {
 		t.Errorf("its own mode's error missing: %q", tt.Texts())
+	}
+}
+
+// Saving, copying and pinning the original picture must work while a
+// translation or recognition is still running, without cancelling it:
+// the picture bytes exist already and none of them needs the result.
+func TestCardActionsWhileRunning(t *testing.T) {
+	for _, mode := range []core.ImageMode{core.ImageTranslate, core.ImageOCR} {
+		k := coretest.New()
+		copied, pinned := 0, 0
+		var finishSave func(bool, error)
+		d := New(k, func() {}, func() {})
+		d.CopyPicture = func() error { copied++; return nil }
+		d.SavePicture = func(done func(bool, error)) { finishSave = done }
+		d.Peek = func() { pinned++ }
+		tt := ui.NewTester(d.View, Width, Height)
+
+		var b bytes.Buffer
+		png.Encode(&b, image.NewRGBA(image.Rect(0, 0, 600, 120)))
+		k.Image = core.ImageView{PNG: b.Bytes(), Mode: mode, Running: true, Text: "克劳", OCR: "クラ"}
+		tt.Frame()
+
+		// Save opens its dialog right away; a second click while it is
+		// open does not open another.
+		if err := tt.Click(locales.ImageSave()); err != nil || finishSave == nil {
+			t.Fatalf("mode %d save while running: %v, dialog %v", mode, err, finishSave != nil)
+		}
+		first := finishSave
+		finishSave = nil
+		tt.Click(locales.ImageSave())
+		if finishSave != nil {
+			t.Errorf("mode %d: second save dialog opened", mode)
+		}
+		// The run keeps streaming while the dialog is open.
+		k.Image.Text, k.Image.OCR = "克劳德：走", "クラウド：行"
+		tt.Frame()
+		if !k.Image.Running {
+			t.Errorf("mode %d: save cancelled the run: %+v", mode, k.Image)
+		}
+		// Canceling the dialog leaves the run and its text alone.
+		first(false, nil)
+		tt.Frame()
+		if !k.Image.Running || k.Image.Text != "克劳德：走" || k.Image.OCR != "クラウド：行" {
+			t.Errorf("mode %d: cancel disturbed the run: %+v", mode, k.Image)
+		}
+		// Saving again after cancel works, and reporting success shows
+		// the note without stopping the run.
+		if err := tt.Click(locales.ImageSave()); err != nil || finishSave == nil {
+			t.Fatalf("mode %d save again: %v", mode, err)
+		}
+		finishSave(true, nil)
+		tt.Frame()
+		if !tt.HasText(locales.ImageSaved()) || !k.Image.Running {
+			t.Errorf("mode %d: saved note %q, running %v", mode, tt.Texts(), k.Image.Running)
+		}
+
+		if err := tt.Click(locales.ImageCopyPicture()); err != nil || copied != 1 || !k.Image.Running {
+			t.Errorf("mode %d copy while running: %v, %d, running %v", mode, err, copied, k.Image.Running)
+		}
+		if err := tt.Click(locales.ImagePinScreen()); err != nil || pinned != 1 || !k.Image.Running {
+			t.Errorf("mode %d pin while running: %v, %d, running %v", mode, err, pinned, k.Image.Running)
+		}
 	}
 }

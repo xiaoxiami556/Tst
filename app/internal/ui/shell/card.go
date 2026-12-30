@@ -45,7 +45,9 @@ func (s *Shell) showImage() {
 	d := imagecard.New(s.core, func() { card.Close() }, s.TranslateImage)
 	d.Peek = func() { s.pinPicture(card) }
 	d.CopyPicture = func() error { return mygo.Clipboard.WriteImage(s.core.Image.PNG) }
-	d.SavePicture = s.savePicture
+	d.SavePicture = func(done func(bool, error)) {
+		s.savePicture(card, s.core.Image.PNG, done)
+	}
 	card = mygo.NewWindow(mygo.WindowOptions{Title: locales.ImageTitle(), Position: &mygo.Point{X: x, Y: y}, Width: w, Height: h,
 		MinWidth: imagecard.MinWidth, MinHeight: imagecard.MinHeight,
 		UseContentSize: true, Panel: true, Transparent: shared.PanelsSquare, CornerRadius: shared.PanelRadius(), TitleBarStyle: mygo.TitleBarHidden, HideWindowButtons: true,
@@ -188,7 +190,7 @@ func pinPane(c *ui.Context, s *Shell, p *pin, png []byte, bitmap *ui.Bitmap, h f
 			mygo.Clipboard.WriteImage(png)
 		}
 		if m.Item(locales.ImageSave()).Chosen() {
-			s.savePicturePNG(png)
+			s.savePicture(p.win, png, nil)
 		}
 		m.Separator()
 		if m.Item(locales.ImageTranslateAction()).Chosen() {
@@ -263,22 +265,50 @@ func (s *Shell) pinsThrough() bool {
 	return slices.ContainsFunc(s.pins, func(p *pin) bool { return p.through })
 }
 
-// savePicture asks where to keep the screenshot and writes it as PNG.
-// It reports false when the user cancels.
-func (s *Shell) savePicture() (bool, error) {
-	return s.savePicturePNG(s.core.Image.PNG)
-}
-
-func (s *Shell) savePicturePNG(png []byte) (bool, error) {
+// savePicture asks where to keep the screenshot and writes it as PNG,
+// reporting through done (on the UI thread) whether it was saved;
+// canceling reports false with no error.
+//
+// The dialog runs off the UI thread, like the other dialogs in the
+// app, parented to the card or pin it came from. Showing it
+// synchronously from the card's view instead blocked the frame that
+// handled the click: Dialog.Save posts to the main thread and pumps
+// events while it waits, which fights the streaming redraws of a
+// running translation or recognition, so the dialog could not be
+// used until the run finished. The picture bytes are snapshotted by
+// the caller, so the run keeps streaming while the dialog is open
+// and canceling it changes nothing.
+func (s *Shell) savePicture(parent *mygo.Window, png []byte, done func(bool, error)) {
 	if png == nil {
-		return false, nil
+		if done != nil {
+			done(false, nil)
+		}
+		return
 	}
+	png = append([]byte(nil), png...)
 	home, _ := os.UserHomeDir()
-	path, err := mygo.Dialog.Save(mygo.SaveDialogOptions{
+	opts := mygo.SaveDialogOptions{
+		Parent:      parent,
 		Title:       locales.ImageSave(),
 		DefaultPath: filepath.Join(home, "Pictures", screenshotName(time.Now())),
 		Filters:     []mygo.FileFilter{{Name: "PNG", Extensions: []string{"png"}}},
-	})
+	}
+	go func() {
+		saved, err := savePicturePNG(opts, png)
+		if done == nil {
+			return
+		}
+		mygo.RunOnMain(func() {
+			done(saved, err)
+			if parent != nil {
+				parent.Update(func() {})
+			}
+		})
+	}()
+}
+
+func savePicturePNG(opts mygo.SaveDialogOptions, png []byte) (bool, error) {
+	path, err := mygo.Dialog.Save(opts)
 	if err != nil || path == "" {
 		return false, err
 	}

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.1.16
+
+### Fixed
+
+- Saving the original screenshot no longer waits for its translation
+  or recognition to finish. The save dialog now opens right away
+  while the result is still streaming, and canceling it leaves the
+  run untouched. Copying and pinning the original picture likewise
+  work during a run.
+
 ## 0.1.15
 
 ### Fixed
