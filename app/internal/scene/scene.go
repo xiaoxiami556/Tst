@@ -52,6 +52,9 @@ func Load(path string) ([]Scene, error) {
 	var err error
 	if b, rerr := os.ReadFile(path); rerr == nil {
 		err = json.Unmarshal(b, &ss)
+		if err != nil {
+			atomicfile.PreserveDamaged(path, b)
+		}
 	} else if !errors.Is(rerr, fs.ErrNotExist) {
 		err = rerr
 	}

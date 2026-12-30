@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.1.15
+
+### Fixed
+
+- The invented-number check no longer false-alarms on everyday
+  Chinese number forms: mixed Arabic/Chinese amounts (3万 →
+  30,000), clock times (上午10点 → 10:00, 下午3点半 → 3:30),
+  halves (1个半小时 → 1.5 hours), the pronoun "one" ("the one I
+  attached", "wait one second") and spoken shorthand (一万二 →
+  12,000). It also now catches invented vague durations ("a week",
+  "an hour", "a few days") when your points gave none, and a
+  weekday number (周五) no longer lets an invented "5 days" through.
+  Unit conversions (打八折 → 20% off, 半小时 → 30 minutes) can
+  still be flagged; the retry and warning remain the fallback.
+- A damaged settings, scenes or usage file is no longer silently
+  overwritten with defaults. When `settings.json`, `scenes.json` or
+  `stats.json` cannot be parsed, the original bytes are first kept
+  beside it as `<name>.damaged-<date-time>` (never overwriting an
+  earlier backup), so glossary entries, shortcuts and scenes can be
+  recovered by hand. There is no automatic restore or on-screen
+  notice yet.
+
 ## 0.1.14
 
 ### Added

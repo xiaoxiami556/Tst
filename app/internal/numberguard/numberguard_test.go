@@ -25,7 +25,9 @@ func TestExtractNumbers(t *testing.T) {
 		{"万一不行", nil},                             // 万一 is not a quantity
 		{"once you confirm", nil},                 // excluded on purpose
 		{"first of all", nil},                     // ordinal words excluded
-		{"a week", nil},                           // a/an excluded
+		{"a week", []float64{1}},                  // a/an + time unit counts (= 一周)
+		{"a second", nil},                         // 等一下 politeness, excluded
+		{"have a nice day", nil},                  // a not right before the unit
 		{"twenty. Five people", []float64{20, 5}}, // sentence break splits
 	}
 	for _, c := range cases {

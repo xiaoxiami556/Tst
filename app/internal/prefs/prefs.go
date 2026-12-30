@@ -324,6 +324,10 @@ func Load(path, locale string) (Prefs, error) {
 		if err = json.Unmarshal(b, &p); err == nil {
 			json.Unmarshal(b, &old)
 			p.migrate(old)
+		} else {
+			// Keep the damaged bytes beside the original before
+			// defaults are saved over it.
+			atomicfile.PreserveDamaged(path, b)
 		}
 	} else if !errors.Is(rerr, fs.ErrNotExist) {
 		err = rerr

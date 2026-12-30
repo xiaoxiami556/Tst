@@ -10,6 +10,8 @@ import (
 	"sort"
 	"strings"
 	"time"
+
+	"tomoru/internal/atomicfile"
 )
 
 type Counts struct {
@@ -306,6 +308,7 @@ func Load(path string) (Ledger, error) {
 	}
 	var l Ledger
 	if err := json.Unmarshal(b, &l); err != nil {
+		atomicfile.PreserveDamaged(path, b)
 		return Ledger{}, err
 	}
 	if len(l.Days) == 0 {
